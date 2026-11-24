@@ -39,8 +39,10 @@ import {
   CheckCircle2,
   PauseCircle,
   PlayCircle,
-  ShieldCheck
+  ShieldCheck,
+  Bell
 } from 'lucide-react';
+import AdminNotificationCenter from '../components/AdminNotificationCenter.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useCart } from '../context/CartContext.js';
@@ -791,6 +793,7 @@ export default function AdminDashboardPage() {
             },
             { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
             { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
+            { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
             { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
             { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
           ].map((tab) => {
@@ -1213,6 +1216,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+
         {/* ============================================================== */}
         {/* TAB 2: FULL ORDERS MANAGEMENT                                 */}
         {/* ============================================================== */}
@@ -1423,6 +1427,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* TAB: PAYMENT MANAGEMENT SYSTEM (DASHBOARD, TXNS, ACCOUNTS)     */}
@@ -1822,6 +1827,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+
         {/* ============================================================== */}
         {/* TAB 4: CATEGORY ACCESS & CONTROLS                              */}
         {/* ============================================================== */}
@@ -1946,6 +1952,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* TAB: ACTIVE CUSTOMER CARTS (ADMIN EXCLUSIVE OVERSIGHT)         */}
@@ -2099,6 +2106,7 @@ export default function AdminDashboardPage() {
             )}
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* TAB 4: CUSTOMER DIRECTORY & ACCOUNTS                          */}
@@ -2421,6 +2429,7 @@ export default function AdminDashboardPage() {
             )}
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* TAB 7: STORE TREASURY & MONEY HOLD CONTROLS                    */}
@@ -2997,6 +3006,13 @@ export default function AdminDashboardPage() {
         )}
 
         {/* ============================================================== */}
+        {/* TAB: PUSH NOTIFICATIONS & FIREBASE ALERTS CENTER               */}
+        {/* ============================================================== */}
+        {activeTab === 'notifications' && (
+          <AdminNotificationCenter />
+        )}
+
+        {/* ============================================================== */}
         {/* MODAL: HOLD STORE MONEY / ORDER FUNDS                          */}
         {/* ============================================================== */}
         {showHoldModal && (
@@ -3093,6 +3109,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* MODAL: WITHDRAW CLEARED STORE MONEY                            */}
@@ -3225,6 +3242,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+
         {/* ============================================================== */}
         {/* TOAST NOTIFICATION BANNER                                      */}
         {/* ============================================================== */}
@@ -3257,6 +3275,7 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         )}
+
 
         {/* ============================================================== */}
         {/* EDIT PRODUCT MODAL (PRICE, SIZES, CATEGORY, STOCK)             */}
@@ -3623,6 +3642,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+
         {/* ============================================================== */}
         {/* ADD NEW PRODUCT MODAL (ADD EXTRA THINGS IN SHOP)                */}
         {/* ============================================================== */}
@@ -3972,6 +3992,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+
 
       </div>
     </div>

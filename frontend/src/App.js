@@ -14,6 +14,7 @@ import MyOrdersPage from './pages/MyOrdersPage.js';
 import TrackOrderPage from './pages/TrackOrderPage.js';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 import { CartProvider } from './context/CartContext.js';
+import { NotificationProvider } from './context/NotificationContext.js';
 
 // Route Guard: Protected routes requiring user authentication
 function RequireAuth({ children, message = 'Please log in to continue.' }) {
@@ -40,7 +41,8 @@ export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <div className="app-layout" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <NotificationProvider>
+          <div className="app-layout" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
           {/* Main Header */}
           <Header />
 
@@ -91,7 +93,8 @@ export default function App() {
           {/* Native Mobile App Bottom Navigation Bar */}
           <BottomNavBar />
         </div>
-      </CartProvider>
-    </AuthProvider>
+      </NotificationProvider>
+    </CartProvider>
+  </AuthProvider>
   );
 }

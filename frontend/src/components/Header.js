@@ -20,6 +20,7 @@ import {
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useCart } from '../context/CartContext.js';
+import { useNotification } from '../context/NotificationContext.js';
 
 export default function Header() {
   const { toggleLanguage, t, isRTL } = useLanguage();
@@ -31,7 +32,15 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [unreadNotifs, setUnreadNotifs] = useState(1);
+  const {
+    notifications,
+    unreadCount,
+    permissionState,
+    enablePushNotifications,
+    markAsRead,
+    markAllAsRead,
+    clearAllNotifications
+  } = useNotification();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [categoriesMenuOpen, setCategoriesMenuOpen] = useState(false);
 
@@ -308,31 +317,219 @@ export default function Header() {
               style={{ width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', position: 'relative', color: '#334155' }}
             >
               <Bell size={18} />
-              {unreadNotifs > 0 && (
-                <span style={{ position: 'absolute', top: '2px', right: '2px', width: '8px', height: '8px', backgroundColor: '#9E2A2B', borderRadius: '50%' }} />
+              {unreadCount > 0 && (
+                <span style={{
+                  position: 'absolute',
+                  top: '-1px',
+                  right: '-1px',
+                  minWidth: '17px',
+                  height: '17px',
+                  padding: '0 4px',
+                  backgroundColor: '#800020',
+                  color: '#ffffff',
+                  fontSize: '0.66rem',
+                  fontWeight: '800',
+                  borderRadius: '9999px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '2px solid #ffffff'
+                }}>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
               )}
             </button>
 
             {notificationsOpen && (
-              <div className="dropdown-panel notif-dropdown" style={{ right: 0, minWidth: '300px', borderRadius: '12px', border: '1.5px solid #ebdada' }}>
-                <div className="dropdown-header" style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #f1f5f9' }}>
-                  <h4 style={{ fontSize: '0.88rem', fontWeight: '800', color: '#9E2A2B', margin: 0 }}>
-                    {isRTL ? 'إشعارات المتجر' : 'Store Notifications'}
-                  </h4>
-                </div>
-                <div className="dropdown-body" style={{ padding: '0.75rem' }}>
-                  <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
-                    <CheckCircle2 size={18} color="#9E2A2B" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div>
-                      <p style={{ fontSize: '0.82rem', fontWeight: '700', color: '#1e293b', margin: 0 }}>
-                        {isRTL ? 'تتبع الطلبات متاح الآن مباشرة' : 'Order Tracking Live'}
-                      </p>
-                      <p style={{ fontSize: '0.74rem', color: '#64748b', margin: '2px 0 0' }}>
-                        {isRTL ? 'يمكنك الآن تتبع حالة وتوصيل شحنتك لحظة بلحظة.' : 'Track the live delivery route of your order anytime.'}
-                      </p>
-                    </div>
+              <div
+                className="dropdown-panel notif-dropdown"
+                style={{
+                  position: 'absolute',
+                  right: isRTL ? 'auto' : 0,
+                  left: isRTL ? 0 : 'auto',
+                  top: '115%',
+                  width: '340px',
+                  maxWidth: '90vw',
+                  backgroundColor: '#ffffff',
+                  borderRadius: '14px',
+                  boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
+                  border: '1px solid #ebdada',
+                  zIndex: 9999,
+                  overflow: 'hidden'
+                }}
+              >
+                {/* Header */}
+                <div style={{
+                  padding: '0.85rem 1rem',
+                  borderBottom: '1px solid #f1f5f9',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#fdf8f8'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Bell size={16} color="#800020" />
+                    <h4 style={{ fontSize: '0.88rem', fontWeight: '800', color: '#800020', margin: 0 }}>
+                      {isRTL ? 'إشعارات المتجر' : 'Store Notifications'}
+                    </h4>
+                    {unreadCount > 0 && (
+                      <span style={{ fontSize: '0.7rem', fontWeight: '700', padding: '1px 6px', backgroundColor: '#800020', color: '#fff', borderRadius: '10px' }}>
+                        {unreadCount}
+                      </span>
+                    )}
                   </div>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={markAllAsRead}
+                      style={{ background: 'none', border: 'none', color: '#800020', fontSize: '0.72rem', fontWeight: '700', cursor: 'pointer', padding: 0 }}
+                    >
+                      {isRTL ? 'تعيين الكل كمقروء' : 'Mark all read'}
+                    </button>
+                  )}
                 </div>
+
+                {/* Push Notification Activation Banner (if not granted) */}
+                {permissionState !== 'granted' && (
+                  <div style={{
+                    padding: '0.7rem 1rem',
+                    backgroundColor: '#fffbeb',
+                    borderBottom: '1px solid #fef3c7',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem'
+                  }}>
+                    <div style={{ fontSize: '0.76rem', color: '#92400e', fontWeight: '600' }}>
+                      {isRTL ? 'تفعيل إشعارات فايربيس المباشرة' : 'Enable live order & push alerts'}
+                    </div>
+                    <button
+                      onClick={enablePushNotifications}
+                      style={{
+                        padding: '0.3rem 0.65rem',
+                        backgroundColor: '#800020',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '6px',
+                        fontSize: '0.72rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {isRTL ? 'تفعيل' : 'Turn On'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Notifications List */}
+                <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
+                  {notifications.length === 0 ? (
+                    <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.82rem' }}>
+                      {isRTL ? 'لا توجد إشعارات جديدة' : 'No notifications yet'}
+                    </div>
+                  ) : (
+                    notifications.map((notif) => {
+                      const isUnread = !notif.isRead;
+                      return (
+                        <div
+                          key={notif.id}
+                          onClick={() => {
+                            markAsRead(notif.id);
+                            if (notif.url) {
+                              setNotificationsOpen(false);
+                              navigate(notif.url);
+                            }
+                          }}
+                          style={{
+                            padding: '0.75rem 1rem',
+                            borderBottom: '1px solid #f8fafc',
+                            display: 'flex',
+                            gap: '0.65rem',
+                            alignItems: 'flex-start',
+                            backgroundColor: isUnread ? '#fff9f9' : '#ffffff',
+                            cursor: 'pointer',
+                            transition: 'background-color 0.15s ease'
+                          }}
+                        >
+                          <div style={{
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            backgroundColor: isUnread ? '#ffe4e6' : '#f1f5f9',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            marginTop: '2px'
+                          }}>
+                            {notif.type === 'ORDER' ? (
+                              <Truck size={15} color="#800020" />
+                            ) : notif.type === 'CATALOG' ? (
+                              <Sparkles size={15} color="#d97706" />
+                            ) : (
+                              <CheckCircle2 size={15} color="#800020" />
+                            )}
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <p style={{
+                                fontSize: '0.82rem',
+                                fontWeight: isUnread ? '800' : '600',
+                                color: '#1e293b',
+                                margin: 0,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis'
+                              }}>
+                                {isRTL ? (notif.titleAr || notif.titleEn) : notif.titleEn}
+                              </p>
+                              {isUnread && (
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#800020', flexShrink: 0 }} />
+                              )}
+                            </div>
+                            <p style={{
+                              fontSize: '0.75rem',
+                              color: '#64748b',
+                              margin: '2px 0 4px',
+                              lineHeight: '1.3'
+                            }}>
+                              {isRTL ? (notif.messageAr || notif.messageEn) : notif.messageEn}
+                            </p>
+                            <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '500' }}>
+                              {notif.time || 'Recent'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Footer */}
+                {notifications.length > 0 && (
+                  <div style={{
+                    padding: '0.6rem 1rem',
+                    borderTop: '1px solid #f1f5f9',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    backgroundColor: '#fafafa'
+                  }}>
+                    <button
+                      onClick={clearAllNotifications}
+                      style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '0.72rem', cursor: 'pointer', padding: 0 }}
+                    >
+                      {isRTL ? 'مسح الكل' : 'Clear all'}
+                    </button>
+                    <Link
+                      to="/track-order"
+                      onClick={() => setNotificationsOpen(false)}
+                      style={{ color: '#800020', fontSize: '0.74rem', fontWeight: '700', textDecoration: 'none' }}
+                    >
+                      {isRTL ? 'تتبع الشحنات ←' : 'Track Orders →'}
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -18,6 +18,7 @@ import {
 import { useCart } from '../context/CartContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
+import { useNotification } from '../context/NotificationContext.js';
 import { addNewCustomerOrder } from '../services/orderStore.js';
 import { initiatePayment, verifyPayment } from '../services/paymentApi.js';
 
@@ -25,6 +26,7 @@ export default function CartPage() {
   const { items, itemCount, subtotal, shippingFee, total, updateQuantity, removeFromCart, clearCart } = useCart();
   const { isAuthenticated, user, login } = useAuth();
   const { t, isRTL } = useLanguage();
+  const { addNotification } = useNotification();
   const navigate = useNavigate();
 
   const [orderPlaced, setOrderPlaced] = useState(null);
@@ -166,6 +168,14 @@ export default function CartPage() {
         setIsProcessing(false);
         setOrderPlaced(newOrder);
         clearCart();
+        addNotification({
+          titleEn: `Order #${newOrder.orderNumber} Placed (COD)! 📦`,
+          titleAr: `تم تسجيل طلبك #${newOrder.orderNumber} (الدفع عند الاستلام)! 📦`,
+          messageEn: `Total ${newOrder.totalAmount?.toFixed(3)} OMR. Your order has been placed and is being packed for delivery.`,
+          messageAr: `المجموع ${newOrder.totalAmount?.toFixed(3)} ر.ع. تم تسجيل طلبك وجاري تجهيزه للتوصيل.`,
+          url: '/track-order',
+          type: 'ORDER'
+        });
       }
     } catch (err) {
       setIsProcessing(false);
@@ -218,6 +228,14 @@ export default function CartPage() {
       setGatewayModal(null);
       setOrderPlaced(newOrder);
       clearCart();
+      addNotification({
+        titleEn: `Order #${newOrder.orderNumber} Confirmed & Paid! 💳`,
+        titleAr: `تم تأكيد ودفع طلبك #${newOrder.orderNumber} بنجاح! 💳`,
+        messageEn: `Payment of ${newOrder.totalAmount?.toFixed(3)} OMR authorized via ${cardBrand}. Live tracking is active.`,
+        messageAr: `تم خصم مبلغ ${newOrder.totalAmount?.toFixed(3)} ر.ع بنجاح عبر ${cardBrand}. التتبع المباشر متاح الآن.`,
+        url: '/track-order',
+        type: 'ORDER'
+      });
     } catch (err) {
       setIsVerifyingGateway(false);
       setErrorMessage('Gateway verification failed: ' + (err.message || 'Payment declined'));
