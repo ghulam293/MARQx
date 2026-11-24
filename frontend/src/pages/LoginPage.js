@@ -62,20 +62,6 @@ export default function LoginPage() {
     }
   };
 
-  const autofillCredentials = (role) => {
-    setError('');
-    setLockState(null);
-    if (role === 'admin') {
-      setActiveTab('admin');
-      setEmail('admin@shop.com');
-      setPassword('admin123');
-    } else {
-      setActiveTab('customer');
-      setEmail('customer@shop.com');
-      setPassword('password123');
-    }
-  };
-
   return (
     <div style={{
       backgroundColor: '#f8fafc',
@@ -240,7 +226,7 @@ export default function LoginPage() {
           </button>
           <button
             type="button"
-            onClick={() => { setActiveTab('admin'); setEmail('admin@shop.com'); setPassword(''); setError(''); setLockState(null); }}
+            onClick={() => { setActiveTab('admin'); setError(''); setLockState(null); }}
             style={{
               flex: 1,
               padding: '0.55rem',
@@ -259,55 +245,6 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {/* Quick autofill helper pills */}
-        <div style={{
-          display: 'flex',
-          gap: '0.5rem',
-          marginBottom: '1.25rem',
-          justifyContent: 'center'
-        }}>
-          <button
-            type="button"
-            onClick={() => autofillCredentials('customer')}
-            style={{
-              backgroundColor: '#f8fafc',
-              border: '1px solid #cbd5e1',
-              borderRadius: '20px',
-              padding: '0.35rem 0.75rem',
-              fontSize: '0.75rem',
-              color: '#475569',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem'
-            }}
-          >
-            <User size={12} />
-            <span>{isRTL ? 'تعبئة بيانات العميل' : 'Customer: customer@shop.com'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => autofillCredentials('admin')}
-            style={{
-              backgroundColor: '#f8fafc',
-              border: '1px solid #cbd5e1',
-              borderRadius: '20px',
-              padding: '0.35rem 0.75rem',
-              fontSize: '0.75rem',
-              color: '#475569',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem'
-            }}
-          >
-            <ShieldCheck size={12} />
-            <span>{isRTL ? 'تعبئة بيانات المسؤول' : 'Admin: admin@shop.com'}</span>
-          </button>
-        </div>
-
         {/* Regular Login Form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
           <div>
@@ -319,7 +256,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 required
-                placeholder={activeTab === 'admin' ? 'admin@shop.com' : 'customer@shop.com'}
+                placeholder={activeTab === 'admin' ? 'admin@shop.com' : 'name@example.com'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
+import { getAllStoreOrders } from '../services/orderStore.js';
 
 export default function TrackOrderPage() {
   const { isAuthenticated } = useAuth();
@@ -28,72 +29,7 @@ export default function TrackOrderPage() {
   const [activeOrder, setActiveOrder] = useState(null);
   const [notFound, setNotFound] = useState(false);
 
-  // Sample default trackable orders
-  const sampleOrders = [
-    {
-      orderNumber: 'ORD-2026-92810',
-      status: 'OUT_FOR_DELIVERY', // 'CONFIRMED' | 'PROCESSING' | 'OUT_FOR_DELIVERY' | 'DELIVERED'
-      statusStep: 3,
-      date: 'Today, 10:30 AM',
-      estimatedDelivery: 'Today by 06:00 PM',
-      courierName: 'Oman Express Courier',
-      trackingCode: 'OMN-EXP-884912',
-      customerName: 'Salim Al-Shanfari',
-      customerPhone: '+968 9123 4567',
-      customerAddress: 'Al-Haffa, Sultan Qaboos Street, Salalah',
-      paymentMethod: 'Debit Card',
-      paymentStatus: 'PAID',
-      subtotal: 16.500,
-      total: 16.500,
-      items: [
-        { id: 1, nameEn: 'Official Polo Shirt (Maroon)', nameAr: 'قميص بولو مدرسي رسمي (عنابي)', size: 'M', quantity: 2, price: 6.000, image: '/products/polo-shirt-front.jpg' },
-        { id: 6, nameEn: 'Official Uniform Belt & Accessories', nameAr: 'حزام مدرسي جلدي وإكسسوارات', size: 'Standard', quantity: 1, price: 2.500, image: '/products/school-accessories-set.jpg' },
-        { id: 7, nameEn: 'Cotton School Socks (White Pair)', nameAr: 'جوارب مدرسية بيضاء قطنية (زوج)', size: 'M (34-38)', quantity: 2, price: 1.000, image: '/products/school-socks-white.jpg' }
-      ]
-    },
-    {
-      orderNumber: 'ORD-2026-84192',
-      status: 'PROCESSING',
-      statusStep: 2,
-      date: 'Today, 08:45 AM',
-      estimatedDelivery: 'Tomorrow by 02:00 PM',
-      courierName: 'Standard City Dispatch',
-      trackingCode: 'OMN-STD-419201',
-      customerName: 'Fatima Al-Kathiri',
-      customerPhone: '+968 9234 5678',
-      customerAddress: 'Al-Saada North, Near Park, Salalah',
-      paymentMethod: 'Cash on Delivery',
-      paymentStatus: 'PENDING_CASH',
-      subtotal: 14.500,
-      total: 14.500,
-      items: [
-        { id: 12, nameEn: 'Ergonomic Spine-Support School Backpack', nameAr: 'حقيبة مدرسية طبية مريحة مع مقلمة', size: 'Senior (Grades 5-12)', quantity: 1, price: 14.500, image: '/products/school-bags-accessories.jpg' }
-      ]
-    },
-    {
-      orderNumber: 'ORD-2026-71049',
-      status: 'DELIVERED',
-      statusStep: 4,
-      date: 'Yesterday, 03:15 PM',
-      estimatedDelivery: 'Delivered Successfully',
-      courierName: 'Oman Express Courier',
-      trackingCode: 'OMN-EXP-710499',
-      customerName: 'Mohammed Al-Rawas',
-      customerPhone: '+968 9345 6789',
-      customerAddress: 'Awqad, Salalah Center',
-      paymentMethod: 'Debit Card',
-      paymentStatus: 'PAID',
-      subtotal: 21.500,
-      total: 21.500,
-      items: [
-        { id: 8, nameEn: "Cambridge Primary English Learner's Book", nameAr: 'كتاب كامبريدج للغة الإنجليزية', size: 'Stage 3', quantity: 1, price: 7.500, image: '/products/cambridge-english-book.jpg' },
-        { id: 13, nameEn: 'Thermal Bento Lunch Box & Water Bottle Set', nameAr: 'طقم حافظة طعام ومطارة ماء', size: 'Standard (750ml)', quantity: 1, price: 5.500, image: '/products/lunch-boxes-drinkware.jpg' },
-        { id: 16, nameEn: 'Scientific Calculator & Fast Charging Tech Kit', nameAr: 'آلة حاسبة علمية وطقم شحن سريع', size: 'Exam Standard', quantity: 1, price: 8.500, image: '/products/electronics-mobile-accessories.jpg' }
-      ]
-    }
-  ];
-
-  // Look for order in localStorage or sampleOrders
+  // Look for order in store registry or localStorage
   const findOrder = (query) => {
     if (!query || !query.trim()) return null;
     const clean = query.trim().toUpperCase();
@@ -127,13 +63,38 @@ export default function TrackOrderPage() {
       }
     } catch (_) {}
 
-    // 2. Check sample orders
-    return sampleOrders.find(
-      (o) =>
-        o.orderNumber.toUpperCase() === clean ||
-        o.customerPhone.replace(/\s/g, '').includes(clean.replace(/\s/g, '')) ||
-        o.trackingCode.toUpperCase() === clean
-    ) || null;
+    // 2. Check all store orders in real store registry
+    try {
+      const storeOrders = getAllStoreOrders();
+      const foundStore = storeOrders.find(
+        (o) =>
+          o.orderNumber?.toUpperCase() === clean ||
+          o.customerPhone?.replace(/\s/g, '').includes(clean.replace(/\s/g, ''))
+      );
+      if (foundStore) {
+        return {
+          orderNumber: foundStore.orderNumber,
+          status: foundStore.status || 'CONFIRMED',
+          statusStep: foundStore.status === 'COMPLETED' ? 4 : (foundStore.status === 'READY_FOR_PICKUP' || foundStore.status === 'OUT_FOR_DELIVERY' ? 3 : foundStore.status === 'PROCESSING' ? 2 : 1),
+          date: foundStore.createdAt || 'Recent',
+          estimatedDelivery: foundStore.status === 'COMPLETED' ? 'Delivered' : 'Today by 06:00 PM',
+          courierName: 'Oman Express Courier',
+          trackingCode: `OMN-EXP-${foundStore.orderNumber?.replace('ORD-2026-', '') || '1029'}`,
+          customerName: foundStore.customerName,
+          customerPhone: foundStore.customerPhone,
+          customerAddress: foundStore.fulfillment === 'Home Delivery' ? 'Express Home Delivery, Oman' : 'Main Store Collection Counter (Salalah)',
+          paymentMethod: foundStore.paymentMethod,
+          paymentStatus: foundStore.paymentStatus || 'PAID',
+          subtotal: Number(foundStore.totalAmount || 0),
+          total: Number(foundStore.totalAmount || 0),
+          items: foundStore.items || [
+            { id: 1, nameEn: foundStore.itemsSummary || 'Uniform & School Essentials', nameAr: 'زي مدرسي ومستلزمات دراسية', size: 'Standard', quantity: 1, price: Number(foundStore.totalAmount || 0), image: '/products/polo-shirt-front.jpg' }
+          ]
+        };
+      }
+    } catch (_) {}
+
+    return null;
   };
 
   useEffect(() => {
@@ -149,7 +110,7 @@ export default function TrackOrderPage() {
         setNotFound(true);
       }
     } else {
-      // Default to latest placed order or first sample order
+      // If user recently placed an order in their active session, show it; otherwise keep clean
       try {
         const localOrders = JSON.parse(localStorage.getItem('ips_orders') || '[]');
         if (localOrders.length > 0) {
@@ -175,8 +136,10 @@ export default function TrackOrderPage() {
           return;
         }
       } catch (_) {}
-      setActiveOrder(sampleOrders[0]);
-      setInputQuery(sampleOrders[0].orderNumber);
+
+      // Clean state: Wait for user input
+      setActiveOrder(null);
+      setInputQuery('');
     }
   }, [searchParams]);
 
@@ -301,7 +264,7 @@ export default function TrackOrderPage() {
           {/* Helpful tracking guidance tip */}
           <div style={{ marginTop: '0.85rem', paddingTop: '0.65rem', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-              {isRTL ? 'مثال على رقم التتبع: ORD-2026-92810' : 'Example order reference: ORD-2026-92810'}
+              {isRTL ? 'أدخل رقم الطلب أو رقم الهاتف المسجل' : 'Enter your order reference number or registered mobile phone'}
             </span>
             <span style={{ fontSize: '0.78rem', color: '#16a34a', fontWeight: '700' }}>
               ● {isRTL ? 'تحديثات الحالة مباشرة' : 'Live Status Updates'}
@@ -326,8 +289,31 @@ export default function TrackOrderPage() {
             </h3>
             <p style={{ fontSize: '0.86rem', color: '#991b1b', margin: 0 }}>
               {isRTL
-                ? 'يرجى التأكد من كتابة رقم الطلب بالشكل الصحيح (مثال: ORD-2026-92810) أو التواصل مع خدمة العملاء.'
-                : 'Please verify the order number format (e.g. ORD-2026-92810) or contact customer support for assistance.'}
+                ? 'يرجى التأكد من كتابة رقم الطلب بالشكل الصحيح أو التواصل مع إدارة المتجر للمساعدة.'
+                : 'Please verify the order reference number or contact customer support for assistance.'}
+            </p>
+          </div>
+        )}
+
+        {/* Empty State: Waiting for user to enter order reference */}
+        {!activeOrder && !notFound && (
+          <div style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '16px',
+            padding: '3.5rem 1.5rem',
+            textAlign: 'center',
+            border: '1.5px solid #ebdada',
+            boxShadow: '0 4px 18px rgba(158, 42, 43, 0.04)',
+            marginBottom: '2rem'
+          }}>
+            <Package size={52} style={{ color: '#800020', margin: '0 auto 1.25rem', opacity: 0.8 }} />
+            <h3 style={{ fontSize: '1.3rem', fontWeight: '900', color: '#111827', marginBottom: '0.5rem' }}>
+              {isRTL ? 'تتبع حالة طلبك وشحنتك' : 'Track Your Shipment Progress'}
+            </h3>
+            <p style={{ fontSize: '0.9rem', color: '#64748b', maxWidth: '480px', margin: '0 auto', lineHeight: 1.6 }}>
+              {isRTL
+                ? 'يرجى إدخال رقم الطلب في الحقل أعلاه لمتابعة تحضير الشحنة والتسليم وتحديثات المندوب.'
+                : 'Enter your order reference number above (found on your order receipt) to view real-time dispatch progress, courier handover, and estimated delivery.'}
             </p>
           </div>
         )}

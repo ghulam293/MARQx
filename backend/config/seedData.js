@@ -369,7 +369,7 @@ export const SEED_ORDERS = [
     user_id: 2,
     customer_name: 'Salim Al-Shanfari',
     customer_phone: '+968 9123 4567',
-    customer_email: 'demo@shop.com',
+    customer_email: 'salim.shanfari@gmail.com',
     fulfillment_method: 'STORE_PICKUP',
     delivery_address: null,
     pickup_counter: 'Main Store Collection Counter (Salalah)',

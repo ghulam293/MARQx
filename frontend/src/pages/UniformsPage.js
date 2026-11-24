@@ -143,22 +143,20 @@ export default function UniformsPage() {
               <span style={{ color: '#92400e', fontWeight: '600' }}>
                 {isRTL ? 'تسجيل الدخول مطلوب للشراء' : 'Login required to checkout'}
               </span>
-              <button
-                type="button"
-                onClick={() => login('demo@shop.com', 'customer123')}
+              <Link
+                to="/login"
                 style={{
                   backgroundColor: '#9E2A2B',
                   color: '#ffffff',
-                  border: 'none',
-                  padding: '0.35rem 0.65rem',
+                  textDecoration: 'none',
+                  padding: '0.35rem 0.75rem',
                   borderRadius: '6px',
                   fontWeight: '700',
-                  fontSize: '0.76rem',
-                  cursor: 'pointer'
+                  fontSize: '0.76rem'
                 }}
               >
-                ⚡ {isRTL ? 'دخول فوري' : '1-Click Login'}
-              </button>
+                {isRTL ? 'تسجيل الدخول' : 'Sign In'}
+              </Link>
             </div>
           )}
         </div>

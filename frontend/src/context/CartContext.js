@@ -3,77 +3,6 @@ import { useAuth } from './AuthContext.js';
 
 const CartContext = createContext();
 
-// Seed initial demo customer carts so Admin can view them out-of-the-box
-function initDemoAdminCarts() {
-  try {
-    const existing = localStorage.getItem('shop_all_customer_carts');
-    if (!existing) {
-      const initialCarts = {
-        '2': {
-          userId: 2,
-          customerName: 'Salim Al-Shanfari',
-          customerEmail: 'demo@shop.com',
-          customerPhone: '+968 91 234567',
-          itemCount: 2,
-          subtotal: '14.500',
-          updatedAt: '10:45 AM',
-          items: [
-            {
-              id: 'item-demo-1',
-              productId: 1,
-              nameEn: 'Official Polo Shirt (Maroon)',
-              nameAr: 'قميص بولو مدرسي رسمي (عنابي)',
-              sku: 'UNIF-POLO-MRN',
-              size: 'M',
-              price: 6.000,
-              quantity: 1,
-              image: '/products/polo-shirt-front.jpg'
-            },
-            {
-              id: 'item-demo-2',
-              productId: 2,
-              nameEn: "Boys' Formal Trousers (Gray)",
-              nameAr: 'بنطال رمادي رسمي للأولاد',
-              sku: 'UNIF-TRSR-GRY',
-              size: '30',
-              price: 8.500,
-              quantity: 1,
-              image: '/products/boys-gray-trousers.jpg'
-            }
-          ]
-        },
-        '3': {
-          userId: 3,
-          customerName: 'Fatima Al-Kathiri',
-          customerEmail: 'fatima.kathiri@gmail.com',
-          customerPhone: '+968 92 345678',
-          itemCount: 1,
-          subtotal: '7.500',
-          updatedAt: '09:20 AM',
-          items: [
-            {
-              id: 'item-demo-3',
-              productId: 11,
-              nameEn: 'Cambridge Primary Science Textbook',
-              nameAr: 'كتاب كامبريدج للعلوم العامة والاكتشاف',
-              sku: 'BOOK-SCI-P1',
-              size: 'Stage 4',
-              price: 7.500,
-              quantity: 1,
-              image: '/products/cambridge-science-book.jpg'
-            }
-          ]
-        }
-      };
-      localStorage.setItem('shop_all_customer_carts', JSON.stringify(initialCarts));
-    }
-  } catch (_) {
-    // Ignore storage errors
-  }
-}
-
-initDemoAdminCarts();
-
 export function CartProvider({ children }) {
   const { user, isAuthenticated, isAdmin } = useAuth();
 
@@ -120,7 +49,7 @@ export function CartProvider({ children }) {
       if (saved) {
         setItems(JSON.parse(saved));
       } else {
-        // Check if demo user has an existing cart in admin registry
+        // Check if user has an existing cart in admin registry
         const registry = JSON.parse(localStorage.getItem('shop_all_customer_carts') || '{}');
         if (registry[user.id] && registry[user.id].items) {
           setItems(registry[user.id].items);

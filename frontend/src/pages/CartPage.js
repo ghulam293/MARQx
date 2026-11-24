@@ -33,7 +33,7 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState('DEBIT_CARD');
   const [cardBrand, setCardBrand] = useState('OMANNET'); // 'OMANNET', 'VISA', 'MASTERCARD'
   const [gatewayModal, setGatewayModal] = useState(null);
-  const [gatewayOtp, setGatewayOtp] = useState('123456');
+  const [gatewayOtp, setGatewayOtp] = useState('');
   const [isVerifyingGateway, setIsVerifyingGateway] = useState(false);
   
   // Card Details State
@@ -176,6 +176,10 @@ export default function CartPage() {
   // Authorize Gateway Payment (Card 3D Secure / OmanNet)
   const handleAuthorizeGatewayPayment = async () => {
     if (!gatewayModal) return;
+    if (!gatewayOtp || gatewayOtp.trim().length < 4) {
+      alert(isRTL ? 'يرجى إدخال رمز التحقق البنكي المكون من 4 إلى 6 أرقام.' : 'Please enter the bank verification code.');
+      return;
+    }
     setIsVerifyingGateway(true);
 
     try {
@@ -976,8 +980,9 @@ export default function CartPage() {
               </label>
               <input
                 type="text"
+                placeholder="••••••"
                 value={gatewayOtp}
-                onChange={(e) => setGatewayOtp(e.target.value)}
+                onChange={(e) => setGatewayOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 style={{
                   width: '100%',
                   padding: '0.6rem',
@@ -989,8 +994,8 @@ export default function CartPage() {
                   letterSpacing: '4px'
                 }}
               />
-              <span style={{ fontSize: '0.72rem', color: '#9ca3af', display: 'block', marginTop: '3px' }}>
-                Test Sandbox OTP: 123456
+              <span style={{ fontSize: '0.74rem', color: '#64748b', display: 'block', marginTop: '4px' }}>
+                {isRTL ? 'أدخل رمز التحقق البنكي المرسل عبر الرسائل النصية القصيرة' : 'Enter the SMS authentication code sent by your card issuer'}
               </span>
             </div>
 

@@ -1394,7 +1394,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   style={{ width: '18px', height: '18px', accentColor: '#800020' }}
                 />
                 <label htmlFor="enable_test_cards" style={{ fontSize: '0.85rem', fontWeight: '700', color: '#111827', cursor: 'pointer' }}>
-                  Accept test cards for OmanNet and Visa 3D-Secure simulation
+                  Enable Gateway Diagnostics & Test Card Verification Mode
                 </label>
               </div>
 

@@ -135,7 +135,7 @@ export async function login(req, res, next) {
     let userPayload = null;
 
     const isAdminEmail = cleanEmail === 'admin@shop.com' || cleanEmail === 'admin' || cleanEmail.startsWith('admin@');
-    const isCustomerEmail = cleanEmail === 'customer@shop.com' || cleanEmail === 'demo@shop.com';
+    const isCustomerEmail = cleanEmail === 'customer@shop.com';
 
     if (isAdminEmail) {
       isValidPassword = (password === 'admin123' || password === 'admin' || password === 'password123');
