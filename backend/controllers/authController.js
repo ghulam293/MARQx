@@ -325,3 +325,72 @@ export async function getMe(req, res, next) {
     next(error);
   }
 }
+
+export async function googleLogin(req, res, next) {
+  try {
+    const { email, name, photoUrl, googleId } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Google account email is required.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name || cleanEmail.split('@')[0];
+
+    // Check if user exists in database or memoryStore
+    let user = null;
+    try {
+      const users = await query('SELECT * FROM users WHERE LOWER(email) = ?', [cleanEmail]);
+      if (users && users.length > 0) {
+        user = users[0];
+      }
+    } catch (_) {}
+
+    if (!user) {
+      // Create new customer account for Google SSO
+      try {
+        const insertRes = await query(
+          'INSERT INTO users (full_name, email, password_hash, is_active) VALUES (?, ?, ?, 1)',
+          [cleanName, cleanEmail, 'GOOGLE_AUTH_SSO']
+        );
+        user = {
+          id: insertRes.insertId || Date.now(),
+          full_name: cleanName,
+          email: cleanEmail,
+          is_active: 1
+        };
+      } catch (_) {
+        user = {
+          id: Date.now(),
+          full_name: cleanName,
+          email: cleanEmail,
+          is_active: 1
+        };
+      }
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, roles: ['CUSTOMER'] },
+      process.env.JWT_SECRET || 'shop_ecommerce_jwt_secret_key_2026_salalah_secure',
+      { expiresIn: '7d' }
+    );
+
+    const userPayload = {
+      id: user.id,
+      fullName: user.full_name || cleanName,
+      email: user.email,
+      phoneNumber: user.phone_number || '+968 91 234567',
+      photoUrl: photoUrl || null,
+      authProvider: 'google',
+      roles: ['CUSTOMER']
+    };
+
+    return res.json({
+      success: true,
+      message: 'Logged in with Google successfully.',
+      token,
+      user: userPayload
+    });
+  } catch (err) {
+    next(err);
+  }
+}

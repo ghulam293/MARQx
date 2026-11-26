@@ -181,3 +181,31 @@ export function showLocalPushNotification(title, body, options = {}) {
     }
   }
 }
+
+/**
+ * Sign in with Google using Firebase Authentication
+ */
+export async function signInWithGoogle() {
+  const fApp = initFirebase();
+  if (!fApp) {
+    throw new Error('Firebase application is not initialized.');
+  }
+
+  const { getAuth, GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+  const auth = getAuth(fApp);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const result = await signInWithPopup(auth, provider);
+  const u = result.user;
+
+  return {
+    success: true,
+    user: {
+      email: u.email,
+      name: u.displayName || u.email.split('@')[0],
+      photoUrl: u.photoURL,
+      uid: u.uid
+    }
+  };
+}
