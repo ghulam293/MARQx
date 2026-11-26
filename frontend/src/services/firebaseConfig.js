@@ -3,6 +3,34 @@ import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messagi
 
 // Storage key for custom Firebase settings configured from Admin
 const FIREBASE_CONFIG_KEY = 'shop_firebase_settings';
+export const GOOGLE_CLIENT_ID_KEY = 'shop_google_client_id';
+
+/**
+ * Retrieve Google OAuth Client ID
+ */
+export function getGoogleClientId() {
+  try {
+    return localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+/**
+ * Save Google OAuth Client ID
+ */
+export function saveGoogleClientId(clientId) {
+  try {
+    if (!clientId) {
+      localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);
+    } else {
+      localStorage.setItem(GOOGLE_CLIENT_ID_KEY, clientId.trim());
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 // Default Production Firebase Config
 export const DEFAULT_FIREBASE_CONFIG = {
