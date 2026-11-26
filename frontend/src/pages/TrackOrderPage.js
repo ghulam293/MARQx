@@ -19,6 +19,7 @@ import {
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { getAllStoreOrders } from '../services/orderStore.js';
+import { generateInvoicePdf } from '../utils/pdfGenerator.js';
 
 export default function TrackOrderPage() {
   const { isAuthenticated } = useAuth();
@@ -546,7 +547,7 @@ export default function TrackOrderPage() {
 
                 <div style={{ display: 'flex', gap: '0.65rem' }}>
                   <button
-                    onClick={() => window.print()}
+                    onClick={() => generateInvoicePdf(activeOrder)}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -562,7 +563,7 @@ export default function TrackOrderPage() {
                     }}
                   >
                     <Printer size={15} />
-                    <span>{isRTL ? 'طباعة' : 'Print'}</span>
+                    <span>{isRTL ? 'تحميل الفاتورة PDF' : 'Download Invoice PDF'}</span>
                   </button>
 
                   <Link

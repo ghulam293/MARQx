@@ -27,6 +27,7 @@ import {
   ArrowUpRight,
   Printer
 } from 'lucide-react';
+import { generateInvoicePdf, generateGatewayCredentialsPdf } from '../../utils/pdfGenerator.js';
 import {
   getPaymentDashboardMetrics,
   getPaymentTransactions,
@@ -1004,6 +1005,28 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 Manage API credentials, encryption, Sandbox/Live modes, and endpoints
               </p>
             </div>
+            <div>
+              <button
+                onClick={() => generateGatewayCredentialsPdf(accounts)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.55rem 1.1rem',
+                  borderRadius: '8px',
+                  border: '1.5px solid #800020',
+                  backgroundColor: '#ffffff',
+                  color: '#800020',
+                  fontWeight: '700',
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 5px rgba(128,0,32,0.08)'
+                }}
+              >
+                <FileText size={15} />
+                <span>Export Gateway Credentials PDF</span>
+              </button>
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -1097,7 +1120,28 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 </div>
 
                 {/* Account Action Buttons */}
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={() => generateGatewayCredentialsPdf(acc)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      padding: '0.45rem 0.95rem',
+                      borderRadius: '7px',
+                      border: '1px solid #cbd5e1',
+                      backgroundColor: '#f8fafc',
+                      color: '#334155',
+                      fontSize: '0.8rem',
+                      fontWeight: '700',
+                      cursor: 'pointer'
+                    }}
+                    title="Export Credentials PDF"
+                  >
+                    <FileText size={14} color="#800020" />
+                    <span>Credentials PDF</span>
+                  </button>
+
                   <button
                     onClick={() => handleTestConnection(acc.gateway_slug)}
                     disabled={testingGateway}
@@ -1864,7 +1908,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
               <button
-                onClick={() => window.print()}
+                onClick={() => generateInvoicePdf(invoiceModal)}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1879,7 +1923,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 }}
               >
                 <Printer size={16} />
-                <span>Print Invoice</span>
+                <span>Download / Print PDF Invoice</span>
               </button>
               <button
                 onClick={() => setInvoiceModal(null)}

@@ -3682,7 +3682,7 @@ export default function AdminDashboardPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Plus size={20} color="#9E2A2B" />
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', color: '#111827' }}>
-                    Add Extra Item to Shop
+                    Add New Product to Catalog
                   </h3>
                 </div>
                 <button

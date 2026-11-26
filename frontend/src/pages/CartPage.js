@@ -21,6 +21,7 @@ import { useLanguage } from '../context/LanguageContext.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { addNewCustomerOrder } from '../services/orderStore.js';
 import { initiatePayment, verifyPayment } from '../services/paymentApi.js';
+import { generateInvoicePdf } from '../utils/pdfGenerator.js';
 
 export default function CartPage() {
   const { items, itemCount, subtotal, shippingFee, total, updateQuantity, removeFromCart, clearCart } = useCart();
@@ -323,6 +324,24 @@ export default function CartPage() {
         </div>
 
         <div style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button
+            onClick={() => generateInvoicePdf(orderPlaced)}
+            style={{
+              padding: '0.8rem 1.4rem',
+              backgroundColor: '#800020',
+              color: '#ffffff',
+              borderRadius: '8px',
+              fontWeight: '800',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              boxShadow: '0 4px 12px rgba(128, 0, 32, 0.25)'
+            }}
+          >
+            📄 {isRTL ? 'تحميل الفاتورة PDF' : 'Download Invoice PDF'}
+          </button>
           <Link
             to={`/track-order?order=${orderPlaced.orderNumber}`}
             style={{

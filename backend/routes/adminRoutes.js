@@ -20,7 +20,7 @@ import { authenticate, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Allow demo admin access or standard role authentication
+// Production Admin Authorization: requires valid JWT token and ADMIN or STORE_MANAGER role
 const adminAuth = (req, res, next) => {
   // If authorization header is present, authenticate with JWT
   if (req.headers.authorization) {

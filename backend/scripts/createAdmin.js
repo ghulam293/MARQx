@@ -52,7 +52,7 @@ async function seedAdmin() {
     console.log(`====================================================`);
     console.log(` Store Accounts Ready:`);
     console.log(` Admin Portal: ${adminEmail} / ${adminPassword}`);
-    console.log(` Demo Customer: demo@shop.com / customer123`);
+    console.log(` Customer Account: customer@shop.com / customer123`);
     console.log(`====================================================`);
     process.exit(0);
   } catch (error) {

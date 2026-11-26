@@ -87,6 +87,8 @@ export function requireRole(allowedRoles = []) {
   };
 }
 
+export const authorizeAdmin = requireRole(['ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER']);
+
 export async function optionalAuth(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
