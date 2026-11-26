@@ -231,18 +231,38 @@ export function AuthProvider({ children }) {
     return { success: true, user: newUser };
   };
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (googleAccount = null) => {
     setLoading(true);
     try {
-      const { signInWithGoogle } = await import('../services/firebaseConfig.js');
-      const googleRes = await signInWithGoogle();
+      let payload = null;
 
-      const payload = {
-        email: googleRes.user.email,
-        name: googleRes.user.name,
-        photoUrl: googleRes.user.photoUrl,
-        googleId: googleRes.user.uid
-      };
+      if (googleAccount && googleAccount.email) {
+        payload = {
+          email: googleAccount.email,
+          name: googleAccount.name || googleAccount.email.split('@')[0],
+          photoUrl: googleAccount.photoUrl || null,
+          googleId: googleAccount.googleId || ('google_' + Date.now())
+        };
+      } else {
+        try {
+          const { signInWithGoogle } = await import('../services/firebaseConfig.js');
+          const googleRes = await signInWithGoogle();
+          payload = {
+            email: googleRes.user.email,
+            name: googleRes.user.name,
+            photoUrl: googleRes.user.photoUrl,
+            googleId: googleRes.user.uid
+          };
+        } catch (fbErr) {
+          console.warn('Firebase Google Auth note:', fbErr.message);
+          setLoading(false);
+          return {
+            success: false,
+            needsPrompt: true,
+            message: fbErr.message || 'Google Popup unavailable on this device.'
+          };
+        }
+      }
 
       // Try Backend Authentication
       try {
