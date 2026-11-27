@@ -160,13 +160,13 @@ export default function CategoryCards() {
   }, [departments, selectedGroup, searchQuery]);
 
   return (
-    <section id="categories" style={{ padding: '0 0 4rem', backgroundColor: '#fcfcfc', minHeight: '80vh' }}>
+    <section id="categories" style={{ padding: '0 0 4rem', backgroundColor: 'var(--bg-base)', minHeight: '80vh' }}>
 
       {/* ── TEMU / ALIEXPRESS STYLE MOBILE TOP BAR FOR HOMEPAGE ── */}
       <div className="mobile-top-cat-wrapper">
         <div className="mobile-search-pill-container">
           <div className="mobile-search-pill">
-            <Search size={16} color="#64748b" style={{ flexShrink: 0 }} />
+            <Search size={16} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
             <input
               type="text"
               placeholder={isRTL ? 'ابحث في كافة الأقسام والمنتجات...' : 'Search categories and products...'}
@@ -177,7 +177,7 @@ export default function CategoryCards() {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#94a3b8' }}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-secondary)' }}
               >
                 <X size={15} />
               </button>
@@ -215,16 +215,16 @@ export default function CategoryCards() {
           })}
         </div>
 
-        {/* Green Trust Banner */}
+        {/* Sage Green Trust Banner */}
         <div className="mobile-trust-strip">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <span style={{ color: '#16a34a' }}>✔</span>
+            <span style={{ color: 'var(--accent-sage)' }}>✔</span>
             <span>{isRTL ? 'توصيل مجاني لكافة الطلبات' : 'Free shipping'}</span>
-            <span style={{ color: '#bbf7d0', margin: '0 0.15rem' }}>|</span>
-            <span style={{ color: '#16a34a' }}>✔</span>
+            <span style={{ color: 'var(--accent-sage)', opacity: 0.6, margin: '0 0.15rem' }}>|</span>
+            <span style={{ color: 'var(--accent-sage)' }}>✔</span>
             <span>{isRTL ? 'ضمان استرجاع وجودة 30 يوماً' : 'Quality guarantee within 30 days'}</span>
           </div>
-          <span style={{ fontSize: '0.82rem', color: '#15803d', fontWeight: '900' }}>&gt;</span>
+          <span style={{ fontSize: '0.82rem', color: 'var(--accent-sage)', fontWeight: '900' }}>&gt;</span>
         </div>
       </div>
 
@@ -232,12 +232,12 @@ export default function CategoryCards() {
         
         {/* Top Clean Showcase Header */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: '16px',
-          border: '1.5px solid #ebdada',
+          border: '1.5px solid var(--border-subtle)',
           padding: '2rem 1.75rem',
           marginBottom: '2rem',
-          boxShadow: '0 4px 20px rgba(128, 0, 32, 0.04)',
+          boxShadow: 'var(--card-shadow)',
           display: 'flex',
           flexDirection: 'column',
           gap: '1.25rem'
@@ -250,20 +250,20 @@ export default function CategoryCards() {
             gap: '1rem'
           }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#9E2A2B', fontWeight: '800', fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
-                <Sparkles size={16} color="#D4AF37" />
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-amber)', fontWeight: '800', fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
+                <Sparkles size={16} color="var(--accent-amber)" />
                 <span>{isRTL ? 'المتجر الرسمي — فئات المنتجات' : 'Shop Categories'}</span>
               </div>
               <h1 style={{
                 fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
                 fontWeight: '900',
-                color: '#111827',
+                color: 'var(--text-primary)',
                 margin: 0,
                 letterSpacing: '-0.02em'
               }}>
                 {isRTL ? 'تصفح جميع الفئات' : 'Shop by Category'}
               </h1>
-              <p style={{ fontSize: '0.95rem', color: '#6b7280', margin: '0.4rem 0 0' }}>
+              <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', margin: '0.4rem 0 0' }}>
                 {isRTL
                   ? 'تسوق الملابس، الكتب، الحقائب، الإلكترونيات والمستلزمات اليومية.'
                   : 'Browse quality apparel, textbooks, backpacks, electronics, and daily essentials.'}
@@ -272,7 +272,7 @@ export default function CategoryCards() {
 
             {/* Live Search Inside Categories */}
             <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
-              <Search size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9E2A2B' }} />
+              <Search size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--accent-amber)' }} />
               <input
                 type="text"
                 placeholder={isRTL ? 'ابحث في الفئات والمنتجات...' : 'Search categories and products...'}
@@ -282,21 +282,22 @@ export default function CategoryCards() {
                   width: '100%',
                   padding: isRTL ? '0.75rem 2.75rem 0.75rem 1rem' : '0.75rem 1rem 0.75rem 2.75rem',
                   borderRadius: '9999px',
-                  border: '1.5px solid #d1d5db',
+                  border: '1.5px solid var(--border-subtle)',
                   fontSize: '0.9rem',
                   outline: 'none',
-                  backgroundColor: '#f9fafb',
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)',
                   transition: 'border-color 0.2s ease'
                 }}
-                onFocus={(e) => { e.target.style.borderColor = '#9E2A2B'; e.target.style.backgroundColor = '#ffffff'; }}
-                onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.backgroundColor = '#f9fafb'; }}
+                onFocus={(e) => { e.target.style.borderColor = 'var(--accent-amber)'; }}
+                onBlur={(e) => { e.target.style.borderColor = 'var(--border-subtle)'; }}
               />
             </div>
           </div>
 
           {/* Filter Pills Row */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderTop: '1px solid #f3e8eb', paddingTop: '1rem', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: '700', color: '#9E2A2B', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginEnd: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--accent-amber)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginEnd: '0.5rem' }}>
               <Filter size={14} />
               <span>{isRTL ? 'تصفية الفئات:' : 'Categories:'}</span>
             </span>
@@ -316,9 +317,9 @@ export default function CategoryCards() {
                   borderRadius: '9999px',
                   fontSize: '0.82rem',
                   fontWeight: selectedGroup === tab.id ? '800' : '600',
-                  border: selectedGroup === tab.id ? '1px solid #9E2A2B' : '1px solid #e5e7eb',
-                  backgroundColor: selectedGroup === tab.id ? '#9E2A2B' : '#ffffff',
-                  color: selectedGroup === tab.id ? '#ffffff' : '#374151',
+                  border: selectedGroup === tab.id ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                  backgroundColor: selectedGroup === tab.id ? 'var(--accent-amber)' : 'var(--bg-surface)',
+                  color: selectedGroup === tab.id ? '#1C1B1A' : 'var(--text-secondary)',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
@@ -329,7 +330,7 @@ export default function CategoryCards() {
           </div>
         </div>
 
-        {/* Categories Grid - Clean, Modern Cards Without Clutter Badges */}
+        {/* Categories Grid - Clean, Modern Cards Without Glare */}
         <div
           className="departments-card-grid"
           style={{
@@ -345,37 +346,35 @@ export default function CategoryCards() {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: '#ffffff',
-                border: '1.5px solid #ebdada',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1.5px solid var(--border-subtle)',
                 borderRadius: '16px',
                 overflow: 'hidden',
                 textDecoration: 'none',
-                boxShadow: '0 2px 10px rgba(128, 0, 32, 0.05)',
+                boxShadow: 'var(--card-shadow)',
                 transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                 position: 'relative'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-6px)';
-                e.currentTarget.style.boxShadow = '0 14px 30px rgba(128, 0, 32, 0.15)';
-                e.currentTarget.style.borderColor = '#800020';
+                e.currentTarget.style.borderColor = 'var(--accent-amber)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 2px 10px rgba(128, 0, 32, 0.05)';
-                e.currentTarget.style.borderColor = '#ebdada';
+                e.currentTarget.style.borderColor = 'var(--border-subtle)';
               }}
             >
               {/* Product Photo Box - Clean and focused */}
               <div style={{
                 height: '210px',
-                backgroundColor: '#faf8f9',
+                backgroundColor: 'var(--bg-input)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '1rem',
                 overflow: 'hidden',
                 position: 'relative',
-                borderBottom: '1px solid #f3e8eb'
+                borderBottom: '1px solid var(--border-subtle)'
               }}>
                 <img
                   src={dept.image}
@@ -401,7 +400,7 @@ export default function CategoryCards() {
                     <h3 style={{
                       fontSize: '1.12rem',
                       fontWeight: '800',
-                      color: '#111827',
+                      color: 'var(--text-primary)',
                       margin: 0
                     }}>
                       {isRTL ? dept.nameAr : dept.nameEn}
@@ -409,18 +408,18 @@ export default function CategoryCards() {
                     <span style={{
                       fontSize: '0.74rem',
                       fontWeight: '700',
-                      color: '#800020',
-                      backgroundColor: '#fbf2f4',
+                      color: 'var(--accent-amber)',
+                      backgroundColor: 'var(--accent-amber-subtle)',
                       padding: '0.2rem 0.55rem',
                       borderRadius: '6px',
-                      border: '1px solid #f0d5db',
+                      border: '1px solid var(--border-subtle)',
                       whiteSpace: 'nowrap'
                     }}>
                       {dept.count}
                     </span>
                   </div>
 
-                  <p style={{ fontSize: '0.82rem', color: '#6b7280', margin: '0 0 1.15rem', lineHeight: '1.45' }}>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 1.15rem', lineHeight: '1.6' }}>
                     {isRTL ? dept.descAr : dept.descEn}
                   </p>
                 </div>
@@ -430,13 +429,13 @@ export default function CategoryCards() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  backgroundColor: '#9E2A2B',
-                  color: '#ffffff',
+                  backgroundColor: 'var(--accent-amber)',
+                  color: '#1C1B1A',
                   padding: '0.65rem 0.95rem',
-                  borderRadius: '10px',
+                  borderRadius: '12px',
                   fontWeight: '700',
                   fontSize: '0.86rem',
-                  boxShadow: '0 2px 8px rgba(158, 42, 43, 0.2)'
+                  boxShadow: '0 2px 8px rgba(217, 119, 6, 0.2)'
                 }}>
                   <span>{isRTL ? 'عرض المنتجات' : 'View Products'}</span>
                   <ArrowRight size={16} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />

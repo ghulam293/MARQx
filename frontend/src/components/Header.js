@@ -21,11 +21,13 @@ import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useCart } from '../context/CartContext.js';
 import { useNotification } from '../context/NotificationContext.js';
+import { useTheme } from '../context/ThemeContext.js';
 
 export default function Header() {
   const { toggleLanguage, t, isRTL } = useLanguage();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, cartAlert } = useCart();
+  const { theme, toggleTheme, isWarmDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -102,7 +104,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="header-wrapper" style={{ backgroundColor: '#ffffff', borderBottom: '1.5px solid #ebdada', position: 'sticky', top: 0, zIndex: 100, boxShadow: '0 2px 12px rgba(158, 42, 43, 0.04)' }}>
+    <header className="header-wrapper" style={{ backgroundColor: 'var(--header-bg)', borderBottom: '1px solid var(--border-subtle)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', transition: 'background-color 0.25s ease, border-color 0.25s ease' }}>
       <div className="header-container" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0.65rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
         
         {/* Left: Hamburger & Clean Shop Brand */}
@@ -111,7 +113,7 @@ export default function Header() {
             className="mobile-menu-toggle"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation"
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: '#1e293b' }}
+            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)' }}
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -120,14 +122,14 @@ export default function Header() {
             <span style={{
               fontSize: '1.55rem',
               fontWeight: '900',
-              color: '#9E2A2B',
+              color: 'var(--accent-amber)',
               letterSpacing: '-0.03em',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.45rem'
             }}>
-              <ShoppingCart size={26} color="#9E2A2B" />
-              <span>{isRTL ? 'المتجر' : 'Shop'}</span>
+              <ShoppingCart size={26} color="var(--accent-amber)" />
+              <span style={{ color: 'var(--text-primary)' }}>{isRTL ? 'المتجر' : 'Shop'}</span>
             </span>
           </Link>
         </div>
@@ -666,6 +668,34 @@ export default function Header() {
             )}
           </div>
 
+          {/* Eye Comfort Theme Toggle: Warm Dark vs Soft Paper */}
+          <button
+            onClick={toggleTheme}
+            className="btn-theme-toggle"
+            title={isWarmDark ? 'Switch to Soft Paper mode' : 'Switch to Warm Dark mode'}
+            aria-label="Toggle Eye Comfort Theme"
+            style={{
+              padding: '0.35rem 0.75rem',
+              borderRadius: '16px',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '0.8rem',
+              fontWeight: '700',
+              color: isWarmDark ? '#D97706' : '#292524',
+              backgroundColor: 'var(--bg-surface)',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              transition: 'all 0.2s ease',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+              flexShrink: 0
+            }}
+          >
+            <span style={{ fontSize: '0.95rem' }}>{isWarmDark ? '🌙' : '📜'}</span>
+            <span>{isWarmDark ? (isRTL ? 'داكن دافئ' : 'Warm Dark') : (isRTL ? 'ورق ناعم' : 'Soft Paper')}</span>
+          </button>
+
           {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
@@ -673,12 +703,12 @@ export default function Header() {
             title="Switch Language"
             style={{
               padding: '0.35rem 0.65rem',
-              borderRadius: '9999px',
-              border: '1px solid #d1d5db',
+              borderRadius: '16px',
+              border: '1px solid var(--border-subtle)',
               fontSize: '0.78rem',
               fontWeight: '700',
-              color: '#9E2A2B',
-              backgroundColor: '#fdf8f9',
+              color: 'var(--text-primary)',
+              backgroundColor: 'var(--bg-surface)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               flexShrink: 0
@@ -699,13 +729,42 @@ export default function Header() {
           >
             <div className="mobile-drawer-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ fontSize: '1.35rem', fontWeight: '900', color: '#9E2A2B', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <ShoppingCart size={22} color="#9E2A2B" />
-                  {isRTL ? 'المتجر' : 'Shop'}
+                <span style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <ShoppingCart size={22} color="var(--accent-amber)" />
+                  <span style={{ color: 'var(--text-primary)' }}>{isRTL ? 'المتجر' : 'Shop'}</span>
                 </span>
               </div>
-              <button onClick={() => setMobileMenuOpen(false)} style={{ color: '#374151', background: 'none', border: 'none', cursor: 'pointer' }}>
+              <button onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--text-primary)', background: 'none', border: 'none', cursor: 'pointer' }}>
                 <X size={22} />
+              </button>
+            </div>
+
+            {/* Mobile Eye Comfort Theme Toggle Bar */}
+            <div style={{ padding: '0.65rem 1rem', borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+              <button
+                onClick={toggleTheme}
+                style={{
+                  width: '100%',
+                  padding: '0.6rem 0.85rem',
+                  borderRadius: '16px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-base)',
+                  color: isWarmDark ? '#D97706' : '#292524',
+                  fontWeight: '700',
+                  fontSize: '0.85rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <span>{isWarmDark ? '🌙' : '📜'}</span>
+                  <span>{isRTL ? 'وضع راحة العين (Zero Glare):' : 'Eye Comfort Mode:'}</span>
+                </div>
+                <span style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>
+                  {isWarmDark ? (isRTL ? 'الداكن الدافئ' : 'Warm Dark') : (isRTL ? 'الورق الناعم' : 'Soft Paper')}
+                </span>
               </button>
             </div>
 

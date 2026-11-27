@@ -211,7 +211,7 @@ export default function LoginPage() {
 
   return (
     <div style={{
-      backgroundColor: '#f8fafc',
+      backgroundColor: 'var(--bg-base)',
       minHeight: 'calc(100vh - 120px)',
       display: 'flex',
       alignItems: 'center',
@@ -223,11 +223,11 @@ export default function LoginPage() {
       <div style={{
         width: '100%',
         maxWidth: '440px',
-        backgroundColor: '#ffffff',
-        borderRadius: '20px',
-        boxShadow: '0 10px 30px rgba(128, 0, 32, 0.08)',
+        backgroundColor: 'var(--bg-surface)',
+        borderRadius: '16px',
+        boxShadow: 'var(--card-shadow)',
         padding: 'clamp(1.5rem, 5vw, 2.5rem) clamp(1.25rem, 5vw, 2rem)',
-        border: '1.5px solid #ebdada',
+        border: '1.5px solid var(--border-subtle)',
         boxSizing: 'border-box',
         position: 'relative'
       }}>
@@ -237,21 +237,21 @@ export default function LoginPage() {
           <div style={{
             width: '54px',
             height: '54px',
-            backgroundColor: '#800020',
+            backgroundColor: 'var(--accent-amber)',
             borderRadius: '16px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 0.9rem',
-            color: '#ffffff',
-            boxShadow: '0 6px 16px rgba(128, 0, 32, 0.25)'
+            color: '#1C1B1A',
+            boxShadow: '0 6px 16px rgba(217, 119, 6, 0.25)'
           }}>
             <ShoppingCart size={26} />
           </div>
-          <h2 style={{ fontSize: 'clamp(1.4rem, 4vw, 1.65rem)', fontWeight: '900', color: '#111827', margin: '0 0 0.4rem' }}>
+          <h2 style={{ fontSize: 'clamp(1.4rem, 4vw, 1.65rem)', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.4rem' }}>
             {isRTL ? 'تسجيل الدخول' : 'Sign In'}
           </h2>
-          <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0, lineHeight: '1.4' }}>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: 0, lineHeight: '1.6' }}>
             {isRTL ? 'سجل دخولك بحساب Google أو أدخل بريدك الإلكتروني' : 'Sign in with your Google account or email'}
           </p>
         </div>
@@ -351,11 +351,11 @@ export default function LoginPage() {
         {/* Regular Login Form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', color: '#1e293b', marginBottom: '0.4rem' }}>
+            <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
               {isRTL ? 'البريد الإلكتروني' : 'Email Address'}
             </label>
             <div style={{ position: 'relative' }}>
-              <User size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+              <User size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)', pointerEvents: 'none' }} />
               <input
                 type="email"
                 required
@@ -369,21 +369,22 @@ export default function LoginPage() {
                   boxSizing: 'border-box',
                   padding: isRTL ? '0.75rem 2.8rem 0.75rem 1rem' : '0.75rem 1rem 0.75rem 2.8rem',
                   borderRadius: '12px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid var(--border-subtle)',
                   fontSize: '0.95rem',
                   outline: 'none',
-                  backgroundColor: '#ffffff'
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)'
                 }}
               />
             </div>
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', color: '#1e293b', marginBottom: '0.4rem' }}>
+            <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
               {isRTL ? 'كلمة المرور' : 'Password'}
             </label>
             <div style={{ position: 'relative' }}>
-              <Lock size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+              <Lock size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)', pointerEvents: 'none' }} />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
@@ -397,10 +398,11 @@ export default function LoginPage() {
                   boxSizing: 'border-box',
                   padding: isRTL ? '0.75rem 2.8rem 0.75rem 2.8rem' : '0.75rem 2.8rem 0.75rem 2.8rem',
                   borderRadius: '12px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid var(--border-subtle)',
                   fontSize: '0.95rem',
                   outline: 'none',
-                  backgroundColor: '#ffffff'
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)'
                 }}
               />
               <button
@@ -415,7 +417,7 @@ export default function LoginPage() {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: '#94a3b8',
+                  color: 'var(--text-secondary)',
                   padding: '4px',
                   display: 'flex',
                   alignItems: 'center',
@@ -433,8 +435,8 @@ export default function LoginPage() {
             style={{
               marginTop: '0.35rem',
               minHeight: '48px',
-              backgroundColor: lockState?.isLocked ? '#9ca3af' : '#800020',
-              color: '#ffffff',
+              backgroundColor: lockState?.isLocked ? 'var(--text-muted)' : 'var(--accent-amber)',
+              color: '#1C1B1A',
               border: 'none',
               padding: '0.85rem',
               borderRadius: '12px',
@@ -445,7 +447,7 @@ export default function LoginPage() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.5rem',
-              boxShadow: lockState?.isLocked ? 'none' : '0 4px 14px rgba(128, 0, 32, 0.25)',
+              boxShadow: lockState?.isLocked ? 'none' : '0 4px 14px rgba(217, 119, 6, 0.25)',
               opacity: loading ? 0.75 : 1
             }}
           >
@@ -465,13 +467,13 @@ export default function LoginPage() {
           display: 'flex',
           alignItems: 'center',
           margin: '1.25rem 0',
-          color: '#94a3b8',
+          color: 'var(--text-secondary)',
           fontSize: '0.82rem',
           fontWeight: '600'
         }}>
-          <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
           <span style={{ padding: '0 0.85rem' }}>{isRTL ? 'أو' : 'OR'}</span>
-          <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
         </div>
 
         {/* Container for Official Google GIS Button (if active) */}
@@ -497,16 +499,16 @@ export default function LoginPage() {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '0.75rem',
-            backgroundColor: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1.5px solid var(--border-subtle)',
             borderRadius: '12px',
             padding: '0.75rem 1rem',
             fontSize: '0.92rem',
             fontWeight: '700',
-            color: '#1e293b',
+            color: 'var(--text-primary)',
             cursor: (isGoogleLoading || loading) ? 'not-allowed' : 'pointer',
             transition: 'all 0.15s',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            boxShadow: 'var(--card-shadow)',
             opacity: (isGoogleLoading || loading) ? 0.75 : 1,
             boxSizing: 'border-box'
           }}

@@ -110,7 +110,7 @@ export default function UniformsPage() {
   ], [isRTL]);
 
   return (
-    <div style={{ backgroundColor: '#fdfcfc', minHeight: 'calc(100vh - 120px)', paddingBottom: '3.5rem' }}>
+    <div style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', paddingBottom: '3.5rem' }}>
 
       {/* ── TEMU / ALIEXPRESS STYLE MOBILE TOP BAR (Search + Horizontal Category Tabs + Trust Banner) ── */}
       <div className="mobile-top-cat-wrapper">
@@ -128,7 +128,7 @@ export default function UniformsPage() {
             }}
             className="mobile-search-pill"
           >
-            <Search size={17} color="#64748b" style={{ flexShrink: 0 }} />
+            <Search size={17} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
             <input
               type="text"
               placeholder={isRTL ? 'ابحث في كافة المنتجات والأقسام...' : 'Search uniforms, shoes, bags, books...'}
@@ -368,13 +368,13 @@ export default function UniformsPage() {
                 key={prod.id}
                 className="product-card-item"
                 style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '14px',
-                  border: '1.5px solid #ebdada',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderRadius: '16px',
+                  border: '1.5px solid var(--border-subtle)',
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  boxShadow: 'var(--card-shadow)',
                   transition: 'all 0.2s ease',
                   position: 'relative'
                 }}
@@ -387,10 +387,10 @@ export default function UniformsPage() {
                     top: '8px',
                     [isRTL ? 'left' : 'right']: '8px',
                     zIndex: 2,
-                    backgroundColor: 'rgba(255,255,255,0.92)',
-                    border: '1px solid #e5e7eb',
-                    width: '30px',
-                    height: '30px',
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    width: '32px',
+                    height: '32px',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
@@ -398,7 +398,7 @@ export default function UniformsPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  <Heart size={15} color={isInWishlist(prod.id) ? '#dc2626' : '#9ca3af'} fill={isInWishlist(prod.id) ? '#dc2626' : 'none'} />
+                  <Heart size={15} color={isInWishlist(prod.id) ? '#dc2626' : 'var(--text-secondary)'} fill={isInWishlist(prod.id) ? '#dc2626' : 'none'} />
                 </button>
 
                 {/* Product Image Clickable Link */}
@@ -407,13 +407,13 @@ export default function UniformsPage() {
                   className="product-card-image-wrap"
                   style={{
                     height: '180px',
-                    backgroundColor: '#faf8f9',
+                    backgroundColor: 'var(--bg-input)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     padding: '0.65rem',
                     overflow: 'hidden',
-                    borderBottom: '1px solid #f3e8eb',
+                    borderBottom: '1px solid var(--border-subtle)',
                     textDecoration: 'none'
                   }}
                 >
@@ -439,13 +439,13 @@ export default function UniformsPage() {
                   <div>
                     {/* Rating & Sales Badge */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.25rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', color: '#eab308' }}>
-                        <Star size={12} fill="#eab308" color="#eab308" />
-                        <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#1e293b', marginInlineStart: '2px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-amber)' }}>
+                        <Star size={12} fill="var(--accent-amber)" color="var(--accent-amber)" />
+                        <span style={{ fontSize: '0.72rem', fontWeight: '800', color: 'var(--text-primary)', marginInlineStart: '2px' }}>
                           4.9
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.68rem', color: '#16a34a', fontWeight: '700', backgroundColor: '#f0fdf4', padding: '1px 5px', borderRadius: '4px' }}>
+                      <span style={{ fontSize: '0.68rem', color: 'var(--accent-sage)', fontWeight: '700', backgroundColor: 'var(--accent-sage-subtle)', padding: '1px 6px', borderRadius: '4px' }}>
                         {isRTL ? 'ممتاز' : 'Good'}
                       </span>
                     </div>
@@ -456,9 +456,9 @@ export default function UniformsPage() {
                         style={{
                           fontSize: '0.88rem',
                           fontWeight: '800',
-                          color: '#111827',
+                          color: 'var(--text-primary)',
                           margin: '0.1rem 0 0.35rem',
-                          lineHeight: '1.3',
+                          lineHeight: '1.4',
                           minHeight: '2.3rem',
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
@@ -475,12 +475,12 @@ export default function UniformsPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.25rem',
-                      backgroundColor: '#fff7ed',
-                      border: '1px solid #ffedd5',
-                      color: '#ea580c',
+                      backgroundColor: 'var(--accent-amber-subtle)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--accent-amber)',
                       fontSize: '0.68rem',
                       fontWeight: '800',
-                      padding: '1px 5px',
+                      padding: '2px 6px',
                       borderRadius: '4px',
                       marginBottom: '0.4rem'
                     }}>
@@ -490,9 +490,9 @@ export default function UniformsPage() {
                   </div>
 
                   {/* Price & Add to Cart Circle Button */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f3e8eb', paddingTop: '0.55rem', marginTop: '0.35rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.55rem', marginTop: '0.35rem' }}>
                     <div>
-                      <span className="product-card-price" style={{ fontSize: '0.98rem', fontWeight: '900', color: '#800020' }}>
+                      <span className="product-card-price" style={{ fontSize: '1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
                         OMR {prod.price.toFixed(3)}
                       </span>
                     </div>
@@ -502,9 +502,9 @@ export default function UniformsPage() {
                       className="product-card-btn-cart"
                       title={isRTL ? 'أضف للسلة' : 'Add to cart'}
                       style={{
-                        backgroundColor: addedItem === prod.id ? '#16a34a' : '#ffffff',
-                        color: addedItem === prod.id ? '#ffffff' : '#111827',
-                        border: '1.5px solid #111827',
+                        backgroundColor: addedItem === prod.id ? 'var(--accent-sage)' : 'var(--accent-amber)',
+                        color: '#1C1B1A',
+                        border: 'none',
                         borderRadius: '50%',
                         width: '34px',
                         height: '34px',
@@ -512,7 +512,7 @@ export default function UniformsPage() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
                         transition: 'all 0.15s ease'
                       }}
                     >
@@ -533,32 +533,32 @@ export default function UniformsPage() {
 
           {filteredProducts.length === 0 && (
             <div style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '14px',
-              border: '1.5px solid #ebdada',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: '16px',
+              border: '1.5px solid var(--border-subtle)',
               padding: '3rem 1.5rem',
               textAlign: 'center',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+              boxShadow: 'var(--card-shadow)'
             }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#fef2f2', color: '#9E2A2B', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
                 <Filter size={24} />
               </div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: '0 0 0.5rem' }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 0.5rem' }}>
                 {isRTL ? 'لم نتمكن من العثور على منتجات مطابقة' : 'No matching products found'}
               </h3>
-              <p style={{ fontSize: '0.85rem', color: '#6b7280', margin: '0 0 1.25rem' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 1.25rem' }}>
                 {isRTL ? 'جرب البحث بكلمات أخرى أو اختر فئة مختلفة.' : 'Try adjusting your search query or choosing another category.'}
               </p>
               <button
                 onClick={() => setSearchParams({ category: 'all' })}
                 style={{
-                  backgroundColor: '#800020',
-                  color: '#ffffff',
+                  backgroundColor: 'var(--accent-amber)',
+                  color: '#1C1B1A',
                   border: 'none',
-                  padding: '0.55rem 1.25rem',
-                  borderRadius: '8px',
+                  padding: '0.65rem 1.4rem',
+                  borderRadius: '12px',
                   fontWeight: '700',
-                  fontSize: '0.84rem',
+                  fontSize: '0.88rem',
                   cursor: 'pointer'
                 }}
               >
