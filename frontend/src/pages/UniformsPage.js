@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Heart, Filter, ChevronDown, Check, Lock, Sparkles } from 'lucide-react';
+import { ShoppingCart, Heart, Filter, ChevronDown, Check, Lock, Sparkles, Search, X, Star } from 'lucide-react';
 import { useCart } from '../context/CartContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -10,7 +10,7 @@ export default function UniformsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const { t, isRTL } = useLanguage();
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [addedItem, setAddedItem] = useState(null);
@@ -89,34 +89,117 @@ export default function UniformsPage() {
     setTimeout(() => setAddedItem(null), 1800);
   };
 
-  // Categories list without numbers or clutter
+  // Categories list with short labels for mobile horizontal scroll
   const categoriesList = useMemo(() => [
-    { id: 'all', label: isRTL ? 'جميع المنتجات' : 'All Products', image: '/products/polo-shirt-front.jpg' },
-    { id: 'school-uniforms', label: isRTL ? 'الملابس والأزياء' : 'Apparel & Clothing', image: '/products/polo-shirt-front.jpg' },
-    { id: 'boys-trousers', label: isRTL ? 'بناطيل الأولاد' : "Boys' Trousers", image: '/products/boys-gray-trousers.jpg' },
-    { id: 'girls-skirts', label: isRTL ? 'تنانير البنات' : "Girls' Skirts", image: '/products/girls-gray-skirt.jpg' },
-    { id: 'shoes', label: isRTL ? 'الأحذية الرسمية والجلدية' : 'Footwear', image: '/products/boys-black-shoes.jpg' },
-    { id: 'accessories', label: isRTL ? 'الإكسسوارات (أحزمة وجوارب)' : 'Belts & Accessories', image: '/products/school-accessories-set.jpg' },
-    { id: 'school-bags', label: isRTL ? 'الحقائب وحقائب الظهر' : 'Bags & Backpacks', image: '/products/school-bags-accessories.jpg' },
-    { id: 'stationery-books', label: isRTL ? 'الكتب والقرطاسية الأكاديمية' : 'Academic Books & Stationery', image: '/products/cambridge-english-book.jpg' },
-    { id: 'lunch-boxes', label: isRTL ? 'علب الطعام ومطارات المشروبات' : 'Dining & Drinkware', image: '/products/lunch-boxes-drinkware.jpg' },
-    { id: 'healthcare', label: isRTL ? 'الرعاية الصحية والعناية' : 'Wellness & Personal Care', image: '/products/healthcare-personal-care.jpg' },
-    { id: 'fitness-sports', label: isRTL ? 'اللياقة والرياضة البدنية' : 'Athletics & Sports Gear', image: '/products/fitness-sports-equipment.jpg' },
-    { id: 'electronics', label: isRTL ? 'الإلكترونيات وملحقات التقنية' : 'Electronics & Tech Gear', image: '/products/electronics-mobile-accessories.jpg' },
-    { id: 'toys-educational', label: isRTL ? 'ألعاب الذكاء والتعليم' : 'Educational & STEM Play', image: '/products/toys-educational-products.jpg' },
-    { id: 'gifts-craft', label: isRTL ? 'الهدايا والأعمال الفنية' : 'Fine Arts, Crafts & Gifts', image: '/products/gifts-art-craft.jpg' },
-    { id: 'household', label: isRTL ? 'المستلزمات والمنظمات المنزلية' : 'Household Essentials', image: '/products/household-daily-essentials.jpg' },
-    { id: 'travel-outdoor', label: isRTL ? 'السفر والرحلات الخارجية' : 'Travel & Outdoor Luggage', image: '/products/travel-outdoor-accessories.jpg' }
+    { id: 'all', label: isRTL ? 'جميع المنتجات' : 'All Products', shortLabel: isRTL ? 'الكل' : 'All', image: '/products/polo-shirt-front.jpg' },
+    { id: 'school-uniforms', label: isRTL ? 'الملابس والأزياء' : 'Apparel & Clothing', shortLabel: isRTL ? 'الملابس' : 'Apparel', image: '/products/polo-shirt-front.jpg' },
+    { id: 'boys-trousers', label: isRTL ? 'بناطيل الأولاد' : "Boys' Trousers", shortLabel: isRTL ? 'البناطيل' : 'Trousers', image: '/products/boys-gray-trousers.jpg' },
+    { id: 'girls-skirts', label: isRTL ? 'تنانير البنات' : "Girls' Skirts", shortLabel: isRTL ? 'التنانير' : 'Skirts', image: '/products/girls-gray-skirt.jpg' },
+    { id: 'shoes', label: isRTL ? 'الأحذية الرسمية والجلدية' : 'Footwear', shortLabel: isRTL ? 'الأحذية' : 'Shoes', image: '/products/boys-black-shoes.jpg' },
+    { id: 'accessories', label: isRTL ? 'الإكسسوارات (أحزمة وجوارب)' : 'Belts & Accessories', shortLabel: isRTL ? 'الإكسسوارات' : 'Accessories', image: '/products/school-accessories-set.jpg' },
+    { id: 'school-bags', label: isRTL ? 'الحقائب وحقائب الظهر' : 'Bags & Backpacks', shortLabel: isRTL ? 'الحقائب' : 'Bags', image: '/products/school-bags-accessories.jpg' },
+    { id: 'stationery-books', label: isRTL ? 'الكتب والقرطاسية' : 'Stationery & Books', shortLabel: isRTL ? 'الكتب' : 'Books', image: '/products/cambridge-english-book.jpg' },
+    { id: 'lunch-boxes', label: isRTL ? 'علب الطعام ومطارات المشروبات' : 'Lunch Boxes & Bottles', shortLabel: isRTL ? 'علب الطعام' : 'Lunch Boxes', image: '/products/lunch-boxes-drinkware.jpg' },
+    { id: 'healthcare', label: isRTL ? 'الرعاية الصحية والعناية' : 'Healthcare & Care', shortLabel: isRTL ? 'العناية' : 'Health', image: '/products/healthcare-personal-care.jpg' },
+    { id: 'fitness-sports', label: isRTL ? 'اللياقة والرياضة البدنية' : 'Fitness & Sports', shortLabel: isRTL ? 'الرياضة' : 'Sports', image: '/products/fitness-sports-equipment.jpg' },
+    { id: 'electronics', label: isRTL ? 'الإلكترونيات وملحقات الهاتف' : 'Electronics & Tech', shortLabel: isRTL ? 'الإلكترونيات' : 'Electronics', image: '/products/electronics-mobile-accessories.jpg' },
+    { id: 'toys-educational', label: isRTL ? 'ألعاب الذكاء والتعليم' : 'Toys & Educational', shortLabel: isRTL ? 'الألعاب' : 'Toys', image: '/products/toys-educational.jpg' },
+    { id: 'gifts-craft', label: isRTL ? 'الهدايا والأعمال الفنية' : 'Gifts & Craft', shortLabel: isRTL ? 'الهدايا' : 'Craft', image: '/products/gifts-art-craft.jpg' },
+    { id: 'household', label: isRTL ? 'المستلزمات المنزلية' : 'Household & Daily', shortLabel: isRTL ? 'المنزل' : 'Home', image: '/products/household-daily.jpg' },
+    { id: 'travel-outdoor', label: isRTL ? 'السفر والرحلات' : 'Travel & Outdoor', shortLabel: isRTL ? 'السفر' : 'Travel', image: '/products/travel-outdoor.jpg' }
   ], [isRTL]);
 
   return (
-    <div className="uniforms-page-container">
-      {/* Top Banner */}
-      <div className="uniforms-hero-bar" style={{ backgroundColor: '#ffffff', borderBottom: '1.5px solid #ebdada', padding: '1.5rem 1rem' }}>
-        <div style={{ maxWidth: '1360px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+    <div style={{ backgroundColor: '#fdfcfc', minHeight: 'calc(100vh - 120px)', paddingBottom: '3.5rem' }}>
+
+      {/* ── TEMU / ALIEXPRESS STYLE MOBILE TOP BAR (Search + Horizontal Category Tabs + Trust Banner) ── */}
+      <div className="mobile-top-cat-wrapper">
+        {/* Mobile Search Pill */}
+        <div className="mobile-search-pill-container">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearchParams(prev => {
+                const next = new URLSearchParams(prev);
+                if (searchQuery.trim()) next.set('search', searchQuery.trim());
+                else next.delete('search');
+                return next;
+              });
+            }}
+            className="mobile-search-pill"
+          >
+            <Search size={17} color="#64748b" style={{ flexShrink: 0 }} />
+            <input
+              type="text"
+              placeholder={isRTL ? 'ابحث في كافة المنتجات والأقسام...' : 'Search uniforms, shoes, bags, books...'}
+              value={searchQuery}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearchParams(prev => {
+                  const next = new URLSearchParams(prev);
+                  if (val.trim()) next.set('search', val);
+                  else next.delete('search');
+                  return next;
+                });
+              }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchParams(prev => {
+                    const next = new URLSearchParams(prev);
+                    next.delete('search');
+                    return next;
+                  });
+                }}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#94a3b8' }}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </form>
+        </div>
+
+        {/* Horizontal Scrollable Category Tabs Bar */}
+        <div className="mobile-category-scroll-strip">
+          {categoriesList.map((cat) => {
+            const active = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSearchParams({ category: cat.id })}
+                className={`mobile-cat-tab ${active ? 'active' : ''}`}
+              >
+                <span>{cat.shortLabel || cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Free Shipping & Trust Strip */}
+        <div className="mobile-trust-strip">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <span style={{ color: '#16a34a' }}>✔</span>
+            <span>{isRTL ? 'توصيل مجاني لكافة الطلبات' : 'Free shipping'}</span>
+            <span style={{ color: '#bbf7d0', margin: '0 0.15rem' }}>|</span>
+            <span style={{ color: '#16a34a' }}>✔</span>
+            <span>{isRTL ? 'ضمان جودة واسترجاع 30 يوماً' : 'Price & quality guarantee within 30 days'}</span>
+          </div>
+          <span style={{ fontSize: '0.82rem', color: '#15803d', fontWeight: '900' }}>&gt;</span>
+        </div>
+      </div>
+
+      {/* Desktop Breadcrumbs Header */}
+      <div style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #ebdada', padding: '1rem 0' }} className="hide-mobile">
+        <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '0 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#9E2A2B', fontWeight: '800', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.2rem' }}>
-              <Sparkles size={15} color="#D4AF37" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#6b7280', marginBottom: '0.35rem' }}>
+              <Link to="/" style={{ color: '#800020', textDecoration: 'none', fontWeight: '600' }}>
+                {t('home')}
+              </Link>
+              <span>/</span>
               <span>{isRTL ? 'كتالوج المتجر' : 'Store Catalog'}</span>
             </div>
             <h1 style={{ fontSize: '1.65rem', fontWeight: '900', color: '#111827', margin: 0 }}>
@@ -162,11 +245,11 @@ export default function UniformsPage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: '1360px', margin: '2rem auto', padding: '0 1rem', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
+      <div style={{ maxWidth: '1360px', margin: '1rem auto 2rem', padding: '0 0.85rem', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
         
-        {/* Left Sidebar Category Filter with High-Resolution Landscape Photos */}
+        {/* Left Sidebar Category Filter (Desktop Only) */}
         <aside style={{
-          width: '290px',
+          width: '280px',
           backgroundColor: '#ffffff',
           borderRadius: '14px',
           border: '1.5px solid #ebdada',
@@ -234,30 +317,30 @@ export default function UniformsPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '1.5rem',
+            marginBottom: '1rem',
             backgroundColor: '#ffffff',
-            padding: '0.85rem 1.25rem',
+            padding: '0.65rem 1rem',
             borderRadius: '12px',
             border: '1px solid #ebdada',
             flexWrap: 'wrap',
             gap: '0.75rem'
           }}>
-            <span style={{ fontSize: '0.86rem', color: '#6b7280' }}>
+            <span style={{ fontSize: '0.84rem', color: '#6b7280' }}>
               {isRTL ? 'عرض' : 'Showing'} <strong>{filteredProducts.length}</strong> {isRTL ? 'منتجات' : 'products'}
             </span>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.84rem', color: '#374151', fontWeight: '600' }}>
+              <span style={{ fontSize: '0.82rem', color: '#374151', fontWeight: '600' }}>
                 {isRTL ? 'الترتيب:' : 'Sort:'}
               </span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 style={{
-                  padding: '0.4rem 0.75rem',
+                  padding: '0.35rem 0.65rem',
                   borderRadius: '6px',
                   border: '1px solid #d1d5db',
-                  fontSize: '0.84rem',
+                  fontSize: '0.82rem',
                   outline: 'none',
                   backgroundColor: '#ffffff',
                   color: '#1f2937',
@@ -271,15 +354,19 @@ export default function UniformsPage() {
             </div>
           </div>
 
-          {/* Products Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-            gap: '1.25rem'
-          }}>
+          {/* Products Grid: 2 Columns on Mobile, Multi-Column on Desktop */}
+          <div
+            className="products-grid-container"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+              gap: '1rem'
+            }}
+          >
             {filteredProducts.map((prod) => (
               <div
                 key={prod.id}
+                className="product-card-item"
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '14px',
@@ -297,13 +384,13 @@ export default function UniformsPage() {
                   onClick={() => toggleWishlist(prod)}
                   style={{
                     position: 'absolute',
-                    top: '10px',
-                    [isRTL ? 'left' : 'right']: '10px',
+                    top: '8px',
+                    [isRTL ? 'left' : 'right']: '8px',
                     zIndex: 2,
-                    backgroundColor: 'rgba(255,255,255,0.9)',
+                    backgroundColor: 'rgba(255,255,255,0.92)',
                     border: '1px solid #e5e7eb',
-                    width: '32px',
-                    height: '32px',
+                    width: '30px',
+                    height: '30px',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
@@ -311,19 +398,20 @@ export default function UniformsPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  <Heart size={16} color={isInWishlist(prod.id) ? '#dc2626' : '#9ca3af'} fill={isInWishlist(prod.id) ? '#dc2626' : 'none'} />
+                  <Heart size={15} color={isInWishlist(prod.id) ? '#dc2626' : '#9ca3af'} fill={isInWishlist(prod.id) ? '#dc2626' : 'none'} />
                 </button>
 
                 {/* Product Image Clickable Link */}
                 <Link
                   to={`/product/${prod.id}`}
+                  className="product-card-image-wrap"
                   style={{
-                    height: '190px',
+                    height: '180px',
                     backgroundColor: '#faf8f9',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '0.85rem',
+                    padding: '0.65rem',
                     overflow: 'hidden',
                     borderBottom: '1px solid #f3e8eb',
                     textDecoration: 'none'
@@ -346,68 +434,94 @@ export default function UniformsPage() {
                   />
                 </Link>
 
-                {/* Product Info - Clean layout without description or clutter */}
-                <div style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                {/* Product Info */}
+                <div style={{ padding: '0.75rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
+                    {/* Rating & Sales Badge */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.25rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', color: '#eab308' }}>
+                        <Star size={12} fill="#eab308" color="#eab308" />
+                        <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#1e293b', marginInlineStart: '2px' }}>
+                          4.9
+                        </span>
+                      </div>
+                      <span style={{ fontSize: '0.68rem', color: '#16a34a', fontWeight: '700', backgroundColor: '#f0fdf4', padding: '1px 5px', borderRadius: '4px' }}>
+                        {isRTL ? 'ممتاز' : 'Good'}
+                      </span>
+                    </div>
+
                     <Link to={`/product/${prod.id}`} style={{ textDecoration: 'none' }}>
-                      <h4 style={{
-                        fontSize: '0.96rem',
-                        fontWeight: '800',
-                        color: '#111827',
-                        margin: '0.1rem 0 0.5rem',
-                        lineHeight: '1.35',
-                        minHeight: '2.6rem',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden'
-                      }}>
+                      <h4
+                        className="product-card-title"
+                        style={{
+                          fontSize: '0.88rem',
+                          fontWeight: '800',
+                          color: '#111827',
+                          margin: '0.1rem 0 0.35rem',
+                          lineHeight: '1.3',
+                          minHeight: '2.3rem',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden'
+                        }}
+                      >
                         {isRTL ? prod.nameAr : prod.nameEn}
                       </h4>
                     </Link>
+
+                    {/* Savings pill (Temu style) */}
+                    <div style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                      backgroundColor: '#fff7ed',
+                      border: '1px solid #ffedd5',
+                      color: '#ea580c',
+                      fontSize: '0.68rem',
+                      fontWeight: '800',
+                      padding: '1px 5px',
+                      borderRadius: '4px',
+                      marginBottom: '0.4rem'
+                    }}>
+                      <span>⚡</span>
+                      <span>{isRTL ? 'أفضل قيمة' : 'Best Price'}</span>
+                    </div>
                   </div>
 
-                  {/* Price & Add to Cart */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f3e8eb', paddingTop: '0.75rem', marginTop: '0.5rem' }}>
+                  {/* Price & Add to Cart Circle Button */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f3e8eb', paddingTop: '0.55rem', marginTop: '0.35rem' }}>
                     <div>
-                      <span style={{ fontSize: '1.08rem', fontWeight: '900', color: '#800020' }}>
+                      <span className="product-card-price" style={{ fontSize: '0.98rem', fontWeight: '900', color: '#800020' }}>
                         OMR {prod.price.toFixed(3)}
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleAddToCart(prod)}
+                      className="product-card-btn-cart"
+                      title={isRTL ? 'أضف للسلة' : 'Add to cart'}
                       style={{
-                        backgroundColor: addedItem === prod.id ? '#16a34a' : '#800020',
-                        color: '#ffffff',
-                        border: 'none',
-                        padding: '0.5rem 0.85rem',
-                        borderRadius: '8px',
-                        fontSize: '0.8rem',
-                        fontWeight: '700',
-                        cursor: 'pointer',
+                        backgroundColor: addedItem === prod.id ? '#16a34a' : '#ffffff',
+                        color: addedItem === prod.id ? '#ffffff' : '#111827',
+                        border: '1.5px solid #111827',
+                        borderRadius: '50%',
+                        width: '34px',
+                        height: '34px',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.35rem',
-                        boxShadow: '0 2px 6px rgba(128, 0, 32, 0.2)',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
                         transition: 'all 0.15s ease'
                       }}
                     >
                       {addedItem === prod.id ? (
-                        <>
-                          <Check size={14} />
-                          <span>{isRTL ? 'تمت!' : 'Added!'}</span>
-                        </>
+                        <Check size={16} />
                       ) : !isAuthenticated ? (
-                        <>
-                          <Lock size={14} />
-                          <span>{isRTL ? 'شراء' : 'Buy'}</span>
-                        </>
+                        <Lock size={15} />
                       ) : (
-                        <>
-                          <ShoppingCart size={14} />
-                          <span>{isRTL ? 'أضف' : 'Add'}</span>
-                        </>
+                        <ShoppingCart size={15} />
                       )}
                     </button>
                   </div>
@@ -418,31 +532,44 @@ export default function UniformsPage() {
           </div>
 
           {filteredProducts.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '4rem 1rem', backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ebdada' }}>
-              <p style={{ fontSize: '1.1rem', fontWeight: '700', color: '#111827' }}>
-                {isRTL ? 'لا توجد منتجات مطابقة لهذا القسم' : 'No products found in this category'}
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '14px',
+              border: '1.5px solid #ebdada',
+              padding: '3rem 1.5rem',
+              textAlign: 'center',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+            }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#fef2f2', color: '#9E2A2B', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                <Filter size={24} />
+              </div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: '0 0 0.5rem' }}>
+                {isRTL ? 'لم نتمكن من العثور على منتجات مطابقة' : 'No matching products found'}
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: '#6b7280', margin: '0 0 1.25rem' }}>
+                {isRTL ? 'جرب البحث بكلمات أخرى أو اختر فئة مختلفة.' : 'Try adjusting your search query or choosing another category.'}
               </p>
               <button
                 onClick={() => setSearchParams({ category: 'all' })}
                 style={{
-                  marginTop: '0.85rem',
-                  padding: '0.6rem 1.25rem',
                   backgroundColor: '#800020',
                   color: '#ffffff',
                   border: 'none',
+                  padding: '0.55rem 1.25rem',
                   borderRadius: '8px',
                   fontWeight: '700',
+                  fontSize: '0.84rem',
                   cursor: 'pointer'
                 }}
               >
-                {isRTL ? 'عرض جميع المنتجات' : 'View All Products'}
+                {isRTL ? 'عرض جميع المنتجات' : 'Show All Products'}
               </button>
             </div>
           )}
 
         </main>
-
       </div>
+
     </div>
   );
 }

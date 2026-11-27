@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Search, Sparkles, Filter } from 'lucide-react';
+import { ArrowRight, Search, Sparkles, Filter, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 
 export default function CategoryCards() {
@@ -160,8 +160,75 @@ export default function CategoryCards() {
   }, [departments, selectedGroup, searchQuery]);
 
   return (
-    <section id="categories" style={{ padding: '2.5rem 1.25rem 4rem', backgroundColor: '#fcfcfc', minHeight: '80vh' }}>
-      <div style={{ maxWidth: '1360px', margin: '0 auto' }}>
+    <section id="categories" style={{ padding: '0 0 4rem', backgroundColor: '#fcfcfc', minHeight: '80vh' }}>
+
+      {/* ── TEMU / ALIEXPRESS STYLE MOBILE TOP BAR FOR HOMEPAGE ── */}
+      <div className="mobile-top-cat-wrapper">
+        <div className="mobile-search-pill-container">
+          <div className="mobile-search-pill">
+            <Search size={16} color="#64748b" style={{ flexShrink: 0 }} />
+            <input
+              type="text"
+              placeholder={isRTL ? 'ابحث في كافة الأقسام والمنتجات...' : 'Search categories and products...'}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#94a3b8' }}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Horizontal Category Scroll Tabs */}
+        <div className="mobile-category-scroll-strip">
+          <button
+            type="button"
+            onClick={() => setSelectedGroup('ALL')}
+            className={`mobile-cat-tab ${selectedGroup === 'ALL' ? 'active' : ''}`}
+          >
+            <span>{isRTL ? 'الكل' : 'All'}</span>
+          </button>
+          {[
+            { id: 'CLOTHING', labelEn: 'Apparel', labelAr: 'الملابس' },
+            { id: 'STUDY', labelEn: 'Books', labelAr: 'الكتب' },
+            { id: 'ESSENTIALS', labelEn: 'Bags & Daily', labelAr: 'الحقائب' },
+            { id: 'HEALTH', labelEn: 'Healthcare', labelAr: 'العناية' },
+            { id: 'TECH_SPORTS', labelEn: 'Tech & Sports', labelAr: 'التقنية' }
+          ].map((grp) => {
+            const active = selectedGroup === grp.id;
+            return (
+              <button
+                key={grp.id}
+                type="button"
+                onClick={() => setSelectedGroup(grp.id)}
+                className={`mobile-cat-tab ${active ? 'active' : ''}`}
+              >
+                <span>{isRTL ? grp.labelAr : grp.labelEn}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Green Trust Banner */}
+        <div className="mobile-trust-strip">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <span style={{ color: '#16a34a' }}>✔</span>
+            <span>{isRTL ? 'توصيل مجاني لكافة الطلبات' : 'Free shipping'}</span>
+            <span style={{ color: '#bbf7d0', margin: '0 0.15rem' }}>|</span>
+            <span style={{ color: '#16a34a' }}>✔</span>
+            <span>{isRTL ? 'ضمان استرجاع وجودة 30 يوماً' : 'Quality guarantee within 30 days'}</span>
+          </div>
+          <span style={{ fontSize: '0.82rem', color: '#15803d', fontWeight: '900' }}>&gt;</span>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '1.5rem 1rem 0' }}>
         
         {/* Top Clean Showcase Header */}
         <div style={{
@@ -263,11 +330,14 @@ export default function CategoryCards() {
         </div>
 
         {/* Categories Grid - Clean, Modern Cards Without Clutter Badges */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
-          gap: '1.4rem'
-        }}>
+        <div
+          className="departments-card-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+            gap: '1.4rem'
+          }}
+        >
           {filteredDepartments.map((dept) => (
             <Link
               key={dept.id}
