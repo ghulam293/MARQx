@@ -577,7 +577,10 @@ export default function LoginPage() {
               padding: '1.75rem 1.5rem',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
               position: 'relative',
-              border: '1px solid #e2e8f0'
+              border: '1px solid #e2e8f0',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxSizing: 'border-box'
             }}>
               {/* Close Button */}
               <button
@@ -799,7 +802,10 @@ export default function LoginPage() {
               borderRadius: '20px',
               padding: '1.75rem',
               boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-              position: 'relative'
+              position: 'relative',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxSizing: 'border-box'
             }}>
               <button
                 type="button"
