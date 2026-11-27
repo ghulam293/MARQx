@@ -5,7 +5,7 @@
   "bundledWebRuntime": false,
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#800020"
+    "backgroundColor": "#1C1B1A"
   }
 }
 
