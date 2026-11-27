@@ -5,7 +5,7 @@ Collation: `utf8mb4_unicode_ci` (Full Unicode support for English & Arabic)
 
 ---
 
-## 1. Relational Structure Overview (14 Normalized Tables)
+## 1. Relational Structure Overview (19 Normalized Tables)
 
 ```
 users
@@ -14,6 +14,10 @@ users
   │                                    │                      └── product_images
   │                                    └── inventory
   ├── orders ──── order_items ──── product_variants
+  │     └── payment_transactions ──── payment_accounts
+  │              ├── refunds
+  │              ├── payment_webhook_logs
+  │              └── payment_audit_logs
   ├── notifications
   └── audit_logs
 ```
@@ -36,6 +40,11 @@ users
 | `cart_items` | Products and selected size variant in user cart | Unique key `(cart_id, variant_id)` |
 | `orders` | Placed orders with OMR financial totals | Unique order numbers (`ORD-XXXXX`), status enum |
 | `order_items` | Historic snapshot of ordered items & prices | Preserves purchase price, size, and product name |
+| `payment_accounts` | Configured Payment Gateways (OmanNet, CyberSource, COD) | Active status, merchant IDs, encrypted credentials |
+| `payment_transactions` | Comprehensive payment transaction records | Linked to order ID & number, card brand, last4, amount |
+| `payment_webhook_logs` | Gateway IPN/Webhook asynchronous payload logs | Event IDs, signatures, JSON payloads |
+| `refunds` | Full and partial refund records | Linked to transactions and orders, reason tracking |
+| `payment_audit_logs` | Security and treasury action audit trail | Admin IDs, transaction IDs, action descriptors |
 | `notifications` | In-app customer & admin notifications | Bilingual title and messages, read status tracking |
 | `audit_logs` | Comprehensive security & action audit trail | JSON metadata, user ID, IP address, user agent |
 
@@ -43,27 +52,23 @@ users
 
 ## 3. How to Initialize the Database
 
-### Option A: Using phpMyAdmin or MariaDB CLI
-Run in PowerShell or Command Prompt:
+### Option A: Complete All-in-One Import (Recommended)
+Import `database/schema_with_seed.sql` directly. This single file drops existing tables cleanly, creates all 19 tables, and seeds all categories, products, inventory, users, orders, and payment records:
 
 ```powershell
-# 1. Create database and tables
+# Using MariaDB CLI:
 "C:\Program Files\MariaDB 13.0\bin\mariadb.exe" -P 3307 -u root < database\schema_with_seed.sql
-```
-# Or with XAMPP:
-"C:\xampp\mysql\bin\mysql.exe" -u root < database\schema.sql
 
-# 2. Populate initial seed data (Categories, Official Uniforms, Variants, Stock)
-"C:\Program Files\MariaDB 13.0\bin\mariadb.exe" -u root -p ips_school_shop < database\seed.sql
-# Or with XAMPP:
-"C:\xampp\mysql\bin\mysql.exe" -u root ips_school_shop < database\seed.sql
+# Or with XAMPP / MySQL:
+"C:\xampp\mysql\bin\mysql.exe" -u root < database\schema_with_seed.sql
 ```
 
 ### Option B: Using phpMyAdmin
 1. Open `http://localhost/phpmyadmin` in your browser.
-2. Click **Import**.
-3. Choose `database/schema.sql` and click **Go**.
-4. Choose `database/seed.sql` and click **Go**.
+2. Select or create the `shop` database.
+3. Click **Import**.
+4. Choose `database/schema_with_seed.sql` and click **Go**.
+*(All 19 tables and all seeded catalog, order, and payment records will be created instantly)*.
 
 ---
 

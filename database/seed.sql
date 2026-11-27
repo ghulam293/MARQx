@@ -227,4 +227,34 @@ INSERT INTO `order_items` (`order_id`, `variant_id`, `product_name`, `size`, `qu
 (2, 57, 'Ergonomic Spine-Support School Backpack', 'Senior (Grades 5-12)', 1, 14.500, 14.500),
 (3, 43, 'Cambridge Primary Mathematics Learner\'s Book', 'Stage 3', 1, 7.500, 7.500);
 
+-- ------------------------------------------------------------------------------
+-- 9. SEED PAYMENT ACCOUNTS (OmanNet, CyberSource Visa/Mastercard, COD)
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_accounts` 
+(`id`, `gateway_name`, `gateway_slug`, `merchant_id`, `encrypted_credentials`, `environment`, `is_active`, `callback_url`, `webhook_url`, `notes`)
+VALUES
+(1, 'OmanNet Payment Gateway', 'omannet', 'OMN_MERCHANT_968001', 'ENC:AES256GCM:968_OMN_SEC_KEY_PROD_VERIFIED', 'Sandbox', 1, 'https://shop-kprm.vercel.app/payment/omannet/callback', 'https://shop-kprm.vercel.app/api/payments/webhook/omannet', 'Official OmanNet National Debit Switch (Central Bank of Oman - CBO)'),
+(2, 'Visa / Mastercard Gateway (CyberSource)', 'cybersource', 'CYB_MERCH_772199', 'ENC:AES256GCM:CYB_API_KEY_SECURE_TOKEN_2026', 'Sandbox', 1, 'https://shop-kprm.vercel.app/payment/card/callback', 'https://shop-kprm.vercel.app/api/payments/webhook/cybersource', 'Global Visa & Mastercard 3D-Secure 2.0 Card Gateway'),
+(3, 'Cash on Delivery (COD)', 'cod', 'STORE_COD_OMAN', 'ENC:AES256GCM:DIRECT_COD_NO_GATEWAY_REQUIRED', 'Live', 1, 'https://shop-kprm.vercel.app/track-order', 'https://shop-kprm.vercel.app/api/payments/webhook/cod', 'Direct cash collection by logistics courier upon arrival');
+
+-- ------------------------------------------------------------------------------
+-- 10. SEED PAYMENT TRANSACTIONS (Linked to Orders)
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_transactions`
+(`id`, `transaction_id`, `order_id`, `order_number`, `customer_id`, `customer_name`, `customer_email`, `customer_phone`, `payment_method`, `gateway_name`, `gateway_reference`, `amount`, `currency`, `payment_status`, `gateway_response_reference`, `card_brand`, `card_last4`, `idempotency_key`, `paid_at`, `created_at`)
+VALUES
+(1, 'TXN-OMR-2026-9001', 1, 'ORD-98412', 2, 'Salim Al-Shanfari', 'demo@shop.com', '+968 9123 4567', 'DEBIT_CARD_OMANNET', 'OmanNet', 'OMN-REF-7892182', 20.500, 'OMR', 'Paid', 'AUTH_SUCCESS_OMANNET_APPROVED_9921', 'OmanNet', '4821', 'IDEMP-ORD-98412-OMN', DATE_SUB(NOW(), INTERVAL 2 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, 'TXN-OMR-2026-9002', 2, 'ORD-84129', 3, 'Fatima Al-Kathiri', 'fatima.kathiri@gmail.com', '+968 9234 5678', 'CREDIT_CARD_VISA', 'CyberSource', 'CYB-AUTH-554190', 16.500, 'OMR', 'Paid', 'VISA_3DS2_AUTHENTICATED_SETTLED', 'Visa', '1092', 'IDEMP-ORD-84129-CYB', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(3, 'TXN-OMR-2026-9003', 3, 'ORD-73291', 4, 'Ahmed Al-Maashani', 'ahmed.maashani@gmail.com', '+968 9345 6789', 'CASH_ON_DELIVERY', 'CashOnDelivery', 'COD-COLL-92811', 7.500, 'OMR', 'Paid', 'COD_CASH_COLLECTED_SALALAH_COURIER', 'Cash', 'CASH', 'IDEMP-ORD-73291-COD', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+-- ------------------------------------------------------------------------------
+-- 11. SEED PAYMENT AUDIT LOGS
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_audit_logs`
+(`id`, `admin_id`, `admin_email`, `action`, `transaction_id`, `description`, `ip_address`, `created_at`)
+VALUES
+(1, 1, 'admin@shop.com', 'GATEWAY_INITIALIZED', NULL, 'Initialized official OmanNet & CyberSource payment gateway configurations.', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(2, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9001', 'OmanNet debit transaction settled successfully for order ORD-98412 (20.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(3, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9002', 'CyberSource Visa card transaction settled successfully for order ORD-84129 (16.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 1 DAY));
+
 SET FOREIGN_KEY_CHECKS = 1;

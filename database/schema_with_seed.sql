@@ -16,6 +16,11 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ------------------------------------------------------------------------------
 -- CLEAN DROP ALL TABLES IN REVERSE DEPENDENCY ORDER
 -- ------------------------------------------------------------------------------
+DROP TABLE IF EXISTS `payment_audit_logs`;
+DROP TABLE IF EXISTS `refunds`;
+DROP TABLE IF EXISTS `payment_webhook_logs`;
+DROP TABLE IF EXISTS `payment_transactions`;
+DROP TABLE IF EXISTS `payment_accounts`;
 DROP TABLE IF EXISTS `audit_logs`;
 DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `order_items`;
@@ -266,6 +271,111 @@ CREATE TABLE `audit_logs` (
   CONSTRAINT `fk_audit_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------------------------
+-- 12. PAYMENT ACCOUNTS TABLE (Configurable Gateways: OmanNet, Visa/Mastercard, COD)
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_accounts` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `gateway_slug` VARCHAR(50) NOT NULL UNIQUE,
+  `merchant_id` VARCHAR(100) NOT NULL,
+  `encrypted_credentials` TEXT NOT NULL,
+  `environment` ENUM('Sandbox', 'Live') NOT NULL DEFAULT 'Sandbox',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `callback_url` VARCHAR(255) NULL,
+  `webhook_url` VARCHAR(255) NULL,
+  `notes` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_payment_accounts_slug` (`gateway_slug`),
+  INDEX `idx_payment_accounts_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 13. PAYMENT TRANSACTIONS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_transactions` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `transaction_id` VARCHAR(100) NOT NULL UNIQUE,
+  `order_id` INT UNSIGNED NOT NULL,
+  `order_number` VARCHAR(50) NOT NULL,
+  `customer_id` INT UNSIGNED NULL,
+  `customer_name` VARCHAR(150) NOT NULL,
+  `customer_email` VARCHAR(150) NOT NULL,
+  `customer_phone` VARCHAR(50) NOT NULL,
+  `payment_method` VARCHAR(50) NOT NULL,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `gateway_reference` VARCHAR(150) NULL,
+  `amount` DECIMAL(10,3) NOT NULL,
+  `currency` VARCHAR(10) NOT NULL DEFAULT 'OMR',
+  `payment_status` ENUM('Pending', 'Processing', 'Paid', 'Failed', 'Cancelled', 'Refunded', 'Partially Refunded') NOT NULL DEFAULT 'Pending',
+  `gateway_response_reference` TEXT NULL,
+  `card_brand` VARCHAR(50) NULL,
+  `card_last4` VARCHAR(4) NULL,
+  `idempotency_key` VARCHAR(150) NULL UNIQUE,
+  `paid_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_pay_tx_order` (`order_id`),
+  INDEX `idx_pay_tx_number` (`order_number`),
+  INDEX `idx_pay_tx_status` (`payment_status`),
+  INDEX `idx_pay_tx_method` (`payment_method`),
+  INDEX `idx_pay_tx_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 14. PAYMENT WEBHOOK LOGS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_webhook_logs` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `event_id` VARCHAR(100) NOT NULL,
+  `transaction_id` VARCHAR(100) NULL,
+  `event_type` VARCHAR(100) NOT NULL,
+  `processing_status` VARCHAR(50) NOT NULL DEFAULT 'SUCCESS',
+  `payload` JSON NULL,
+  `signature` VARCHAR(255) NULL,
+  `received_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_webhook_tx` (`transaction_id`),
+  INDEX `idx_webhook_event` (`event_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 15. REFUNDS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `refunds` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `refund_id` VARCHAR(100) NOT NULL UNIQUE,
+  `transaction_id` VARCHAR(100) NOT NULL,
+  `order_id` INT UNSIGNED NOT NULL,
+  `order_number` VARCHAR(50) NOT NULL,
+  `refund_amount` DECIMAL(10,3) NOT NULL,
+  `currency` VARCHAR(10) NOT NULL DEFAULT 'OMR',
+  `refund_status` ENUM('Pending', 'Completed', 'Failed') NOT NULL DEFAULT 'Completed',
+  `reason` VARCHAR(255) NOT NULL,
+  `gateway_reference` VARCHAR(150) NULL,
+  `admin_id` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_refund_tx` (`transaction_id`),
+  INDEX `idx_refund_order` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 16. PAYMENT AUDIT LOGS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_audit_logs` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `admin_id` INT UNSIGNED NULL,
+  `admin_email` VARCHAR(150) NULL,
+  `action` VARCHAR(100) NOT NULL,
+  `transaction_id` VARCHAR(100) NULL,
+  `description` TEXT NOT NULL,
+  `ip_address` VARCHAR(50) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_audit_tx` (`transaction_id`),
+  INDEX `idx_audit_action` (`action`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ==============================================================================
 -- OFFICIAL SEED DATA
 -- ==============================================================================
@@ -462,5 +572,35 @@ INSERT INTO `order_items` (`order_id`, `variant_id`, `product_name`, `size`, `qu
 (1, 9, 'Boys\' Formal Trousers (Gray)', '30', 1, 8.500, 8.500),
 (2, 57, 'Ergonomic Spine-Support School Backpack', 'Senior (Grades 5-12)', 1, 14.500, 14.500),
 (3, 43, 'Cambridge Primary Mathematics Learner\'s Book', 'Stage 3', 1, 7.500, 7.500);
+
+-- ------------------------------------------------------------------------------
+-- 12. Payment Gateways & Accounts (OmanNet, CyberSource Visa/Mastercard, COD)
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_accounts` 
+(`id`, `gateway_name`, `gateway_slug`, `merchant_id`, `encrypted_credentials`, `environment`, `is_active`, `callback_url`, `webhook_url`, `notes`)
+VALUES
+(1, 'OmanNet Payment Gateway', 'omannet', 'OMN_MERCHANT_968001', 'ENC:AES256GCM:968_OMN_SEC_KEY_PROD_VERIFIED', 'Sandbox', 1, 'https://shop-kprm.vercel.app/payment/omannet/callback', 'https://shop-kprm.vercel.app/api/payments/webhook/omannet', 'Official OmanNet National Debit Switch (Central Bank of Oman - CBO)'),
+(2, 'Visa / Mastercard Gateway (CyberSource)', 'cybersource', 'CYB_MERCH_772199', 'ENC:AES256GCM:CYB_API_KEY_SECURE_TOKEN_2026', 'Sandbox', 1, 'https://shop-kprm.vercel.app/payment/card/callback', 'https://shop-kprm.vercel.app/api/payments/webhook/cybersource', 'Global Visa & Mastercard 3D-Secure 2.0 Card Gateway'),
+(3, 'Cash on Delivery (COD)', 'cod', 'STORE_COD_OMAN', 'ENC:AES256GCM:DIRECT_COD_NO_GATEWAY_REQUIRED', 'Live', 1, 'https://shop-kprm.vercel.app/track-order', 'https://shop-kprm.vercel.app/api/payments/webhook/cod', 'Direct cash collection by logistics courier upon arrival');
+
+-- ------------------------------------------------------------------------------
+-- 13. Payment Transactions (Linked to Placed Orders)
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_transactions`
+(`id`, `transaction_id`, `order_id`, `order_number`, `customer_id`, `customer_name`, `customer_email`, `customer_phone`, `payment_method`, `gateway_name`, `gateway_reference`, `amount`, `currency`, `payment_status`, `gateway_response_reference`, `card_brand`, `card_last4`, `idempotency_key`, `paid_at`, `created_at`)
+VALUES
+(1, 'TXN-OMR-2026-9001', 1, 'ORD-98412', 2, 'Salim Al-Shanfari', 'demo@shop.com', '+968 9123 4567', 'DEBIT_CARD_OMANNET', 'OmanNet', 'OMN-REF-7892182', 20.500, 'OMR', 'Paid', 'AUTH_SUCCESS_OMANNET_APPROVED_9921', 'OmanNet', '4821', 'IDEMP-ORD-98412-OMN', DATE_SUB(NOW(), INTERVAL 2 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, 'TXN-OMR-2026-9002', 2, 'ORD-84129', 3, 'Fatima Al-Kathiri', 'fatima.kathiri@gmail.com', '+968 9234 5678', 'CREDIT_CARD_VISA', 'CyberSource', 'CYB-AUTH-554190', 16.500, 'OMR', 'Paid', 'VISA_3DS2_AUTHENTICATED_SETTLED', 'Visa', '1092', 'IDEMP-ORD-84129-CYB', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(3, 'TXN-OMR-2026-9003', 3, 'ORD-73291', 4, 'Ahmed Al-Maashani', 'ahmed.maashani@gmail.com', '+968 9345 6789', 'CASH_ON_DELIVERY', 'CashOnDelivery', 'COD-COLL-92811', 7.500, 'OMR', 'Paid', 'COD_CASH_COLLECTED_SALALAH_COURIER', 'Cash', 'CASH', 'IDEMP-ORD-73291-COD', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+-- ------------------------------------------------------------------------------
+-- 14. Payment Audit Logs (Audit Trail for Treasury & Gateways)
+-- ------------------------------------------------------------------------------
+INSERT INTO `payment_audit_logs`
+(`id`, `admin_id`, `admin_email`, `action`, `transaction_id`, `description`, `ip_address`, `created_at`)
+VALUES
+(1, 1, 'admin@shop.com', 'GATEWAY_INITIALIZED', NULL, 'Initialized official OmanNet & CyberSource payment gateway configurations.', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(2, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9001', 'OmanNet debit transaction settled successfully for order ORD-98412 (20.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(3, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9002', 'CyberSource Visa card transaction settled successfully for order ORD-84129 (16.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 1 DAY));
 
 SET FOREIGN_KEY_CHECKS = 1;

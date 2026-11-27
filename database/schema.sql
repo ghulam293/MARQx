@@ -16,6 +16,11 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ------------------------------------------------------------------------------
 -- CLEAN DROP ALL TABLES IN REVERSE DEPENDENCY ORDER
 -- ------------------------------------------------------------------------------
+DROP TABLE IF EXISTS `payment_audit_logs`;
+DROP TABLE IF EXISTS `refunds`;
+DROP TABLE IF EXISTS `payment_webhook_logs`;
+DROP TABLE IF EXISTS `payment_transactions`;
+DROP TABLE IF EXISTS `payment_accounts`;
 DROP TABLE IF EXISTS `audit_logs`;
 DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `order_items`;
@@ -264,6 +269,111 @@ CREATE TABLE `audit_logs` (
   `ip_address` VARCHAR(45) NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_audit_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 12. PAYMENT ACCOUNTS TABLE (Configurable Gateways: OmanNet, Visa/Mastercard, COD)
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_accounts` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `gateway_slug` VARCHAR(50) NOT NULL UNIQUE,
+  `merchant_id` VARCHAR(100) NOT NULL,
+  `encrypted_credentials` TEXT NOT NULL,
+  `environment` ENUM('Sandbox', 'Live') NOT NULL DEFAULT 'Sandbox',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `callback_url` VARCHAR(255) NULL,
+  `webhook_url` VARCHAR(255) NULL,
+  `notes` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_payment_accounts_slug` (`gateway_slug`),
+  INDEX `idx_payment_accounts_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 13. PAYMENT TRANSACTIONS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_transactions` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `transaction_id` VARCHAR(100) NOT NULL UNIQUE,
+  `order_id` INT UNSIGNED NOT NULL,
+  `order_number` VARCHAR(50) NOT NULL,
+  `customer_id` INT UNSIGNED NULL,
+  `customer_name` VARCHAR(150) NOT NULL,
+  `customer_email` VARCHAR(150) NOT NULL,
+  `customer_phone` VARCHAR(50) NOT NULL,
+  `payment_method` VARCHAR(50) NOT NULL,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `gateway_reference` VARCHAR(150) NULL,
+  `amount` DECIMAL(10,3) NOT NULL,
+  `currency` VARCHAR(10) NOT NULL DEFAULT 'OMR',
+  `payment_status` ENUM('Pending', 'Processing', 'Paid', 'Failed', 'Cancelled', 'Refunded', 'Partially Refunded') NOT NULL DEFAULT 'Pending',
+  `gateway_response_reference` TEXT NULL,
+  `card_brand` VARCHAR(50) NULL,
+  `card_last4` VARCHAR(4) NULL,
+  `idempotency_key` VARCHAR(150) NULL UNIQUE,
+  `paid_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_pay_tx_order` (`order_id`),
+  INDEX `idx_pay_tx_number` (`order_number`),
+  INDEX `idx_pay_tx_status` (`payment_status`),
+  INDEX `idx_pay_tx_method` (`payment_method`),
+  INDEX `idx_pay_tx_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 14. PAYMENT WEBHOOK LOGS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_webhook_logs` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `gateway_name` VARCHAR(100) NOT NULL,
+  `event_id` VARCHAR(100) NOT NULL,
+  `transaction_id` VARCHAR(100) NULL,
+  `event_type` VARCHAR(100) NOT NULL,
+  `processing_status` VARCHAR(50) NOT NULL DEFAULT 'SUCCESS',
+  `payload` JSON NULL,
+  `signature` VARCHAR(255) NULL,
+  `received_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_webhook_tx` (`transaction_id`),
+  INDEX `idx_webhook_event` (`event_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 15. REFUNDS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `refunds` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `refund_id` VARCHAR(100) NOT NULL UNIQUE,
+  `transaction_id` VARCHAR(100) NOT NULL,
+  `order_id` INT UNSIGNED NOT NULL,
+  `order_number` VARCHAR(50) NOT NULL,
+  `refund_amount` DECIMAL(10,3) NOT NULL,
+  `currency` VARCHAR(10) NOT NULL DEFAULT 'OMR',
+  `refund_status` ENUM('Pending', 'Completed', 'Failed') NOT NULL DEFAULT 'Completed',
+  `reason` VARCHAR(255) NOT NULL,
+  `gateway_reference` VARCHAR(150) NULL,
+  `admin_id` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_refund_tx` (`transaction_id`),
+  INDEX `idx_refund_order` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 16. PAYMENT AUDIT LOGS TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payment_audit_logs` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `admin_id` INT UNSIGNED NULL,
+  `admin_email` VARCHAR(150) NULL,
+  `action` VARCHAR(100) NOT NULL,
+  `transaction_id` VARCHAR(100) NULL,
+  `description` TEXT NOT NULL,
+  `ip_address` VARCHAR(50) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_audit_tx` (`transaction_id`),
+  INDEX `idx_audit_action` (`action`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
