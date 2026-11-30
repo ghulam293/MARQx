@@ -65,6 +65,7 @@ import {
   getAllStoreOrders,
   addNewCustomerOrder,
   updateOrderStatusInStore,
+  updateOrderInStore,
   deleteOrderFromStore
 } from '../services/orderStore.js';
 import {
@@ -72,7 +73,9 @@ import {
   setMasterAccountHold,
   setOrderFundsHold,
   executeStorePayout,
-  calculateTreasuryMetrics
+  calculateTreasuryMetrics,
+  saveShopOwnerPayoutAccount,
+  saveCheckoutSettings
 } from '../services/treasuryStore.js';
 import PaymentManagementSection from '../components/admin/PaymentManagementSection.js';
 import { confirmCodCollection } from '../services/paymentApi.js';
@@ -224,10 +227,16 @@ export default function AdminDashboardPage() {
   }, [isAdmin, getAllCustomerCarts, activeTab]);
 
   const [orderFilter, setOrderFilter] = useState('ALL');
+  const [orderPaymentFilter, setOrderPaymentFilter] = useState('ALL'); // 'ALL' | 'DEBIT_CARD' | 'CASH_ON_DELIVERY'
   const [orderSearch, setOrderSearch] = useState('');
   const [inventorySearch, setInventorySearch] = useState('');
   const [inventoryFilter, setInventoryFilter] = useState('ALL');
   const [dateRange, setDateRange] = useState('7d');
+
+  // Courier & Tracking Modal State
+  const [editingCourierModal, setEditingCourierModal] = useState(null);
+  const [courierNameInput, setCourierNameInput] = useState('');
+  const [trackingCodeInput, setTrackingCodeInput] = useState('');
 
   // Persistent, reactive order store integration
   const [orders, setOrders] = useState(() => getAllStoreOrders());
@@ -508,6 +517,73 @@ export default function AdminDashboardPage() {
     return calculateTreasuryMetrics(orders, treasuryState);
   }, [orders, treasuryState]);
 
+  // Unified Checkout & Payout Settings Forms
+  const [checkoutSettingsForm, setCheckoutSettingsForm] = useState({
+    debitCardEnabled: true,
+    codEnabled: true,
+    gatewayPublicKey: 'pk_live_omn_9680019281',
+    gatewaySecretKey: 'sk_live_sec_968cbo_auth_token_8812',
+    webhookSecret: 'whsec_968_live_webhook_signature_2026',
+    codExtraFee: 0.000
+  });
+
+  const [payoutAccountForm, setPayoutAccountForm] = useState({
+    method: 'BANK_ACCOUNT',
+    bankName: 'Bank Muscat (Corporate Branch)',
+    accountName: 'Salalah Uniform Store LLC',
+    iban: 'OM92BMSO000000000042388914412001',
+    swift: 'BMSOOMRX',
+    cardHolderName: 'Store Owner',
+    cardLast4: '4821',
+    cardBrand: 'OmanNet',
+    cardExpiry: '12/28'
+  });
+
+  useEffect(() => {
+    if (treasuryMetrics.checkoutSettings) {
+      setCheckoutSettingsForm(treasuryMetrics.checkoutSettings);
+    }
+    if (treasuryMetrics.payoutAccount) {
+      setPayoutAccountForm(treasuryMetrics.payoutAccount);
+    }
+  }, [treasuryMetrics]);
+
+  const handleSaveCheckoutSettings = (e) => {
+    e.preventDefault();
+    saveCheckoutSettings(checkoutSettingsForm);
+    showFeedback('Customer checkout payment options & gateway API keys updated successfully!');
+  };
+
+  const handleSavePayoutAccount = (e) => {
+    e.preventDefault();
+    saveShopOwnerPayoutAccount(payoutAccountForm);
+    showFeedback('Shop Owner payout account updated successfully!');
+  };
+
+  const handleUpdateCourierTracking = (e) => {
+    e.preventDefault();
+    if (!editingCourierModal) return;
+    const updated = updateOrderInStore(editingCourierModal.id, {
+      courierName: courierNameInput.trim() || 'Oman Express Courier',
+      trackingCode: trackingCodeInput.trim() || `OMN-EXP-${editingCourierModal.orderNumber.replace(/[^0-9]/g, '').slice(-5)}`
+    });
+    setOrders(updated);
+    showFeedback(`Courier & tracking code updated for Order #${editingCourierModal.orderNumber}!`);
+    setEditingCourierModal(null);
+  };
+
+  const handleMarkCodAsPaid = async (order) => {
+    if (window.confirm(`Confirm cash collected for COD Order #${order.orderNumber}? (Amount: OMR ${order.totalAmount}).`)) {
+      await confirmCodCollection(order.orderNumber);
+      const updated = updateOrderInStore(order.id, {
+        paymentStatus: 'Paid',
+        status: 'DELIVERED'
+      });
+      setOrders(updated);
+      showFeedback(`Order #${order.orderNumber} marked as PAID. Wallet balance updated!`);
+    }
+  };
+
   const handleToggleMasterHold = () => {
     if (treasuryMetrics.masterHold) {
       if (window.confirm('Release Store Account Hold? This will unfreeze store sales money and resume normal payout settlements.')) {
@@ -620,21 +696,40 @@ export default function AdminDashboardPage() {
   const readyOrdersCount = orders.filter(o => o.status === 'READY_FOR_PICKUP').length;
   const lowStockItems = catalogProducts.filter(i => (i.stock || 0) <= (i.threshold || 5));
 
-  // Filtered orders
+  // Filtered orders with status & payment method (Debit Card vs COD)
   const filteredOrders = useMemo(() => {
     return orders.filter(o => {
-      if (orderFilter !== 'ALL' && o.status !== orderFilter) return false;
+      // 1. Status Filter
+      if (orderFilter !== 'ALL') {
+        const s = (o.status || '').toUpperCase();
+        if (orderFilter === 'PENDING' && s !== 'PENDING') return false;
+        if (orderFilter === 'PROCESSING' && s !== 'PROCESSING') return false;
+        if (orderFilter === 'SHIPPED' && s !== 'SHIPPED' && s !== 'OUT_FOR_DELIVERY' && s !== 'READY_FOR_PICKUP') return false;
+        if (orderFilter === 'DELIVERED' && s !== 'DELIVERED' && s !== 'COMPLETED') return false;
+        if (orderFilter === 'CANCELLED' && s !== 'CANCELLED') return false;
+      }
+
+      // 2. Payment Method Filter (Debit Card vs COD)
+      if (orderPaymentFilter !== 'ALL') {
+        const isCod = (o.paymentMethod || '').toLowerCase().includes('cash') || (o.paymentMethodCode || '') === 'CASH_ON_DELIVERY';
+        if (orderPaymentFilter === 'DEBIT_CARD' && isCod) return false;
+        if (orderPaymentFilter === 'CASH_ON_DELIVERY' && !isCod) return false;
+      }
+
+      // 3. Search query
       if (orderSearch.trim()) {
         const q = orderSearch.toLowerCase();
         return (
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.customerName.toLowerCase().includes(q) ||
-          o.customerPhone.includes(q)
+          (o.orderNumber && o.orderNumber.toLowerCase().includes(q)) ||
+          (o.customerName && o.customerName.toLowerCase().includes(q)) ||
+          (o.customerPhone && o.customerPhone.includes(q)) ||
+          (o.courierName && o.courierName.toLowerCase().includes(q)) ||
+          (o.trackingCode && o.trackingCode.toLowerCase().includes(q))
         );
       }
       return true;
     });
-  }, [orders, orderFilter, orderSearch]);
+  }, [orders, orderFilter, orderPaymentFilter, orderSearch]);
 
   // Filtered catalog products for inventory manager
   const filteredCatalog = useMemo(() => {
@@ -784,11 +879,12 @@ export default function AdminDashboardPage() {
           {[
             { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
             { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
-            { id: 'payments', label: 'Payments & Gateways', icon: CreditCard, badge: 'OMR' },
+            { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
+            { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
             {
               id: 'finance',
               label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
-              icon: Landmark,
+              icon: Wallet,
               badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
             },
             { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
@@ -1264,45 +1360,80 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* Filter Pills */}
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-              {[
-                { id: 'ALL', label: `All Orders (${orders.length})` },
-                { id: 'PENDING', label: `Pending (${orders.filter(o => o.status === 'PENDING').length})` },
-                { id: 'PROCESSING', label: `Processing (${orders.filter(o => o.status === 'PROCESSING').length})` },
-                { id: 'READY_FOR_PICKUP', label: `Ready for Pickup (${orders.filter(o => o.status === 'READY_FOR_PICKUP').length})` },
-                { id: 'COMPLETED', label: `Completed (${orders.filter(o => o.status === 'COMPLETED').length})` }
-              ].map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => setOrderFilter(f.id)}
-                  style={{
-                    padding: '0.4rem 0.85rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.78rem',
-                    fontWeight: '700',
-                    border: orderFilter === f.id ? '1px solid #800020' : '1px solid #e5e7eb',
-                    backgroundColor: orderFilter === f.id ? '#800020' : '#ffffff',
-                    color: orderFilter === f.id ? '#ffffff' : '#4b5563',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
+            {/* Filter Pills: Row 1 - Order Status */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#6b7280', textTransform: 'uppercase', minWidth: '85px' }}>
+                  Status:
+                </span>
+                {[
+                  { id: 'ALL', label: `All Orders (${orders.length})` },
+                  { id: 'PENDING', label: `Pending (${orders.filter(o => o.status === 'PENDING').length})` },
+                  { id: 'PROCESSING', label: `Processing (${orders.filter(o => o.status === 'PROCESSING').length})` },
+                  { id: 'SHIPPED', label: `Shipped (${orders.filter(o => o.status === 'SHIPPED' || o.status === 'OUT_FOR_DELIVERY' || o.status === 'READY_FOR_PICKUP').length})` },
+                  { id: 'DELIVERED', label: `Delivered (${orders.filter(o => o.status === 'DELIVERED' || o.status === 'COMPLETED').length})` },
+                  { id: 'CANCELLED', label: `Cancelled (${orders.filter(o => o.status === 'CANCELLED').length})` }
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setOrderFilter(f.id)}
+                    style={{
+                      padding: '0.35rem 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.78rem',
+                      fontWeight: '700',
+                      border: orderFilter === f.id ? '1px solid #800020' : '1px solid #e5e7eb',
+                      backgroundColor: orderFilter === f.id ? '#800020' : '#ffffff',
+                      color: orderFilter === f.id ? '#ffffff' : '#4b5563',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Filter Pills: Row 2 - Payment Method (Debit Card vs Cash on Delivery) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#6b7280', textTransform: 'uppercase', minWidth: '85px' }}>
+                  Payment:
+                </span>
+                {[
+                  { id: 'ALL', label: `All Payment Methods` },
+                  { id: 'DEBIT_CARD', label: `💳 Debit Card Only (${orders.filter(o => !((o.paymentMethod || '').toLowerCase().includes('cash') || (o.paymentMethodCode || '') === 'CASH_ON_DELIVERY')).length})` },
+                  { id: 'CASH_ON_DELIVERY', label: `💵 Cash on Delivery (COD) (${orders.filter(o => ((o.paymentMethod || '').toLowerCase().includes('cash') || (o.paymentMethodCode || '') === 'CASH_ON_DELIVERY')).length})` }
+                ].map((pf) => (
+                  <button
+                    key={pf.id}
+                    onClick={() => setOrderPaymentFilter(pf.id)}
+                    style={{
+                      padding: '0.35rem 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.78rem',
+                      fontWeight: '700',
+                      border: orderPaymentFilter === pf.id ? '1.5px solid #d97706' : '1px solid #e5e7eb',
+                      backgroundColor: orderPaymentFilter === pf.id ? '#fffbeb' : '#ffffff',
+                      color: orderPaymentFilter === pf.id ? '#b45309' : '#4b5563',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {pf.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Full Orders Table */}
+            {/* Full Orders Table with Courier & Tracking Inputs */}
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', color: '#4b5563' }}>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Order Ref</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Customer</th>
-                    <th style={{ padding: '0.75rem 0.85rem' }}>Fulfillment</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Payment Method</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Payment Status</th>
-                    <th style={{ padding: '0.75rem 0.85rem' }}>Delivery Status</th>
+                    <th style={{ padding: '0.75rem 0.85rem' }}>Order Status</th>
+                    <th style={{ padding: '0.75rem 0.85rem' }}>Courier & Tracking</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Total</th>
                     <th style={{ padding: '0.75rem 0.85rem', textAlign: 'right' }}>Actions</th>
                   </tr>
@@ -1310,21 +1441,17 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {filteredOrders.map((o) => {
                     const isPaid = o.paymentStatus === 'PAID' || o.paymentStatus === 'Paid';
+                    const isCod = (o.paymentMethod || '').toLowerCase().includes('cash') || (o.paymentMethodCode || '') === 'CASH_ON_DELIVERY';
+
                     return (
                       <tr key={o.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                         <td style={{ padding: '0.85rem', fontWeight: '800', color: '#800020' }}>
                           #{o.orderNumber}
-                          <div style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: '500' }}>{o.createdAt}</div>
+                          <div style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: '500' }}>{o.createdAt || o.date}</div>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
                           <div style={{ fontWeight: '700', color: '#111827' }}>{o.customerName}</div>
                           <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{o.customerPhone}</div>
-                        </td>
-                        <td style={{ padding: '0.85rem', color: '#374151' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem' }}>
-                            <Truck size={14} color="#800020" />
-                            {o.fulfillment}
-                          </span>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
                           <span style={{
@@ -1333,13 +1460,13 @@ export default function AdminDashboardPage() {
                             gap: '0.35rem',
                             fontSize: '0.76rem',
                             fontWeight: '700',
-                            color: o.paymentMethod?.includes('Debit') || o.paymentMethod?.includes('Card') ? '#15803d' : '#854d0e',
-                            backgroundColor: o.paymentMethod?.includes('Debit') || o.paymentMethod?.includes('Card') ? '#dcfce7' : '#fef9c3',
+                            color: !isCod ? '#15803d' : '#854d0e',
+                            backgroundColor: !isCod ? '#dcfce7' : '#fef9c3',
                             padding: '0.2rem 0.55rem',
                             borderRadius: '6px'
                           }}>
-                            {o.paymentMethod?.includes('Debit') || o.paymentMethod?.includes('Card') ? <CreditCard size={13} /> : <Banknote size={13} />}
-                            {o.paymentMethod}
+                            {!isCod ? <CreditCard size={13} /> : <Banknote size={13} />}
+                            {isCod ? 'Cash on Delivery (COD)' : (o.paymentMethod || 'Debit Card')}
                           </span>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
@@ -1353,7 +1480,7 @@ export default function AdminDashboardPage() {
                             color: isPaid ? '#15803d' : '#b45309',
                             border: `1px solid ${isPaid ? '#bbf7d0' : '#fde68a'}`
                           }}>
-                            {isPaid ? 'Paid' : 'Pending'}
+                            {isPaid ? 'Paid' : 'Pending (COD)'}
                           </span>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
@@ -1362,17 +1489,51 @@ export default function AdminDashboardPage() {
                             borderRadius: '9999px',
                             fontSize: '0.72rem',
                             fontWeight: '800',
-                            backgroundColor: o.status === 'COMPLETED' ? '#dcfce7' : o.status === 'READY_FOR_PICKUP' ? '#dbeafe' : '#fef3c7',
-                            color: o.status === 'COMPLETED' ? '#15803d' : o.status === 'READY_FOR_PICKUP' ? '#1d4ed8' : '#b45309'
+                            backgroundColor: (o.status === 'DELIVERED' || o.status === 'COMPLETED') ? '#dcfce7' : (o.status === 'SHIPPED' || o.status === 'OUT_FOR_DELIVERY' || o.status === 'READY_FOR_PICKUP') ? '#dbeafe' : o.status === 'CANCELLED' ? '#fee2e2' : '#fef3c7',
+                            color: (o.status === 'DELIVERED' || o.status === 'COMPLETED') ? '#15803d' : (o.status === 'SHIPPED' || o.status === 'OUT_FOR_DELIVERY' || o.status === 'READY_FOR_PICKUP') ? '#1d4ed8' : o.status === 'CANCELLED' ? '#dc2626' : '#b45309'
                           }}>
                             {o.status}
                           </span>
+                        </td>
+                        <td style={{ padding: '0.85rem' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                            <div style={{ fontWeight: '700', fontSize: '0.8rem', color: '#111827', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <Truck size={13} color="#800020" />
+                              <span>{o.courierName || 'Oman Express Courier'}</span>
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>
+                              Track: <strong style={{ color: '#800020' }}>{o.trackingCode || `OMN-EXP-${o.orderNumber?.replace(/[^0-9]/g, '').slice(-5) || '1001'}`}</strong>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingCourierModal(o);
+                                setCourierNameInput(o.courierName || 'Oman Express Courier');
+                                setTrackingCodeInput(o.trackingCode || `OMN-EXP-${o.orderNumber?.replace(/[^0-9]/g, '').slice(-5) || '1001'}`);
+                              }}
+                              style={{
+                                alignSelf: 'flex-start',
+                                marginTop: '2px',
+                                background: 'none',
+                                border: 'none',
+                                color: '#800020',
+                                fontSize: '0.72rem',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                padding: 0,
+                                textDecoration: 'underline'
+                              }}
+                            >
+                              Edit Courier / Tracking
+                            </button>
+                          </div>
                         </td>
                         <td style={{ padding: '0.85rem', fontWeight: '900', color: '#800020' }}>
                           OMR {o.totalAmount}
                         </td>
                         <td style={{ padding: '0.85rem', textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                            {/* Status Selector Dropdown */}
                             <select
                               value={o.status}
                               onChange={(e) => handleUpdateStatus(o.id, e.target.value)}
@@ -1385,25 +1546,21 @@ export default function AdminDashboardPage() {
                                 cursor: 'pointer'
                               }}
                             >
-                              <option value="PENDING">PENDING</option>
-                              <option value="PROCESSING">PROCESSING</option>
-                              <option value="READY_FOR_PICKUP">READY FOR PICKUP</option>
-                              <option value="COMPLETED">COMPLETED</option>
-                              <option value="CANCELLED">CANCELLED</option>
+                              <option value="PENDING">Pending</option>
+                              <option value="PROCESSING">Processing</option>
+                              <option value="SHIPPED">Shipped</option>
+                              <option value="DELIVERED">Delivered</option>
+                              <option value="CANCELLED">Cancelled</option>
                             </select>
 
                             {/* Confirm COD Cash Collection button if not paid */}
-                            {!isPaid && (
+                            {!isPaid && isCod && (
                               <button
-                                onClick={async () => {
-                                  if (window.confirm(`Confirm cash collected for Order #${o.orderNumber}?`)) {
-                                    await confirmCodCollection(o.orderNumber);
-                                    handleUpdateStatus(o.id, 'COMPLETED');
-                                  }
-                                }}
-                                title="Confirm Cash Collection"
+                                type="button"
+                                onClick={() => handleMarkCodAsPaid(o)}
+                                title="Mark COD Order as Paid once cash is collected"
                                 style={{
-                                  padding: '0.35rem 0.6rem',
+                                  padding: '0.35rem 0.65rem',
                                   borderRadius: '6px',
                                   border: 'none',
                                   backgroundColor: '#16a34a',
@@ -1411,10 +1568,15 @@ export default function AdminDashboardPage() {
                                   fontSize: '0.74rem',
                                   fontWeight: '800',
                                   cursor: 'pointer',
-                                  whiteSpace: 'nowrap'
+                                  whiteSpace: 'nowrap',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.3rem',
+                                  boxShadow: '0 2px 6px rgba(22, 163, 74, 0.25)'
                                 }}
                               >
-                                Collect Cash
+                                <CheckCircle2 size={13} />
+                                <span>Mark Paid (Cash Collected)</span>
                               </button>
                             )}
                           </div>
@@ -1425,6 +1587,542 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* UNIFIED PAYMENT & MERCHANT PAYOUT SETTINGS                     */}
+        {/* ============================================================== */}
+        {activeTab === 'payment_payout_settings' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            
+            {/* Header Description */}
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid #e5e7eb',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            }}>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: '#800020', margin: '0 0 0.35rem' }}>
+                Unified Payment & Merchant Payout Settings
+              </h2>
+              <p style={{ fontSize: '0.86rem', color: '#6b7280', margin: 0, lineHeight: 1.5 }}>
+                Configure customer checkout payment options, payment gateway API keys, and link the shop owner's bank account or debit card to fetch income and manage wallet payouts.
+              </p>
+            </div>
+
+            {/* ── SECTION 1: CUSTOMER CHECKOUT SETTINGS ── */}
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              padding: '1.75rem',
+              border: '1px solid #e5e7eb',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.75rem' }}>
+                <CreditCard size={20} color="#800020" />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                  Section 1: Customer Checkout Settings
+                </h3>
+              </div>
+
+              <form onSubmit={handleSaveCheckoutSettings}>
+                {/* Method Toggles */}
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                  gap: '1.25rem',
+                  marginBottom: '1.5rem'
+                }}>
+                  {/* Toggle 1: Debit Card */}
+                  <div style={{
+                    padding: '1.25rem',
+                    borderRadius: '12px',
+                    border: checkoutSettingsForm.debitCardEnabled ? '2px solid #16a34a' : '1px solid #d1d5db',
+                    backgroundColor: checkoutSettingsForm.debitCardEnabled ? '#f0fdf4' : '#f9fafb'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: '#111827' }}>
+                        <CreditCard size={18} color="#16a34a" />
+                        <span>Debit Card Payments</span>
+                      </div>
+                      <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
+                        <input
+                          type="checkbox"
+                          checked={checkoutSettingsForm.debitCardEnabled}
+                          onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, debitCardEnabled: e.target.checked })}
+                          style={{ opacity: 0, width: 0, height: 0 }}
+                        />
+                        <span style={{
+                          position: 'absolute',
+                          cursor: 'pointer',
+                          top: 0, left: 0, right: 0, bottom: 0,
+                          backgroundColor: checkoutSettingsForm.debitCardEnabled ? '#16a34a' : '#cbd5e1',
+                          borderRadius: '34px',
+                          transition: '0.2s'
+                        }} />
+                      </label>
+                    </div>
+                    <p style={{ fontSize: '0.8rem', color: '#4b5563', margin: 0, lineHeight: 1.4 }}>
+                      Allow customers to enter Debit Card number, expiry, and CVC with 3D-Secure bank verification.
+                    </p>
+                  </div>
+
+                  {/* Toggle 2: Cash on Delivery (COD) */}
+                  <div style={{
+                    padding: '1.25rem',
+                    borderRadius: '12px',
+                    border: checkoutSettingsForm.codEnabled ? '2px solid #d97706' : '1px solid #d1d5db',
+                    backgroundColor: checkoutSettingsForm.codEnabled ? '#fffbeb' : '#f9fafb'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: '#111827' }}>
+                        <Banknote size={18} color="#d97706" />
+                        <span>Cash on Delivery (COD)</span>
+                      </div>
+                      <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
+                        <input
+                          type="checkbox"
+                          checked={checkoutSettingsForm.codEnabled}
+                          onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, codEnabled: e.target.checked })}
+                          style={{ opacity: 0, width: 0, height: 0 }}
+                        />
+                        <span style={{
+                          position: 'absolute',
+                          cursor: 'pointer',
+                          top: 0, left: 0, right: 0, bottom: 0,
+                          backgroundColor: checkoutSettingsForm.codEnabled ? '#d97706' : '#cbd5e1',
+                          borderRadius: '34px',
+                          transition: '0.2s'
+                        }} />
+                      </label>
+                    </div>
+                    <p style={{ fontSize: '0.8rem', color: '#4b5563', margin: 0, lineHeight: 1.4 }}>
+                      Allow customers to place orders without upfront payment. Order status is set to Processing and payment is Pending (COD).
+                    </p>
+                  </div>
+                </div>
+
+                {/* API Keys & COD Fee */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
+                  {/* Public Key */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#374151', marginBottom: '0.35rem' }}>
+                      Payment Gateway Public Key (Client ID)
+                    </label>
+                    <input
+                      type="text"
+                      value={checkoutSettingsForm.gatewayPublicKey || ''}
+                      onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, gatewayPublicKey: e.target.value })}
+                      placeholder="pk_live_xxxxxxxxxxxxxxxxxxxx"
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '8px',
+                        border: '1px solid #d1d5db',
+                        fontSize: '0.85rem',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+
+                  {/* Secret Key */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#374151', marginBottom: '0.35rem' }}>
+                      Payment Gateway Secret Key (Private API Key)
+                    </label>
+                    <input
+                      type="password"
+                      value={checkoutSettingsForm.gatewaySecretKey || ''}
+                      onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, gatewaySecretKey: e.target.value })}
+                      placeholder="sk_live_xxxxxxxxxxxxxxxxxxxx"
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '8px',
+                        border: '1px solid #d1d5db',
+                        fontSize: '0.85rem',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+
+                  {/* Webhook Secret */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#374151', marginBottom: '0.35rem' }}>
+                      Webhook Signing Secret
+                    </label>
+                    <input
+                      type="text"
+                      value={checkoutSettingsForm.webhookSecret || ''}
+                      onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, webhookSecret: e.target.value })}
+                      placeholder="whsec_xxxxxxxxxxxxxxxxxxxx"
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '8px',
+                        border: '1px solid #d1d5db',
+                        fontSize: '0.85rem',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+
+                  {/* Optional COD Handling Fee */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#374151', marginBottom: '0.35rem' }}>
+                      Optional COD Extra Handling Fee (OMR)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.100"
+                      min="0"
+                      value={checkoutSettingsForm.codExtraFee || 0}
+                      onChange={(e) => setCheckoutSettingsForm({ ...checkoutSettingsForm, codExtraFee: parseFloat(e.target.value) || 0 })}
+                      placeholder="0.000"
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '8px',
+                        border: '1px solid #d1d5db',
+                        fontSize: '0.85rem',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  style={{
+                    padding: '0.75rem 1.75rem',
+                    backgroundColor: '#800020',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontWeight: '800',
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 3px 10px rgba(128, 0, 32, 0.25)'
+                  }}
+                >
+                  Save Checkout Settings
+                </button>
+              </form>
+            </div>
+
+            {/* ── SECTION 2: SHOP OWNER PAYOUT ACCOUNT & WALLET (FETCH INCOME) ── */}
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              padding: '1.75rem',
+              border: '1px solid #e5e7eb',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Landmark size={20} color="#800020" />
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                    Section 2: Shop Owner Payout Account & Live Wallet (Fetch Income)
+                  </h3>
+                </div>
+
+                {/* Withdraw / Fetch Income Button */}
+                <button
+                  type="button"
+                  onClick={() => setShowPayoutModal(true)}
+                  disabled={parseFloat(treasuryMetrics.availableForWithdrawal) <= 0 || treasuryMetrics.masterHold}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.75rem 1.5rem',
+                    backgroundColor: '#16a34a',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontWeight: '800',
+                    fontSize: '0.88rem',
+                    cursor: (parseFloat(treasuryMetrics.availableForWithdrawal) <= 0 || treasuryMetrics.masterHold) ? 'not-allowed' : 'pointer',
+                    opacity: (parseFloat(treasuryMetrics.availableForWithdrawal) <= 0 || treasuryMetrics.masterHold) ? 0.6 : 1,
+                    boxShadow: '0 4px 12px rgba(22, 163, 74, 0.3)'
+                  }}
+                >
+                  <ArrowUpRight size={18} />
+                  <span>Withdraw / Fetch Income</span>
+                </button>
+              </div>
+
+              {/* Live Shop Wallet / Balance Dashboard */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: '1.25rem',
+                marginBottom: '2rem'
+              }}>
+                {/* Total Earnings */}
+                <div style={{
+                  padding: '1.25rem',
+                  borderRadius: '12px',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #e2e8f0'
+                }}>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: '800', textTransform: 'uppercase' }}>
+                    Total Earnings
+                  </div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#111827', margin: '0.35rem 0 0.15rem' }}>
+                    OMR {treasuryMetrics.grossSales}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Gross sales revenue from card & cash
+                  </span>
+                </div>
+
+                {/* Pending COD */}
+                <div style={{
+                  padding: '1.25rem',
+                  borderRadius: '12px',
+                  backgroundColor: '#fffbeb',
+                  border: '1px solid #fde68a'
+                }}>
+                  <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: '800', textTransform: 'uppercase' }}>
+                    Pending COD
+                  </div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#b45309', margin: '0.35rem 0 0.15rem' }}>
+                    OMR {treasuryMetrics.pendingCODFunds}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: '#92400e' }}>
+                    Uncollected courier cash on delivery
+                  </span>
+                </div>
+
+                {/* Available for Payout */}
+                <div style={{
+                  padding: '1.25rem',
+                  borderRadius: '12px',
+                  backgroundColor: '#f0fdf4',
+                  border: '1.5px solid #86efac'
+                }}>
+                  <div style={{ fontSize: '0.74rem', color: '#16a34a', fontWeight: '800', textTransform: 'uppercase' }}>
+                    Available for Payout
+                  </div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#16a34a', margin: '0.35rem 0 0.15rem' }}>
+                    OMR {treasuryMetrics.availableForWithdrawal}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: '#15803d', fontWeight: '700' }}>
+                    Ready for immediate bank/card transfer
+                  </span>
+                </div>
+
+                {/* Total Settled / Withdrawn */}
+                <div style={{
+                  padding: '1.25rem',
+                  borderRadius: '12px',
+                  backgroundColor: '#fdf2f4',
+                  border: '1px solid #fce7f3'
+                }}>
+                  <div style={{ fontSize: '0.74rem', color: '#800020', fontWeight: '800', textTransform: 'uppercase' }}>
+                    Settled / Withdrawn
+                  </div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#800020', margin: '0.35rem 0 0.15rem' }}>
+                    OMR {treasuryMetrics.totalWithdrawn}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: '#9E2A2B' }}>
+                    {treasuryMetrics.payouts?.length || 0} successful payouts transferred
+                  </span>
+                </div>
+              </div>
+
+              {/* Link Payout Account Form (Bank Account or Debit Card) */}
+              <div style={{
+                backgroundColor: '#f9fafb',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                border: '1px solid #e5e7eb'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
+                  <div>
+                    <h4 style={{ fontSize: '1rem', fontWeight: '800', color: '#111827', margin: '0 0 2px' }}>
+                      Linked Merchant Receiving Account
+                    </h4>
+                    <p style={{ fontSize: '0.8rem', color: '#6b7280', margin: 0 }}>
+                      Choose whether customer payment withdrawals are deposited to your Bank Account (IBAN) or linked Debit Card.
+                    </p>
+                  </div>
+
+                  {/* Method Switcher Tabs */}
+                  <div style={{ display: 'flex', gap: '0.4rem', backgroundColor: '#e5e7eb', padding: '3px', borderRadius: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setPayoutAccountForm({ ...payoutAccountForm, method: 'BANK_ACCOUNT' })}
+                      style={{
+                        padding: '0.4rem 0.85rem',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '0.78rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        backgroundColor: payoutAccountForm.method === 'BANK_ACCOUNT' ? '#ffffff' : 'transparent',
+                        color: payoutAccountForm.method === 'BANK_ACCOUNT' ? '#111827' : '#6b7280',
+                        boxShadow: payoutAccountForm.method === 'BANK_ACCOUNT' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                      }}
+                    >
+                      Bank Account (IBAN)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPayoutAccountForm({ ...payoutAccountForm, method: 'DEBIT_CARD' })}
+                      style={{
+                        padding: '0.4rem 0.85rem',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '0.78rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        backgroundColor: payoutAccountForm.method === 'DEBIT_CARD' ? '#ffffff' : 'transparent',
+                        color: payoutAccountForm.method === 'DEBIT_CARD' ? '#111827' : '#6b7280',
+                        boxShadow: payoutAccountForm.method === 'DEBIT_CARD' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                      }}
+                    >
+                      Debit Card Payout
+                    </button>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSavePayoutAccount}>
+                  {payoutAccountForm.method === 'BANK_ACCOUNT' ? (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Bank Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={payoutAccountForm.bankName || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, bankName: e.target.value })}
+                          placeholder="e.g. Bank Muscat"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Account Holder Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={payoutAccountForm.accountName || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, accountName: e.target.value })}
+                          placeholder="e.g. Salalah Uniform Store LLC"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          IBAN / Account Number
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={payoutAccountForm.iban || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, iban: e.target.value })}
+                          placeholder="OM92BMUS0123456789012345"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          SWIFT / BIC Code
+                        </label>
+                        <input
+                          type="text"
+                          value={payoutAccountForm.swift || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, swift: e.target.value })}
+                          placeholder="e.g. BMUSOMRX"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Cardholder Full Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={payoutAccountForm.cardHolderName || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, cardHolderName: e.target.value })}
+                          placeholder="Name on card"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Debit Card Last 4 Digits
+                        </label>
+                        <input
+                          type="text"
+                          maxLength="4"
+                          required
+                          value={payoutAccountForm.cardLast4 || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, cardLast4: e.target.value.replace(/[^0-9]/g, '') })}
+                          placeholder="4821"
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Card Network
+                        </label>
+                        <select
+                          value={payoutAccountForm.cardBrand || 'OmanNet'}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, cardBrand: e.target.value })}
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        >
+                          <option value="OmanNet">OmanNet Debit Switch</option>
+                          <option value="Visa">Visa Debit</option>
+                          <option value="Mastercard">Mastercard Debit</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                          Card Expiry (MM/YY)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="MM/YY"
+                          value={payoutAccountForm.cardExpiry || ''}
+                          onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, cardExpiry: e.target.value })}
+                          style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    style={{
+                      padding: '0.65rem 1.5rem',
+                      backgroundColor: '#111827',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontWeight: '800',
+                      fontSize: '0.84rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Update Linked Receiving Account
+                  </button>
+                </form>
+              </div>
+
+            </div>
+
           </div>
         )}
 
@@ -3244,8 +3942,130 @@ export default function AdminDashboardPage() {
 
 
         {/* ============================================================== */}
-        {/* TOAST NOTIFICATION BANNER                                      */}
+        {/* MODAL: EDIT COURIER & TRACKING NUMBER                          */}
         {/* ============================================================== */}
+        {editingCourierModal && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 99999,
+            padding: '1rem'
+          }}>
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              padding: '1.75rem',
+              maxWidth: '460px',
+              width: '100%',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#800020' }}>
+                  <Truck size={22} />
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: '#111827' }}>
+                    Assign Courier & Tracking Code
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingCourierModal(null)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div style={{ fontSize: '0.84rem', color: '#6b7280', marginBottom: '1.25rem' }}>
+                Order Ref: <strong style={{ color: '#800020' }}>#{editingCourierModal.orderNumber}</strong> • Customer: <strong>{editingCourierModal.customerName}</strong>
+              </div>
+
+              <form onSubmit={handleUpdateCourierTracking}>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                    Assigned Courier Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Oman Express Courier, Aramex, DHL"
+                    value={courierNameInput}
+                    onChange={(e) => setCourierNameInput(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '0.65rem 0.85rem',
+                      borderRadius: '8px',
+                      border: '1px solid #d1d5db',
+                      fontSize: '0.88rem',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                    Waybill / Tracking Number
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. OMN-EXP-98210"
+                    value={trackingCodeInput}
+                    onChange={(e) => setTrackingCodeInput(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '0.65rem 0.85rem',
+                      borderRadius: '8px',
+                      border: '1px solid #d1d5db',
+                      fontSize: '0.88rem',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    onClick={() => setEditingCourierModal(null)}
+                    style={{
+                      padding: '0.6rem 1.15rem',
+                      borderRadius: '8px',
+                      border: '1px solid #d1d5db',
+                      backgroundColor: '#ffffff',
+                      fontWeight: '700',
+                      fontSize: '0.85rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    style={{
+                      padding: '0.6rem 1.35rem',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#800020',
+                      color: '#ffffff',
+                      fontWeight: '800',
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 8px rgba(128, 0, 32, 0.25)'
+                    }}
+                  >
+                    Save & Update Tracking
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
         {feedback && (
           <div style={{
             position: 'fixed',

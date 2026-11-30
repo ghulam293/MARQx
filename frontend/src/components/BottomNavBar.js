@@ -42,14 +42,14 @@ export default function BottomNavBar() {
       id: 'track',
       labelEn: 'Track',
       labelAr: 'التتبع',
-      path: isAuthenticated ? '/track-order' : '/login',
+      path: '/track-order',
       icon: Truck
     },
     {
       id: 'cart',
       labelEn: 'Cart',
       labelAr: 'السلة',
-      path: isAuthenticated ? '/cart' : '/login',
+      path: '/cart',
       icon: ShoppingCart,
       badge: itemCount
     },

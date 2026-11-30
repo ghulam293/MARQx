@@ -380,7 +380,7 @@ export default function CategoryCards() {
                     </span>
                   </div>
 
-                  <p className="category-card-desc" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0 0 1rem', lineHeight: '1.5' }}>
+                  <p className="category-card-desc hide-mobile" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0 0 0.75rem', lineHeight: '1.4' }}>
                     {isRTL ? dept.descAr : dept.descEn}
                   </p>
                 </div>

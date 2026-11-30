@@ -258,7 +258,81 @@ export function calculateTreasuryMetrics(orders = [], treasuryState = null) {
     pendingCODFunds: pendingCODFunds.toFixed(3),
     ordersWithMoneyStatus: orderBreakdowns,
     bankAccount: state.bankAccount,
+    payoutAccount: state.payoutAccount || {
+      method: 'BANK_ACCOUNT',
+      bankName: state.bankAccount?.bankName || 'Bank Muscat',
+      accountName: state.bankAccount?.accountName || 'Shop Merchant Account',
+      iban: state.bankAccount?.iban || 'OM92BMSO000000000042388914412001',
+      swift: state.bankAccount?.swift || 'BMSOOMRX',
+      cardHolderName: 'Store Owner',
+      cardLast4: '4821',
+      cardBrand: 'OmanNet',
+      cardExpiry: '12/28'
+    },
+    checkoutSettings: state.checkoutSettings || {
+      debitCardEnabled: true,
+      codEnabled: true,
+      gatewayPublicKey: 'pk_live_omn_9680019281',
+      gatewaySecretKey: 'sk_live_sec_968cbo_auth_token_8812',
+      webhookSecret: 'whsec_968_live_webhook_signature_2026',
+      codExtraFee: 0.000
+    },
     payouts: state.payouts,
     auditLogs: state.auditLogs
   };
 }
+
+/**
+ * Save Shop Owner Payout Destination (Bank Account or Debit Card)
+ */
+export function saveShopOwnerPayoutAccount(accountData) {
+  const current = getTreasuryState();
+  const updated = {
+    ...current,
+    payoutAccount: {
+      ...(current.payoutAccount || {}),
+      ...accountData
+    },
+    auditLogs: [
+      {
+        id: Date.now(),
+        timestamp: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        action: 'PAYOUT_ACCOUNT_UPDATED',
+        amount: '0.000',
+        note: `Shop Owner updated payout method to ${accountData.method === 'DEBIT_CARD' ? 'Debit Card' : 'Bank Account'}.`,
+        admin: 'admin@shop.com'
+      },
+      ...current.auditLogs
+    ]
+  };
+  saveTreasuryState(updated);
+  return updated;
+}
+
+/**
+ * Save Customer Checkout Settings (Debit Card/COD toggles, API keys, COD fee)
+ */
+export function saveCheckoutSettings(settingsData) {
+  const current = getTreasuryState();
+  const updated = {
+    ...current,
+    checkoutSettings: {
+      ...(current.checkoutSettings || {}),
+      ...settingsData
+    },
+    auditLogs: [
+      {
+        id: Date.now(),
+        timestamp: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        action: 'CHECKOUT_SETTINGS_UPDATED',
+        amount: '0.000',
+        note: 'Customer checkout payment options & gateway keys updated.',
+        admin: 'admin@shop.com'
+      },
+      ...current.auditLogs
+    ]
+  };
+  saveTreasuryState(updated);
+  return updated;
+}
+

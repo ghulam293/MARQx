@@ -213,12 +213,13 @@ CREATE TABLE `orders` (
   `fulfillment_method` ENUM('STORE_PICKUP', 'HOME_DELIVERY') NOT NULL DEFAULT 'STORE_PICKUP',
   `delivery_address` VARCHAR(255) NULL,
   `pickup_counter` VARCHAR(100) DEFAULT 'Main Store Collection Counter (Salalah)',
-  `status` ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PROCESSING',
+  `status` ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PROCESSING',
   `subtotal` DECIMAL(10,3) NOT NULL,
   `shipping_fee` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
   `total_amount` DECIMAL(10,3) NOT NULL,
-  `payment_method` ENUM('CARD', 'CASH_ON_DELIVERY') NOT NULL DEFAULT 'CARD',
-  `payment_status` ENUM('PAID', 'PENDING', 'FAILED', 'REFUNDED') NOT NULL DEFAULT 'PAID',
+  `payment_method` ENUM('CARD', 'DEBIT_CARD', 'CASH_ON_DELIVERY') NOT NULL DEFAULT 'DEBIT_CARD',
+  `payment_status` ENUM('PAID', 'PENDING', 'PENDING_COD', 'FAILED', 'REFUNDED') NOT NULL DEFAULT 'PAID',
+  `courier_name` VARCHAR(100) NULL DEFAULT 'Oman Express Courier',
   `tracking_number` VARCHAR(60) NULL,
   `estimated_delivery` VARCHAR(100) NULL,
   `notes` VARCHAR(255) NULL,
@@ -374,6 +375,31 @@ CREATE TABLE `payment_audit_logs` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_audit_tx` (`transaction_id`),
   INDEX `idx_audit_action` (`action`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 17. SHOP OWNER PAYOUT SETTINGS & WALLET TABLE
+-- ------------------------------------------------------------------------------
+CREATE TABLE `payout_settings` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `payout_method` ENUM('BANK_ACCOUNT', 'DEBIT_CARD') NOT NULL DEFAULT 'BANK_ACCOUNT',
+  `bank_name` VARCHAR(150) NULL DEFAULT 'Bank Muscat',
+  `account_holder_name` VARCHAR(150) NULL DEFAULT 'Salalah Uniform Store LLC',
+  `iban_or_account_number` VARCHAR(100) NULL DEFAULT 'OM92BMUS0123456789012345',
+  `swift_bic` VARCHAR(50) NULL DEFAULT 'BMUSOMRX',
+  `card_holder_name` VARCHAR(150) NULL,
+  `card_last4` VARCHAR(4) NULL,
+  `card_brand` VARCHAR(50) NULL,
+  `card_expiry` VARCHAR(10) NULL,
+  `payout_schedule` ENUM('MANUAL', 'DAILY', 'WEEKLY', 'MONTHLY') DEFAULT 'MANUAL',
+  `min_payout_amount` DECIMAL(10,3) DEFAULT 5.000,
+  `total_earnings` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `pending_cod` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `available_for_payout` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `total_settled` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `is_active` TINYINT(1) DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==============================================================================
@@ -602,5 +628,13 @@ VALUES
 (1, 1, 'admin@shop.com', 'GATEWAY_INITIALIZED', NULL, 'Initialized official OmanNet & CyberSource payment gateway configurations.', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 5 DAY)),
 (2, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9001', 'OmanNet debit transaction settled successfully for order ORD-98412 (20.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
 (3, 1, 'admin@shop.com', 'TRANSACTION_SETTLED', 'TXN-OMR-2026-9002', 'CyberSource Visa card transaction settled successfully for order ORD-84129 (16.500 OMR).', '127.0.0.1', DATE_SUB(NOW(), INTERVAL 1 DAY));
+
+-- ------------------------------------------------------------------------------
+-- 15. Shop Owner Payout Account & Wallet Initial Balance Seed
+-- ------------------------------------------------------------------------------
+INSERT INTO `payout_settings`
+(`id`, `payout_method`, `bank_name`, `account_holder_name`, `iban_or_account_number`, `swift_bic`, `total_earnings`, `pending_cod`, `available_for_payout`, `total_settled`)
+VALUES
+(1, 'BANK_ACCOUNT', 'Bank Muscat (Corporate Branch)', 'Salalah Uniform Store LLC', 'OM92BMUS0123456789012345', 'BMUSOMRX', 44.500, 9.000, 35.500, 0.000);
 
 SET FOREIGN_KEY_CHECKS = 1;

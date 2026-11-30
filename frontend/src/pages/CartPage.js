@@ -114,7 +114,8 @@ export default function CartPage() {
     setIsProcessing(true);
 
     try {
-      const orderNumber = `ORD-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+      // Generate clean unique Order ID (e.g. #ORD-1001)
+      const orderNumber = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
 
       // Initiate transaction with backend
       const initResult = await initiatePayment({
@@ -142,29 +143,28 @@ export default function CartPage() {
           cardLast4: cleanCard.slice(-4)
         });
       } else {
-        // Cash on Delivery
+        // Cash on Delivery (COD) Flow: Order Placed without upfront payment
         const newOrder = {
           orderNumber,
           transactionId: initResult.transactionId,
           items: [...items],
           total,
           subtotal,
-          paymentMethod: 'Cash on Delivery',
+          paymentMethod: 'Cash on Delivery (COD)',
           paymentMethodCode: 'CASH_ON_DELIVERY',
           paymentDetails: 'Cash on Delivery (Pay upon arrival)',
-          paymentStatus: 'PENDING_CASH',
-          customerPhone: deliveryPhone || user?.phone || 'Provided at checkout',
-          customerAddress: deliveryAddress || 'Express Home Delivery',
-          date: new Date().toLocaleDateString('en-GB')
-        };
-
-        addNewCustomerOrder({
-          ...newOrder,
+          paymentStatus: 'Pending (COD)',
+          status: 'Processing',
           customerName: user?.fullName || 'Customer',
           customerEmail: user?.email || 'customer@shop.com',
           customerPhone: deliveryPhone || user?.phone || user?.phoneNumber || '+968 91 234567',
-          status: 'PENDING'
-        });
+          customerAddress: deliveryAddress || 'Express Home Delivery, Oman',
+          courierName: 'Oman Express Courier',
+          trackingCode: `OMN-EXP-${orderNumber.replace('ORD-', '')}`,
+          date: new Date().toLocaleDateString('en-GB')
+        };
+
+        addNewCustomerOrder(newOrder);
 
         setIsProcessing(false);
         setOrderPlaced(newOrder);
@@ -172,9 +172,9 @@ export default function CartPage() {
         addNotification({
           titleEn: `Order #${newOrder.orderNumber} Placed (COD)! 📦`,
           titleAr: `تم تسجيل طلبك #${newOrder.orderNumber} (الدفع عند الاستلام)! 📦`,
-          messageEn: `Total ${newOrder.totalAmount?.toFixed(3)} OMR. Your order has been placed and is being packed for delivery.`,
-          messageAr: `المجموع ${newOrder.totalAmount?.toFixed(3)} ر.ع. تم تسجيل طلبك وجاري تجهيزه للتوصيل.`,
-          url: '/track-order',
+          messageEn: `Total ${newOrder.total?.toFixed ? newOrder.total.toFixed(3) : newOrder.total} OMR. Your order status is Processing.`,
+          messageAr: `المجموع ${newOrder.total?.toFixed ? newOrder.total.toFixed(3) : newOrder.total} ر.ع. تم تسجيل طلبك وهو قيد التجهيز.`,
+          url: `/track-order?order=${newOrder.orderNumber}`,
           type: 'ORDER'
         });
       }
@@ -207,23 +207,22 @@ export default function CartPage() {
         items: [...items],
         total: gatewayModal.amount,
         subtotal,
-        paymentMethod: `${gatewayModal.cardBrand} Debit/Credit`,
+        paymentMethod: `Debit Card (${gatewayModal.cardBrand})`,
         paymentMethodCode: 'DEBIT_CARD',
         paymentDetails: `${gatewayModal.cardBrand} ending in •••• ${gatewayModal.cardLast4}`,
-        paymentStatus: 'PAID',
+        paymentStatus: 'Paid',
+        status: 'Processing',
         gatewayReference: verifyRes.transaction?.gateway_reference || `AUTH-${Date.now().toString().slice(-6)}`,
-        customerPhone: deliveryPhone || user?.phone || 'Provided at checkout',
-        customerAddress: deliveryAddress || 'Store Pickup (Salalah)',
-        date: new Date().toLocaleDateString('en-GB')
-      };
-
-      addNewCustomerOrder({
-        ...newOrder,
         customerName: user?.fullName || 'Customer',
         customerEmail: user?.email || 'customer@shop.com',
         customerPhone: deliveryPhone || user?.phone || user?.phoneNumber || '+968 91 234567',
-        status: 'CONFIRMED'
-      });
+        customerAddress: deliveryAddress || 'Store Pickup (Salalah)',
+        courierName: 'Oman Express Courier',
+        trackingCode: `OMN-EXP-${gatewayModal.orderNumber.replace('ORD-', '')}`,
+        date: new Date().toLocaleDateString('en-GB')
+      };
+
+      addNewCustomerOrder(newOrder);
 
       setIsVerifyingGateway(false);
       setGatewayModal(null);

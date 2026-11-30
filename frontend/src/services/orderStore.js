@@ -213,14 +213,26 @@ export function addNewCustomerOrder(newOrder) {
 }
 
 export function updateOrderStatusInStore(orderId, newStatus) {
+  return updateOrderInStore(orderId, { status: newStatus });
+}
+
+export function updateOrderInStore(orderId, patch) {
   try {
     const list = getAllStoreOrders();
-    const updated = list.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+    const updated = list.map(o => (o.id === orderId || o.orderNumber === orderId) ? { ...o, ...patch } : o);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
+    // Also sync to customer ips_orders
+    try {
+      const existingCust = JSON.parse(localStorage.getItem(CUSTOMER_ORDERS_KEY) || '[]');
+      const updatedCust = existingCust.map(o => (o.id === orderId || o.orderNumber === orderId) ? { ...o, ...patch } : o);
+      localStorage.setItem(CUSTOMER_ORDERS_KEY, JSON.stringify(updatedCust));
+    } catch (_) {}
+
     window.dispatchEvent(new CustomEvent('shop-orders-updated', { detail: updated }));
     return updated;
   } catch (err) {
-    console.error('Failed updating order status in store:', err);
+    console.error('Failed updating order in store:', err);
     return getAllStoreOrders();
   }
 }
