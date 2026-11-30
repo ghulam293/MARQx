@@ -163,25 +163,30 @@
 }
 
 .search-input-pill {
-  padding: 0.38rem 0.75rem 0.38rem 2rem;
-  border: 1px solid var(--border-subtle);
+  padding: 0.42rem 0.85rem 0.42rem 2.2rem;
+  border: 1.5px solid var(--border-subtle);
   border-radius: 9999px;
-  font-size: clamp(0.78rem, 0.82vw, 0.84rem);
-  width: clamp(110px, 11vw, 165px);
+  font-size: clamp(0.8rem, 0.84vw, 0.88rem);
+  width: clamp(130px, 13vw, 180px);
   transition: all 0.2s ease;
-  background-color: var(--bg-input);
-  color: var(--text-primary);
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
 }
 
 [dir="rtl"] .search-input-pill {
-  padding: 0.38rem 2rem 0.38rem 0.75rem;
+  padding: 0.42rem 2.2rem 0.42rem 0.85rem;
+}
+
+.search-input-pill::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.85;
 }
 
 .search-input-pill:focus {
   outline: none;
-  border-color: var(--accent-amber);
-  width: clamp(140px, 14vw, 190px);
-  box-shadow: 0 0 0 2px var(--accent-amber-subtle);
+  border-color: var(--accent-amber) !important;
+  width: clamp(170px, 18vw, 230px);
+  box-shadow: 0 0 0 3px var(--accent-amber-subtle) !important;
 }
 
 .icon-btn-round {

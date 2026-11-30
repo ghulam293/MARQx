@@ -41,9 +41,9 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
+      if (saved !== null) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length >= 2) {
+        if (Array.isArray(parsed)) {
           return parsed.map((item) => {
             let url = item.url;
             if (!url) {
@@ -189,10 +189,10 @@ export function NotificationProvider({ children }) {
 
   // Clear all
   const clearAllNotifications = useCallback(() => {
-    setNotifications((prev) => {
-      const base = prev && prev.length >= 2 ? prev : DEFAULT_NOTIFICATIONS;
-      return base.map((n) => ({ ...n, isRead: true }));
-    });
+    setNotifications([]);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    } catch (_) {}
   }, []);
 
   // Unread count

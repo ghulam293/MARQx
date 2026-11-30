@@ -319,7 +319,7 @@ export default function Header() {
               title="Search"
               style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             >
-              <Search size={15} className="search-icon-inside" style={{ color: '#94a3b8' }} />
+              <Search size={15} className="search-icon-inside" style={{ color: 'var(--text-muted)' }} />
             </button>
             <input
               type="text"
@@ -327,17 +327,6 @@ export default function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input-pill"
-              style={{
-                width: '135px',
-                padding: isRTL ? '0.4rem 2rem 0.4rem 0.75rem' : '0.4rem 0.75rem 0.4rem 2rem',
-                borderRadius: '9999px',
-                border: '1px solid #d1d5db',
-                fontSize: '0.82rem',
-                outline: 'none',
-                backgroundColor: '#f8fafc'
-              }}
-              onFocus={(e) => { e.target.style.width = '180px'; e.target.style.borderColor = '#9E2A2B'; }}
-              onBlur={(e) => { e.target.style.width = '135px'; e.target.style.borderColor = '#d1d5db'; }}
             />
           </form>
 
@@ -574,8 +563,12 @@ export default function Header() {
                           backgroundColor: 'var(--bg-surface-elevated)'
                         }}>
                           <button
-                            onClick={clearAllNotifications}
-                            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.74rem', cursor: 'pointer', padding: 0 }}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              clearAllNotifications();
+                            }}
+                            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.74rem', cursor: 'pointer', padding: 0, fontWeight: '700' }}
                           >
                             {isRTL ? 'مسح الكل' : 'Clear all'}
                           </button>
@@ -772,8 +765,12 @@ export default function Header() {
                       backgroundColor: 'var(--bg-surface-elevated)'
                     }}>
                       <button
-                        onClick={clearAllNotifications}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.74rem', cursor: 'pointer', padding: 0 }}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          clearAllNotifications();
+                        }}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.74rem', cursor: 'pointer', padding: 0, fontWeight: '700' }}
                       >
                         {isRTL ? 'مسح الكل' : 'Clear all'}
                       </button>
@@ -1141,9 +1138,9 @@ export default function Header() {
             </div>
 
             {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} style={{ padding: '0.85rem 1rem', borderBottom: '1px solid #f1f5f9' }}>
+            <form onSubmit={handleSearchSubmit} style={{ padding: '0.85rem 1rem', borderBottom: '1px solid var(--border-subtle)' }}>
               <div style={{ position: 'relative' }}>
-                <Search size={16} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Search size={16} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="text"
                   placeholder={t('searchPlaceholder')}
@@ -1152,9 +1149,12 @@ export default function Header() {
                   style={{
                     width: '100%',
                     padding: isRTL ? '0.6rem 2.25rem 0.6rem 0.75rem' : '0.6rem 0.75rem 0.6rem 2.25rem',
-                    border: '1px solid #d1d5db',
+                    border: '1.5px solid var(--border-subtle)',
                     borderRadius: '8px',
-                    fontSize: '0.85rem'
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)',
+                    outline: 'none'
                   }}
                 />
               </div>
