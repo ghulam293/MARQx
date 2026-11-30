@@ -768,11 +768,11 @@ export default function AdminDashboardPage() {
   }, [catalogProducts, inventoryFilter, inventorySearch]);
 
   return (
-    <div style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', padding: '1.75rem 1.25rem 4rem', color: 'var(--text-primary)' }}>
-      <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
+    <div className="admin-page-root" style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', color: 'var(--text-primary)' }}>
+      <div style={{ maxWidth: '1440px', margin: '0 auto', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
         
         {/* Top Executive Header Bar */}
-        <div style={{
+        <div className="admin-header-bar" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -783,7 +783,10 @@ export default function AdminDashboardPage() {
           padding: '1.25rem 1.75rem',
           borderRadius: '16px',
           border: '1.5px solid var(--border-subtle)',
-          boxShadow: 'var(--card-shadow)'
+          boxShadow: 'var(--card-shadow)',
+          boxSizing: 'border-box',
+          width: '100%',
+          maxWidth: '100%'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div style={{

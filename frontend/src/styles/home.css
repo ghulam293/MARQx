@@ -1888,10 +1888,57 @@
   animation: adminSlideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.admin-page-root {
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+.admin-header-bar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .admin-page-root {
+    padding: 0.85rem 0.65rem 5.5rem !important;
+  }
+  .admin-header-bar {
+    padding: 1rem 0.9rem !important;
+    margin-bottom: 1rem !important;
+  }
+}
+
+.admin-layout-container {
+  display: grid;
+  grid-template-columns: minmax(260px, 290px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.admin-main-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
 @media (max-width: 960px) {
   .admin-layout-container {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 1rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
   }
   /* Hide the horizontal cut-off scrollbar on mobile; use the true Left Sidebar Drawer instead */
   .admin-sidebar {
@@ -1908,9 +1955,12 @@
 .anc-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .anc-header {
@@ -1919,12 +1969,18 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .anc-header-left {
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .anc-header-actions {
@@ -1936,38 +1992,61 @@
 
 .anc-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .anc-main-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
   align-items: start;
+  min-width: 0;
 }
 
 .anc-card {
   background-color: var(--bg-surface);
   border-radius: 16px;
-  padding: 1.5rem;
+  padding: 1.25rem;
   border: 1.5px solid var(--border-subtle);
   box-shadow: var(--card-shadow);
   color: var(--text-primary);
   box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .anc-form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  min-width: 0;
+}
+
+.anc-form-row > div {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.anc-form-row input,
+.anc-form-row textarea,
+.anc-form-row select {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .anc-template-card {
@@ -1980,6 +2059,9 @@
   justify-content: space-between;
   gap: 0.85rem;
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .anc-template-btn {
@@ -2002,39 +2084,51 @@
 
 @media (max-width: 900px) {
   .anc-main-grid {
-    grid-template-columns: 1fr !important;
-    gap: 1.25rem !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.15rem !important;
   }
 }
 
 @media (max-width: 680px) {
+  .anc-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+  }
+  .anc-header-left {
+    width: 100% !important;
+  }
+  .anc-header-actions {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
   .anc-metrics-grid {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 0.75rem !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 0.65rem !important;
   }
   .anc-form-row {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 0.85rem !important;
   }
   .anc-card {
-    padding: 1.1rem 0.9rem !important;
+    padding: 1rem 0.85rem !important;
     border-radius: 14px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .anc-metrics-grid {
-    grid-template-columns: 1fr !important;
   }
   .anc-template-card {
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 0.75rem !important;
+    gap: 0.65rem !important;
   }
   .anc-template-btn {
     width: 100% !important;
     text-align: center !important;
     padding: 0.6rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .anc-metrics-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 
