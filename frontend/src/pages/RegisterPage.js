@@ -46,34 +46,61 @@ export default function RegisterPage() {
   };
 
   return (
-    <div style={{ backgroundColor: '#f9fafb', minHeight: 'calc(100vh - 120px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem' }}>
-      <div style={{ width: '100%', maxWidth: '520px', backgroundColor: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.06)', padding: '2.5rem', border: '1px solid #e5e7eb' }}>
+    <div style={{
+      backgroundColor: 'var(--bg-base)',
+      minHeight: 'calc(100vh - 120px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '2.5rem 1rem'
+    }}>
+      <div style={{
+        width: '100%',
+        maxWidth: '520px',
+        backgroundColor: 'var(--bg-surface)',
+        borderRadius: '16px',
+        boxShadow: 'var(--card-shadow)',
+        padding: '2.5rem',
+        border: '1.5px solid var(--border-subtle)',
+        color: 'var(--text-primary)'
+      }}>
         
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <div style={{
             width: '48px',
             height: '48px',
-            backgroundColor: '#800020',
+            backgroundColor: 'var(--accent-amber)',
             borderRadius: '12px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 0.75rem',
-            color: '#fff'
+            color: '#1C1B1A'
           }}>
             <ShoppingCart size={24} />
           </div>
-          <h2 style={{ fontSize: '1.65rem', fontWeight: '900', color: '#800020', margin: 0 }}>
+          <h2 style={{ fontSize: '1.65rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
             {isRTL ? 'المتجر' : 'Shop'}
           </h2>
-          <p style={{ fontSize: '0.85rem', color: '#6b7280', marginTop: '0.35rem' }}>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
             {isRTL ? 'إنشاء حساب جديد للتسوق' : 'Create an Account to Shop & Order'}
           </p>
         </div>
 
         {error && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#fef2f2', border: '1px solid #fee2e2', color: '#dc2626', padding: '0.75rem', borderRadius: '8px', fontSize: '0.82rem', marginBottom: '1.25rem' }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            backgroundColor: 'rgba(220, 38, 38, 0.15)',
+            border: '1px solid rgba(220, 38, 38, 0.35)',
+            color: '#ef4444',
+            padding: '0.75rem',
+            borderRadius: '8px',
+            fontSize: '0.82rem',
+            marginBottom: '1.25rem'
+          }}>
             <AlertCircle size={16} style={{ flexShrink: 0 }} />
             <span>{error}</span>
           </div>
@@ -83,11 +110,11 @@ export default function RegisterPage() {
           
           {/* Customer Full Name */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: '#374151', marginBottom: '0.3rem' }}>
+            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
               Full Name *
             </label>
             <div style={{ position: 'relative' }}>
-              <User size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+              <User size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
                 name="fullName"
@@ -95,18 +122,26 @@ export default function RegisterPage() {
                 value={formData.fullName}
                 onChange={handleChange}
                 placeholder="Salim Al-Shanfari"
-                style={{ width: '100%', padding: '0.65rem 0.85rem 0.65rem 2.4rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.88rem' }}
+                style={{
+                  width: '100%',
+                  padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                  border: '1.5px solid var(--border-subtle)',
+                  borderRadius: '8px',
+                  fontSize: '0.88rem',
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)'
+                }}
               />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: '#374151', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
                 Email Address *
               </label>
               <div style={{ position: 'relative' }}>
-                <Mail size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Mail size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="email"
                   name="email"
@@ -114,17 +149,25 @@ export default function RegisterPage() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="customer@example.com"
-                  style={{ width: '100%', padding: '0.65rem 0.85rem 0.65rem 2.4rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.85rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                    border: '1.5px solid var(--border-subtle)',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
+                  }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: '#374151', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
                 Phone Number (Oman) *
               </label>
               <div style={{ position: 'relative' }}>
-                <Phone size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Phone size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="tel"
                   name="phoneNumber"
@@ -132,7 +175,15 @@ export default function RegisterPage() {
                   value={formData.phoneNumber}
                   onChange={handleChange}
                   placeholder="+968 91234567"
-                  style={{ width: '100%', padding: '0.65rem 0.85rem 0.65rem 2.4rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.85rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                    border: '1.5px solid var(--border-subtle)',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
+                  }}
                 />
               </div>
             </div>
@@ -140,11 +191,11 @@ export default function RegisterPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: '#374151', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
                 Password (min 8 chars) *
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="password"
                   name="password"
@@ -152,17 +203,25 @@ export default function RegisterPage() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  style={{ width: '100%', padding: '0.65rem 0.85rem 0.65rem 2.4rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.85rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                    border: '1.5px solid var(--border-subtle)',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
+                  }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: '#374151', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
                 Confirm Password *
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="password"
                   name="confirmPassword"
@@ -170,7 +229,15 @@ export default function RegisterPage() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  style={{ width: '100%', padding: '0.65rem 0.85rem 0.65rem 2.4rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.85rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                    border: '1.5px solid var(--border-subtle)',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
+                  }}
                 />
               </div>
             </div>
@@ -179,17 +246,39 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary"
-            style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', fontSize: '0.95rem', marginTop: '0.5rem' }}
+            style={{
+              width: '100%',
+              padding: '0.8rem',
+              borderRadius: '9999px',
+              fontSize: '0.95rem',
+              fontWeight: '800',
+              marginTop: '0.5rem',
+              backgroundColor: 'var(--accent-amber)',
+              color: '#1C1B1A',
+              border: 'none',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
+            }}
           >
             <span>{loading ? 'Registering Account...' : 'Create Account'}</span>
             <ArrowRight size={16} />
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #f3f4f6', fontSize: '0.84rem', color: '#4b5563' }}>
+        <div style={{
+          textAlign: 'center',
+          marginTop: '1.5rem',
+          paddingTop: '1.25rem',
+          borderTop: '1px solid var(--border-subtle)',
+          fontSize: '0.84rem',
+          color: 'var(--text-secondary)'
+        }}>
           <span>Already registered? </span>
-          <Link to="/login" style={{ color: '#800020', fontWeight: '700' }}>
+          <Link to="/login" style={{ color: 'var(--accent-amber)', fontWeight: '700', textDecoration: 'none' }}>
             Sign In Here
           </Link>
         </div>

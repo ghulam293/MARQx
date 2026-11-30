@@ -270,39 +270,39 @@ export default function AdminNotificationCenter() {
         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
         gap: '1.25rem'
       }}>
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', padding: '1.25rem', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>FCM Cloud Engine</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: '#16a34a', marginTop: '0.35rem' }}>Active & Ready</div>
-          <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.25rem' }}>Service Worker: Registered</div>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>FCM Cloud Engine</div>
+          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-sage)', marginTop: '0.35rem' }}>Active & Ready</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Service Worker: Registered</div>
         </div>
 
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', padding: '1.25rem', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Browser Permission</div>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Browser Permission</div>
           <div style={{
             fontSize: '1.35rem',
             fontWeight: '900',
-            color: permissionState === 'granted' ? '#16a34a' : '#d97706',
+            color: permissionState === 'granted' ? 'var(--accent-sage)' : 'var(--accent-amber)',
             marginTop: '0.35rem'
           }}>
             {permissionState.toUpperCase()}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.25rem' }}>Local Web Push active</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Local Web Push active</div>
         </div>
 
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', padding: '1.25rem', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>In-App Notifications</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: '#800020', marginTop: '0.35rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>In-App Notifications</div>
+          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)', marginTop: '0.35rem' }}>
             {notifications.length} Total
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.25rem' }}>Live unread items synced</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Live unread items synced</div>
         </div>
 
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', padding: '1.25rem', border: '1px solid #e5e7eb' }}>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Delivery Region</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: '#111827', marginTop: '0.35rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Delivery Region</div>
+          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', marginTop: '0.35rem' }}>
             Sultanate of Oman
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.25rem' }}>Salalah & Muscat Hubs</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Salalah & Muscat Hubs</div>
         </div>
       </div>
 

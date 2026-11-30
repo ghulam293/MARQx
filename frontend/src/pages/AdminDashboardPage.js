@@ -88,31 +88,32 @@ export default function AdminDashboardPage() {
   // ACCESS CONTROL GUARD: Block non-admin accounts (Customer / Unauthenticated)
   if (!isAdmin) {
     return (
-      <div style={{ minHeight: '82vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem', backgroundColor: '#faf9f6' }}>
+      <div style={{ minHeight: '82vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem', backgroundColor: 'var(--bg-base)' }}>
         <div style={{
           maxWidth: '540px',
           width: '100%',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: '20px',
-          border: '1.5px solid #ebdada',
+          border: '1.5px solid var(--border-subtle)',
           padding: '2.75rem 2.25rem',
           textAlign: 'center',
-          boxShadow: '0 10px 30px rgba(158, 42, 43, 0.08)'
+          boxShadow: 'var(--card-shadow)',
+          color: 'var(--text-primary)'
         }}>
           {/* Lock / Shield Icon */}
           <div style={{
             width: '68px',
             height: '68px',
             borderRadius: '50%',
-            backgroundColor: '#fdf2f4',
-            border: '2px solid #f0d5db',
-            color: '#9E2A2B',
+            backgroundColor: 'var(--accent-amber-subtle)',
+            border: '2px solid var(--accent-amber)',
+            color: 'var(--accent-amber)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 1.25rem'
           }}>
-            <ShieldAlert size={34} color="#9E2A2B" />
+            <ShieldAlert size={34} color="var(--accent-amber)" />
           </div>
 
           <span style={{
@@ -121,9 +122,9 @@ export default function AdminDashboardPage() {
             fontWeight: '800',
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
-            color: '#9E2A2B',
-            backgroundColor: '#fdf2f4',
-            border: '1px solid #ebdada',
+            color: 'var(--accent-amber)',
+            backgroundColor: 'var(--accent-amber-subtle)',
+            border: '1px solid var(--border-subtle)',
             padding: '0.35rem 0.85rem',
             borderRadius: '9999px',
             marginBottom: '0.9rem'
@@ -131,11 +132,11 @@ export default function AdminDashboardPage() {
             {isRTL ? 'منطقة محظورة — تسجيل دخول المسؤول مطلوب' : 'Admin Login Required'}
           </span>
 
-          <h2 style={{ fontSize: '1.5rem', fontWeight: '900', color: '#111827', margin: '0 0 0.65rem' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.65rem' }}>
             {isRTL ? 'لوحة تحكم المسؤول محمية' : 'Admin Dashboard Protected'}
           </h2>
 
-          <p style={{ fontSize: '0.9rem', color: '#64748b', lineHeight: '1.6', margin: '0 0 1.75rem' }}>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6', margin: '0 0 1.75rem' }}>
             {user ? (
               isRTL
                 ? `أنت مسجل حالياً كحساب زبون (${user.fullName || user.email}). لوحة إدارة المتجر مخصصة فقط للمسؤولين المعتمدين.`
