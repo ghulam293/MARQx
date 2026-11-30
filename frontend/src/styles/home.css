@@ -264,10 +264,10 @@
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
   z-index: 150;
   overflow: hidden;
 }
@@ -1699,6 +1699,88 @@
     color: #1C1B1A !important;
     border: none !important;
   }
+
+  /* Responsive Notifications Overlay (Fixes Off-Screen Cut-off) */
+  .notif-mobile-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9998;
+  }
+
+  .notif-dropdown {
+    position: fixed !important;
+    top: 60px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 0 auto !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45) !important;
+    z-index: 10000 !important;
+  }
+
+  /* Clean Authentic Mobile Categories (Remove Clutter & Duplicate Headers) */
+  .category-showcase-hero {
+    display: none !important;
+  }
+
+  .categories-page-container {
+    padding: 0.5rem 0.65rem 1.5rem !important;
+  }
+
+  .departments-card-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.65rem !important;
+  }
+
+  .category-card-item {
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle) !important;
+  }
+
+  .category-card-img-wrap {
+    height: 125px !important;
+    padding: 0.5rem !important;
+  }
+
+  .category-card-body {
+    padding: 0.65rem 0.6rem !important;
+  }
+
+  .category-card-title {
+    font-size: 0.84rem !important;
+    line-height: 1.25 !important;
+    min-height: 2.1rem !important;
+  }
+
+  .category-card-badge {
+    font-size: 0.68rem !important;
+    padding: 0.15rem 0.45rem !important;
+  }
+
+  .category-card-desc {
+    display: none !important; /* Removes long repetitive text on mobile */
+  }
+
+  .category-card-action {
+    padding: 0.45rem 0.65rem !important;
+    font-size: 0.76rem !important;
+    border-radius: 8px !important;
+  }
 }
+
+/* Base Notification Backdrop (Desktop Hidden) */
+.notif-mobile-backdrop {
+  display: none;
+}
+
 
 

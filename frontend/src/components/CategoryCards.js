@@ -228,19 +228,19 @@ export default function CategoryCards() {
         </div>
       </div>
 
-      <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '1.5rem 1rem 0' }}>
+      <div className="categories-page-container" style={{ maxWidth: '1360px', margin: '0 auto', padding: '1.25rem 1rem 0' }}>
         
-        {/* Top Clean Showcase Header */}
-        <div style={{
+        {/* Desktop Showcase Header (Hidden on Mobile for Zero Clutter Authentic View) */}
+        <div className="category-showcase-hero" style={{
           backgroundColor: 'var(--bg-surface)',
           borderRadius: '16px',
           border: '1.5px solid var(--border-subtle)',
-          padding: '2rem 1.75rem',
-          marginBottom: '2rem',
+          padding: '1.75rem',
+          marginBottom: '1.5rem',
           boxShadow: 'var(--card-shadow)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1.25rem'
+          gap: '1rem'
         }}>
           <div style={{
             display: 'flex',
@@ -252,10 +252,10 @@ export default function CategoryCards() {
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-amber)', fontWeight: '800', fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
                 <Sparkles size={16} color="var(--accent-amber)" />
-                <span>{isRTL ? 'المتجر الرسمي — فئات المنتجات' : 'Shop Categories'}</span>
+                <span>{isRTL ? 'المتجر الرسمي — فئات المنتجات' : 'Official Store Collections'}</span>
               </div>
               <h1 style={{
-                fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
+                fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
                 fontWeight: '900',
                 color: 'var(--text-primary)',
                 margin: 0,
@@ -263,86 +263,47 @@ export default function CategoryCards() {
               }}>
                 {isRTL ? 'تصفح جميع الفئات' : 'Shop by Category'}
               </h1>
-              <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', margin: '0.4rem 0 0' }}>
-                {isRTL
-                  ? 'تسوق الملابس، الكتب، الحقائب، الإلكترونيات والمستلزمات اليومية.'
-                  : 'Browse quality apparel, textbooks, backpacks, electronics, and daily essentials.'}
-              </p>
             </div>
 
-            {/* Live Search Inside Categories */}
-            <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
-              <Search size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--accent-amber)' }} />
-              <input
-                type="text"
-                placeholder={isRTL ? 'ابحث في الفئات والمنتجات...' : 'Search categories and products...'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: isRTL ? '0.75rem 2.75rem 0.75rem 1rem' : '0.75rem 1rem 0.75rem 2.75rem',
-                  borderRadius: '9999px',
-                  border: '1.5px solid var(--border-subtle)',
-                  fontSize: '0.9rem',
-                  outline: 'none',
-                  backgroundColor: 'var(--bg-input)',
-                  color: 'var(--text-primary)',
-                  transition: 'border-color 0.2s ease'
-                }}
-                onFocus={(e) => { e.target.style.borderColor = 'var(--accent-amber)'; }}
-                onBlur={(e) => { e.target.style.borderColor = 'var(--border-subtle)'; }}
-              />
+            {/* Filter Pills Row */}
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              {[
+                { id: 'ALL', labelEn: 'All Categories', labelAr: 'جميع الفئات' },
+                { id: 'CLOTHING', labelEn: 'Apparel', labelAr: 'الملابس والزي' },
+                { id: 'STUDY', labelEn: 'Books & Stationery', labelAr: 'الكتب والقرطاسية' },
+                { id: 'ESSENTIALS', labelEn: 'Bags & Daily', labelAr: 'الحقائب والمستلزمات' },
+                { id: 'HEALTH', labelEn: 'Healthcare', labelAr: 'العناية والرعاية' },
+                { id: 'TECH_SPORTS', labelEn: 'Tech & Fitness', labelAr: 'التقنية والرياضة' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setSelectedGroup(tab.id)}
+                  style={{
+                    padding: '0.42rem 0.9rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.82rem',
+                    fontWeight: selectedGroup === tab.id ? '800' : '600',
+                    border: selectedGroup === tab.id ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                    backgroundColor: selectedGroup === tab.id ? 'var(--accent-amber)' : 'var(--bg-input)',
+                    color: selectedGroup === tab.id ? '#1C1B1A' : 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {isRTL ? tab.labelAr : tab.labelEn}
+                </button>
+              ))}
             </div>
-          </div>
-
-          {/* Filter Pills Row */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--accent-amber)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginEnd: '0.5rem' }}>
-              <Filter size={14} />
-              <span>{isRTL ? 'تصفية الفئات:' : 'Categories:'}</span>
-            </span>
-            {[
-              { id: 'ALL', labelEn: 'All Categories', labelAr: 'جميع الفئات' },
-              { id: 'CLOTHING', labelEn: 'Apparel & Uniforms', labelAr: 'الملابس والزي' },
-              { id: 'STUDY', labelEn: 'Books & Stationery', labelAr: 'الكتب والقرطاسية' },
-              { id: 'ESSENTIALS', labelEn: 'Bags & Daily Essentials', labelAr: 'الحقائب والمستلزمات' },
-              { id: 'HEALTH', labelEn: 'Healthcare & Wellness', labelAr: 'العناية والرعاية' },
-              { id: 'TECH_SPORTS', labelEn: 'Tech & Fitness', labelAr: 'التقنية والرياضة' }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedGroup(tab.id)}
-                style={{
-                  padding: '0.45rem 0.95rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.82rem',
-                  fontWeight: selectedGroup === tab.id ? '800' : '600',
-                  border: selectedGroup === tab.id ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
-                  backgroundColor: selectedGroup === tab.id ? 'var(--accent-amber)' : 'var(--bg-surface)',
-                  color: selectedGroup === tab.id ? '#1C1B1A' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                {isRTL ? tab.labelAr : tab.labelEn}
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* Categories Grid - Clean, Modern Cards Without Glare */}
-        <div
-          className="departments-card-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
-            gap: '1.4rem'
-          }}
-        >
+        {/* Categories Grid - Clean, Modern & Authentic 2-Column on Mobile */}
+        <div className="departments-card-grid">
           {filteredDepartments.map((dept) => (
             <Link
               key={dept.id}
               to={dept.link}
+              className="category-card-item"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -356,7 +317,7 @@ export default function CategoryCards() {
                 position: 'relative'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-6px)';
+                e.currentTarget.style.transform = 'translateY(-4px)';
                 e.currentTarget.style.borderColor = 'var(--accent-amber)';
               }}
               onMouseLeave={(e) => {
@@ -365,13 +326,13 @@ export default function CategoryCards() {
               }}
             >
               {/* Product Photo Box - Clean and focused */}
-              <div style={{
-                height: '210px',
+              <div className="category-card-img-wrap" style={{
+                height: '190px',
                 backgroundColor: 'var(--bg-input)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '1rem',
+                padding: '0.85rem',
                 overflow: 'hidden',
                 position: 'relative',
                 borderBottom: '1px solid var(--border-subtle)'
@@ -394,19 +355,19 @@ export default function CategoryCards() {
               </div>
 
               {/* Department Info Area */}
-              <div style={{ padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="category-card-body" style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
-                    <h3 style={{
-                      fontSize: '1.12rem',
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', marginBottom: '0.35rem' }}>
+                    <h3 className="category-card-title" style={{
+                      fontSize: '1.05rem',
                       fontWeight: '800',
                       color: 'var(--text-primary)',
                       margin: 0
                     }}>
                       {isRTL ? dept.nameAr : dept.nameEn}
                     </h3>
-                    <span style={{
-                      fontSize: '0.74rem',
+                    <span className="category-card-badge" style={{
+                      fontSize: '0.72rem',
                       fontWeight: '700',
                       color: 'var(--accent-amber)',
                       backgroundColor: 'var(--accent-amber-subtle)',
@@ -419,26 +380,26 @@ export default function CategoryCards() {
                     </span>
                   </div>
 
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 1.15rem', lineHeight: '1.6' }}>
+                  <p className="category-card-desc" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0 0 1rem', lineHeight: '1.5' }}>
                     {isRTL ? dept.descAr : dept.descEn}
                   </p>
                 </div>
 
                 {/* Bottom Action Button */}
-                <div style={{
+                <div className="category-card-action" style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   backgroundColor: 'var(--accent-amber)',
                   color: '#1C1B1A',
-                  padding: '0.65rem 0.95rem',
-                  borderRadius: '12px',
-                  fontWeight: '700',
-                  fontSize: '0.86rem',
+                  padding: '0.55rem 0.85rem',
+                  borderRadius: '10px',
+                  fontWeight: '800',
+                  fontSize: '0.82rem',
                   boxShadow: '0 2px 8px rgba(217, 119, 6, 0.2)'
                 }}>
-                  <span>{isRTL ? 'عرض المنتجات' : 'View Products'}</span>
-                  <ArrowRight size={16} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+                  <span>{isRTL ? 'تصفح القسم' : 'Explore'}</span>
+                  <ArrowRight size={15} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
                 </div>
               </div>
             </Link>
@@ -446,8 +407,8 @@ export default function CategoryCards() {
         </div>
 
         {filteredDepartments.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '3rem 1rem', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #ebdada' }}>
-            <p style={{ color: '#6b7280', fontSize: '0.95rem' }}>
+          <div style={{ textAlign: 'center', padding: '3rem 1rem', backgroundColor: 'var(--bg-surface)', borderRadius: '14px', border: '1px solid var(--border-subtle)' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
               {isRTL ? 'لم يتم العثور على فئات مطابقة' : 'No matching categories found'}
             </p>
           </div>

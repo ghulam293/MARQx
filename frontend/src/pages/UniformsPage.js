@@ -250,16 +250,16 @@ export default function UniformsPage() {
         {/* Left Sidebar Category Filter (Desktop Only) */}
         <aside style={{
           width: '280px',
-          backgroundColor: '#ffffff',
-          borderRadius: '14px',
-          border: '1.5px solid #ebdada',
+          backgroundColor: 'var(--bg-surface)',
+          borderRadius: '16px',
+          border: '1.5px solid var(--border-subtle)',
           padding: '1.25rem 1rem',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+          boxShadow: 'var(--card-shadow)',
           flexShrink: 0
         }} className="hide-mobile">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid #f3e8eb' }}>
-            <Filter size={18} color="#9E2A2B" />
-            <h3 style={{ fontSize: '0.98rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-subtle)' }}>
+            <Filter size={18} color="var(--accent-amber)" />
+            <h3 style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
               {isRTL ? 'فئات المنتجات' : 'Categories'}
             </h3>
           </div>
@@ -277,9 +277,9 @@ export default function UniformsPage() {
                     gap: '0.65rem',
                     padding: '0.45rem 0.55rem',
                     borderRadius: '8px',
-                    border: active ? '1.5px solid #800020' : '1px solid transparent',
-                    backgroundColor: active ? '#fdf2f4' : 'transparent',
-                    color: active ? '#800020' : '#374151',
+                    border: active ? '1.5px solid var(--accent-amber)' : '1px solid transparent',
+                    backgroundColor: active ? 'var(--accent-amber-subtle)' : 'transparent',
+                    color: active ? 'var(--accent-amber)' : 'var(--text-secondary)',
                     fontWeight: active ? '800' : '600',
                     fontSize: '0.82rem',
                     textAlign: isRTL ? 'right' : 'left',
@@ -318,19 +318,19 @@ export default function UniformsPage() {
             alignItems: 'center',
             justifyContent: 'space-between',
             marginBottom: '1rem',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             padding: '0.65rem 1rem',
             borderRadius: '12px',
-            border: '1px solid #ebdada',
+            border: '1px solid var(--border-subtle)',
             flexWrap: 'wrap',
             gap: '0.75rem'
           }}>
-            <span style={{ fontSize: '0.84rem', color: '#6b7280' }}>
-              {isRTL ? 'عرض' : 'Showing'} <strong>{filteredProducts.length}</strong> {isRTL ? 'منتجات' : 'products'}
+            <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              {isRTL ? 'عرض' : 'Showing'} <strong style={{ color: 'var(--text-primary)' }}>{filteredProducts.length}</strong> {isRTL ? 'منتجات' : 'products'}
             </span>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.82rem', color: '#374151', fontWeight: '600' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: '600' }}>
                 {isRTL ? 'الترتيب:' : 'Sort:'}
               </span>
               <select
@@ -339,11 +339,11 @@ export default function UniformsPage() {
                 style={{
                   padding: '0.35rem 0.65rem',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-subtle)',
                   fontSize: '0.82rem',
                   outline: 'none',
-                  backgroundColor: '#ffffff',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)',
                   fontWeight: '600'
                 }}
               >
