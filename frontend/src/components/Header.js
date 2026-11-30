@@ -66,13 +66,18 @@ export default function Header() {
   }, []);
 
   const notifRef = useRef(null);
+  const mobileNotifModalRef = useRef(null);
   const userMenuRef = useRef(null);
   const categoriesRef = useRef(null);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (notifRef.current && !notifRef.current.contains(event.target)) {
+      // In mobile view, the portal modal is managed by its own backdrop overlay
+      if (mobileNotifModalRef.current && mobileNotifModalRef.current.contains(event.target)) {
+        return;
+      }
+      if (!isMobile && notifRef.current && !notifRef.current.contains(event.target)) {
         setNotificationsOpen(false);
       }
       if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
@@ -83,8 +88,12 @@ export default function Header() {
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('touchstart', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [isMobile]);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -373,6 +382,7 @@ export default function Header() {
                       onClick={() => setNotificationsOpen(false)}
                     />
                     <div
+                      ref={mobileNotifModalRef}
                       style={{
                         position: 'fixed',
                         top: '58px',
@@ -478,7 +488,9 @@ export default function Header() {
                             return (
                               <div
                                 key={notif.id}
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
                                   markAsRead(notif.id);
                                   setNotificationsOpen(false);
                                 }}
@@ -679,7 +691,9 @@ export default function Header() {
                         return (
                           <div
                             key={notif.id}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
                               markAsRead(notif.id);
                               setNotificationsOpen(false);
                             }}

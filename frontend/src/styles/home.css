@@ -1897,6 +1897,142 @@
   }
 }
 
+/* ==============================================================================
+   ADMIN NOTIFICATION CENTER - FULL FLUID RESPONSIVE STYLES
+   ============================================================================== */
+.anc-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.anc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.anc-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.anc-header-actions {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.anc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.anc-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+.anc-card {
+  background-color: var(--bg-surface);
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  color: var(--text-primary);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.anc-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.anc-template-card {
+  padding: 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-sizing: border-box;
+}
+
+.anc-template-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--accent-amber);
+  background-color: var(--accent-amber);
+  color: #1C1B1A;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.anc-template-btn:hover {
+  opacity: 0.9;
+}
+
+@media (max-width: 900px) {
+  .anc-main-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .anc-metrics-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.75rem !important;
+  }
+  .anc-form-row {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+  .anc-card {
+    padding: 1.1rem 0.9rem !important;
+    border-radius: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .anc-metrics-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .anc-template-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+  .anc-template-btn {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 0.6rem !important;
+  }
+}
+
 
 
 

@@ -142,46 +142,35 @@ export default function AdminNotificationCenter() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+    <div className="anc-container">
       {/* 1. Header & Engine Status Banner */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: '16px',
-        padding: '1.75rem',
-        border: '1.5px solid var(--border-subtle)',
-        boxShadow: 'var(--card-shadow)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '1.25rem',
-        color: 'var(--text-primary)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <div className="anc-card anc-header">
+        <div className="anc-header-left">
           <div style={{
-            width: '52px',
-            height: '52px',
-            borderRadius: '14px',
+            width: '46px',
+            height: '46px',
+            borderRadius: '12px',
             backgroundColor: 'var(--accent-amber-subtle)',
             color: 'var(--accent-amber)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(217,119,6,0.15)'
+            boxShadow: '0 4px 12px rgba(217,119,6,0.15)',
+            flexShrink: 0
           }}>
-            <Bell size={26} />
+            <Bell size={24} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.25rem' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.25rem' }}>
               Push Notification & Alert Center
             </h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0 }}>
               Dispatch real-time push alerts, order dispatches, and store announcements to customers.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <div className="anc-header-actions">
           {permissionState !== 'granted' ? (
             <button
               onClick={enablePushNotifications}
@@ -189,17 +178,17 @@ export default function AdminNotificationCenter() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                padding: '0.7rem 1.25rem',
+                padding: '0.65rem 1.15rem',
                 borderRadius: '10px',
                 backgroundColor: '#800020',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: '700',
-                fontSize: '0.85rem',
+                fontSize: '0.82rem',
                 cursor: 'pointer'
               }}
             >
-              <Radio size={16} />
+              <Radio size={15} />
               <span>Enable Device Push</span>
             </button>
           ) : (
@@ -207,15 +196,15 @@ export default function AdminNotificationCenter() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              padding: '0.5rem 1rem',
+              padding: '0.45rem 0.9rem',
               borderRadius: '9999px',
               backgroundColor: '#dcfce7',
               color: '#15803d',
-              fontSize: '0.82rem',
+              fontSize: '0.8rem',
               fontWeight: '800'
             }}>
-              <ShieldCheck size={16} />
-              <span>Push Notifications Active</span>
+              <ShieldCheck size={15} />
+              <span>Push Active</span>
             </span>
           )}
 
@@ -225,17 +214,17 @@ export default function AdminNotificationCenter() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem',
-              padding: '0.7rem 1.25rem',
+              padding: '0.65rem 1.15rem',
               borderRadius: '10px',
-              backgroundColor: '#f8fafc',
-              color: '#334155',
-              border: '1px solid #cbd5e1',
+              backgroundColor: 'var(--bg-input)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-subtle)',
               fontWeight: '700',
-              fontSize: '0.85rem',
+              fontSize: '0.82rem',
               cursor: 'pointer'
             }}
           >
-            <RotateCw size={15} />
+            <RotateCw size={14} />
             <span>Send Test Alert</span>
           </button>
         </div>
@@ -266,69 +255,54 @@ export default function AdminNotificationCenter() {
       )}
 
       {/* 2. Metric Cards */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '1.25rem'
-      }}>
-        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>FCM Cloud Engine</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-sage)', marginTop: '0.35rem' }}>Active & Ready</div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Service Worker: Registered</div>
+      <div className="anc-metrics-grid">
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '14px', padding: '1rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', boxSizing: 'border-box' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>FCM Cloud Engine</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: '900', color: 'var(--accent-sage)', marginTop: '0.25rem' }}>Active & Ready</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Service Worker: Registered</div>
         </div>
 
-        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Browser Permission</div>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '14px', padding: '1rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', boxSizing: 'border-box' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Browser Permission</div>
           <div style={{
-            fontSize: '1.35rem',
+            fontSize: '1.2rem',
             fontWeight: '900',
             color: permissionState === 'granted' ? 'var(--accent-sage)' : 'var(--accent-amber)',
-            marginTop: '0.35rem'
+            marginTop: '0.25rem'
           }}>
             {permissionState.toUpperCase()}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Local Web Push active</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Local Web Push active</div>
         </div>
 
-        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>In-App Notifications</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)', marginTop: '0.35rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '14px', padding: '1rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', boxSizing: 'border-box' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>In-App Notifications</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: '900', color: 'var(--accent-amber)', marginTop: '0.25rem' }}>
             {notifications.length} Total
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Live unread items synced</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Live unread items synced</div>
         </div>
 
-        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Delivery Region</div>
-          <div style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', marginTop: '0.35rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '14px', padding: '1rem', border: '1.5px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', boxSizing: 'border-box' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Delivery Region</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: '900', color: 'var(--text-primary)', marginTop: '0.25rem' }}>
             Sultanate of Oman
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Salalah & Muscat Hubs</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Salalah & Muscat Hubs</div>
         </div>
       </div>
 
       {/* 3. Composer & Quick Presets Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
-        gap: '1.5rem'
-      }}>
+      <div className="anc-main-grid">
         {/* Broadcast Composer Form */}
-        <div style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderRadius: '16px',
-          padding: '1.75rem',
-          border: '1.5px solid var(--border-subtle)',
-          boxShadow: 'var(--card-shadow)',
-          color: 'var(--text-primary)'
-        }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Send size={18} color="var(--accent-amber)" />
+        <div className="anc-card">
+          <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Send size={17} color="var(--accent-amber)" />
             <span>Compose Live Push Broadcast</span>
           </h3>
 
-          <form onSubmit={handleSendBroadcast} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <form onSubmit={handleSendBroadcast} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className="anc-form-row">
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Title (English) *
@@ -336,11 +310,12 @@ export default function AdminNotificationCenter() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Order Dispatched for Delivery!"
+                  placeholder="e.g. Order Dispatched"
                   value={titleEn}
                   onChange={(e) => setTitleEn(e.target.value)}
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -358,11 +333,12 @@ export default function AdminNotificationCenter() {
                 <input
                   type="text"
                   dir="rtl"
-                  placeholder="مثال: تم خروج الشحنة مع المندوب للتوصيل!"
+                  placeholder="مثال: تم خروج الشحنة مع المندوب"
                   value={titleAr}
                   onChange={(e) => setTitleAr(e.target.value)}
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -374,7 +350,7 @@ export default function AdminNotificationCenter() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="anc-form-row">
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Message / Body (English) *
@@ -387,6 +363,7 @@ export default function AdminNotificationCenter() {
                   onChange={(e) => setBodyEn(e.target.value)}
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -405,11 +382,12 @@ export default function AdminNotificationCenter() {
                 <textarea
                   rows={3}
                   dir="rtl"
-                  placeholder="شحنتك الآن في طريقها إليك، يمكنك تتبع خط سير الشحنة مباشرة."
+                  placeholder="شحنتك الآن في طريقها إليك، يمكنك متابعة التوصيل مباشرة."
                   value={bodyAr}
                   onChange={(e) => setBodyAr(e.target.value)}
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -422,7 +400,7 @@ export default function AdminNotificationCenter() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="anc-form-row">
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Target Audience
@@ -432,6 +410,7 @@ export default function AdminNotificationCenter() {
                   onChange={(e) => setTargetAudience(e.target.value)}
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -457,6 +436,7 @@ export default function AdminNotificationCenter() {
                   placeholder="/track-order"
                   style={{
                     width: '100%',
+                    boxSizing: 'border-box',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
@@ -495,16 +475,9 @@ export default function AdminNotificationCenter() {
         </div>
 
         {/* 1-Click Quick Push Presets */}
-        <div style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderRadius: '16px',
-          padding: '1.75rem',
-          border: '1.5px solid var(--border-subtle)',
-          boxShadow: 'var(--card-shadow)',
-          color: 'var(--text-primary)'
-        }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={18} color="var(--accent-amber)" />
+        <div className="anc-card">
+          <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Sparkles size={17} color="var(--accent-amber)" />
             <span>1-Click Production Broadcast Templates</span>
           </h3>
 
@@ -548,18 +521,9 @@ export default function AdminNotificationCenter() {
               return (
                 <div
                   key={p.id}
-                  style={{
-                    padding: '1rem',
-                    borderRadius: '12px',
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-surface-elevated)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem'
-                  }}
+                  className="anc-template-card"
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0, flex: 1 }}>
                     <div style={{
                       width: '38px',
                       height: '38px',
@@ -569,15 +533,16 @@ export default function AdminNotificationCenter() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: 'var(--accent-amber)'
+                      color: 'var(--accent-amber)',
+                      flexShrink: 0
                     }}>
                       <PIcon size={18} />
                     </div>
-                    <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: 'var(--text-primary)' }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: '0.86rem', fontWeight: '700', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {p.label}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {p.titleEn}
                       </div>
                     </div>
@@ -585,17 +550,7 @@ export default function AdminNotificationCenter() {
 
                   <button
                     onClick={() => handleApplyPreset(p)}
-                    style={{
-                      padding: '0.45rem 0.85rem',
-                      borderRadius: '6px',
-                      border: '1px solid var(--accent-amber)',
-                      backgroundColor: 'var(--accent-amber)',
-                      color: '#1C1B1A',
-                      fontWeight: '700',
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap'
-                    }}
+                    className="anc-template-btn"
                   >
                     Use Template
                   </button>
@@ -607,14 +562,7 @@ export default function AdminNotificationCenter() {
       </div>
 
       {/* 4. Past Broadcast History Log */}
-      <div style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: '16px',
-        padding: '1.75rem',
-        border: '1.5px solid var(--border-subtle)',
-        boxShadow: 'var(--card-shadow)',
-        color: 'var(--text-primary)'
-      }}>
+      <div className="anc-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Dispatched Broadcast History

@@ -41,7 +41,9 @@ export function NotificationProvider({ children }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length >= 2) return parsed;
+        if (Array.isArray(parsed) && parsed.length >= 2) {
+          return parsed.map(({ url, ...item }) => item);
+        }
       }
     } catch (_) {}
     return DEFAULT_NOTIFICATIONS;
@@ -94,8 +96,7 @@ export function NotificationProvider({ children }) {
       // Send a welcome push notification
       showLocalPushNotification(
         'Push Notifications Enabled! 🔔',
-        'You will now receive instant live updates about your orders and store alerts.',
-        { url: '/track-order' }
+        'You will now receive instant live updates about your orders and store alerts.'
       );
 
       // Add to list
@@ -104,7 +105,6 @@ export function NotificationProvider({ children }) {
         titleAr: 'تم تفعيل الإشعارات الفورية بنجاح',
         messageEn: 'Device registered for Firebase Cloud Messaging push alerts.',
         messageAr: 'تم تسجيل جهازك لاستقبال الإشعارات الفورية من المتجر.',
-        url: '/track-order',
         type: 'FCM'
       });
       return true;
@@ -147,11 +147,12 @@ export function NotificationProvider({ children }) {
 
   // Add a new notification
   const addNotification = useCallback((notif) => {
+    const { url, ...cleanNotif } = notif || {};
     const newEntry = {
       id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       time: 'Just now',
       isRead: false,
-      ...notif
+      ...cleanNotif
     };
     setNotifications((prev) => [newEntry, ...prev]);
 
