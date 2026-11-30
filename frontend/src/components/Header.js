@@ -7,6 +7,7 @@ import {
   Bell,
   User,
   ChevronDown,
+  ChevronUp,
   Menu,
   X,
   LogOut,
@@ -809,26 +810,35 @@ export default function Header() {
             {isAuthenticated ? (
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
+                aria-expanded={userMenuOpen}
+                aria-label="User account menu"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.4rem',
-                  backgroundColor: isAdmin ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)',
-                  color: isAdmin ? '#1C1B1A' : 'var(--text-primary)',
-                  border: '1.5px solid var(--border-subtle)',
-                  padding: '0.45rem 0.95rem',
+                  gap: '0.35rem',
+                  backgroundColor: userMenuOpen ? 'var(--accent-amber-subtle)' : (isAdmin ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)'),
+                  color: isAdmin ? '#1C1B1A' : (userMenuOpen ? 'var(--accent-amber)' : 'var(--text-primary)'),
+                  border: userMenuOpen ? '1.5px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
+                  padding: '0.4rem 0.65rem',
                   borderRadius: '9999px',
                   fontWeight: '800',
                   fontSize: '0.82rem',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
-                  boxShadow: 'var(--card-shadow)'
+                  boxShadow: userMenuOpen ? '0 0 0 2px var(--accent-amber-subtle)' : 'var(--card-shadow)',
+                  transition: 'all 0.2s ease'
                 }}
               >
-                <User size={15} color={isAdmin ? '#1C1B1A' : 'var(--accent-amber)'} />
-                <span>{user.fullName ? user.fullName.split(' ')[0] : 'Account'}</span>
-                <ChevronDown size={13} />
+                <User size={15} color={isAdmin ? '#1C1B1A' : (userMenuOpen ? 'var(--accent-amber)' : 'var(--accent-amber)')} />
+                <span style={{ maxWidth: '75px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {user.fullName ? user.fullName.split(' ')[0] : 'Account'}
+                </span>
+                {userMenuOpen ? (
+                  <ChevronUp size={15} color="var(--accent-amber)" style={{ flexShrink: 0, strokeWidth: 2.5 }} />
+                ) : (
+                  <ChevronDown size={15} color="var(--text-secondary)" style={{ flexShrink: 0, strokeWidth: 2.5 }} />
+                )}
               </button>
             ) : (
               <Link
@@ -877,45 +887,67 @@ export default function Header() {
                   backgroundColor: 'var(--bg-surface-elevated)',
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: '0.65rem'
                 }}>
-                  <div style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--accent-amber-subtle)',
-                    color: 'var(--accent-amber)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: '900',
-                    fontSize: '0.9rem',
-                    flexShrink: 0
-                  }}>
-                    {(user.fullName || user.name || 'U').charAt(0).toUpperCase()}
-                  </div>
-                  <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', overflow: 'hidden', flex: 1, minWidth: 0 }}>
                     <div style={{
-                      fontSize: '0.88rem',
-                      fontWeight: '800',
-                      color: 'var(--text-primary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--accent-amber-subtle)',
+                      color: 'var(--accent-amber)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: '900',
+                      fontSize: '0.9rem',
+                      flexShrink: 0
                     }}>
-                      {user.fullName || user.name}
+                      {(user.fullName || user.name || 'U').charAt(0).toUpperCase()}
                     </div>
-                    <div style={{
-                      fontSize: '0.74rem',
+                    <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
+                      <div style={{
+                        fontSize: '0.88rem',
+                        fontWeight: '800',
+                        color: 'var(--text-primary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}>
+                        {user.fullName || user.name}
+                      </div>
+                      <div style={{
+                        fontSize: '0.74rem',
+                        color: 'var(--text-secondary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        marginTop: '1px'
+                      }}>
+                        {user.email}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Close Dropdown Button */}
+                  <button
+                    onClick={() => setUserMenuOpen(false)}
+                    aria-label="Close menu"
+                    style={{
+                      background: 'none',
+                      border: 'none',
                       color: 'var(--text-secondary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      marginTop: '1px'
-                    }}>
-                      {user.email}
-                    </div>
-                  </div>
+                      cursor: 'pointer',
+                      padding: '4px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: '6px'
+                    }}
+                  >
+                    <X size={18} />
+                  </button>
                 </div>
 
                 <div className="dropdown-body" style={{ padding: '0.45rem', backgroundColor: 'var(--bg-surface)' }}>
