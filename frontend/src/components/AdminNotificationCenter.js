@@ -74,33 +74,37 @@ export default function AdminNotificationCenter() {
     setFeedback(null);
 
     try {
-      // 1. Dispatch to backend API
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/notifications/broadcast', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify({
-          titleEn,
-          titleAr: titleAr || titleEn,
-          bodyEn,
-          bodyAr: bodyAr || bodyEn,
-          url: actionUrl,
-          target: targetAudience
-        })
-      });
-
-      // 2. Dispatch to local NotificationContext so instant in-app toast & browser push fire
+      // 1. Dispatch to local NotificationContext so instant in-app toast & store notification always fire
       addNotification({
         titleEn,
         titleAr: titleAr || titleEn,
         messageEn: bodyEn,
         messageAr: bodyAr || bodyEn,
-        url: actionUrl,
+        url: actionUrl || '/track-order',
         type: notificationType
       });
+
+      // 2. Dispatch to backend API if available
+      try {
+        const token = localStorage.getItem('ips_token') || localStorage.getItem('token');
+        await fetch('/api/notifications/broadcast', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({
+            titleEn,
+            titleAr: titleAr || titleEn,
+            bodyEn,
+            bodyAr: bodyAr || bodyEn,
+            url: actionUrl || '/track-order',
+            target: targetAudience
+          })
+        });
+      } catch (backendErr) {
+        console.warn('Backend broadcast note:', backendErr.message);
+      }
 
       setFeedback({
         type: 'success',

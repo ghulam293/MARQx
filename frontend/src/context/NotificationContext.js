@@ -19,7 +19,8 @@ const DEFAULT_NOTIFICATIONS = [
     messageAr: 'يمكنك الآن متابعة حالة وتوصيل شحنتك لحظة بلحظة في صلالة وسلطنة عمان.',
     time: 'Just now',
     isRead: false,
-    type: 'SYSTEM'
+    url: '/track-order',
+    type: 'ORDER'
   },
   {
     id: 'notif-2',
@@ -29,6 +30,7 @@ const DEFAULT_NOTIFICATIONS = [
     messageAr: 'تتوفر الآن قمصان البولو المدرسية الرسمية والحقائب وكتب كامبريدج.',
     time: '2 hours ago',
     isRead: false,
+    url: '/uniforms',
     type: 'CATALOG'
   }
 ];
@@ -42,7 +44,15 @@ export function NotificationProvider({ children }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length >= 2) {
-          return parsed.map(({ url, ...item }) => item);
+          return parsed.map((item) => {
+            let url = item.url;
+            if (!url) {
+              if (item.id === 'notif-1' || item.type === 'ORDER') url = '/track-order';
+              else if (item.id === 'notif-2' || item.type === 'CATALOG') url = '/uniforms';
+              else url = '/track-order';
+            }
+            return { ...item, url };
+          });
         }
       }
     } catch (_) {}
@@ -147,20 +157,21 @@ export function NotificationProvider({ children }) {
 
   // Add a new notification
   const addNotification = useCallback((notif) => {
-    const { url, ...cleanNotif } = notif || {};
+    const targetUrl = notif?.url || (notif?.type === 'ORDER' ? '/track-order' : notif?.type === 'CATALOG' ? '/uniforms' : '/track-order');
     const newEntry = {
       id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       time: 'Just now',
       isRead: false,
-      ...cleanNotif
+      url: targetUrl,
+      ...notif
     };
     setNotifications((prev) => [newEntry, ...prev]);
 
     // Also trigger browser/native app push if permission granted
     const isGranted = (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted')
       || (typeof window !== 'undefined' && Boolean(localStorage.getItem('shop_fcm_token')));
-    if (isGranted && notif.type !== 'FCM') {
-      showLocalPushNotification(notif.titleEn, notif.messageEn, { url: notif.url });
+    if (isGranted && notif?.type !== 'FCM') {
+      showLocalPushNotification(notif?.titleEn || 'Store Alert', notif?.messageEn || '', { url: targetUrl });
     }
   }, []);
 

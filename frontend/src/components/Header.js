@@ -70,6 +70,15 @@ export default function Header() {
   const userMenuRef = useRef(null);
   const categoriesRef = useRef(null);
 
+  const handleNotificationClick = (notif) => {
+    markAsRead(notif.id);
+    setNotificationsOpen(false);
+    const targetUrl = notif.url || (notif.type === 'ORDER' ? '/track-order' : notif.type === 'CATALOG' ? '/uniforms' : '/track-order');
+    if (targetUrl) {
+      navigate(targetUrl);
+    }
+  };
+
   // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
@@ -88,10 +97,8 @@ export default function Header() {
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, [isMobile]);
 
@@ -488,12 +495,7 @@ export default function Header() {
                             return (
                               <div
                                 key={notif.id}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  markAsRead(notif.id);
-                                  setNotificationsOpen(false);
-                                }}
+                                onClick={() => handleNotificationClick(notif)}
                                 style={{
                                   padding: '0.75rem 1rem',
                                   borderBottom: '1px solid var(--border-subtle)',
@@ -691,12 +693,7 @@ export default function Header() {
                         return (
                           <div
                             key={notif.id}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              markAsRead(notif.id);
-                              setNotificationsOpen(false);
-                            }}
+                            onClick={() => handleNotificationClick(notif)}
                             style={{
                               padding: '0.75rem 1rem',
                               borderBottom: '1px solid var(--border-subtle)',
