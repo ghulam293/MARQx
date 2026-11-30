@@ -1862,30 +1862,36 @@
   text-align: left !important;
 }
 
+.admin-mobile-nav-bar {
+  display: none;
+}
+
+@keyframes adminSlideInLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.admin-mobile-drawer {
+  animation: adminSlideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (max-width: 960px) {
   .admin-layout-container {
     grid-template-columns: 1fr !important;
     gap: 1rem !important;
   }
+  /* Hide the horizontal cut-off scrollbar on mobile; use the true Left Sidebar Drawer instead */
   .admin-sidebar {
-    position: static !important;
-    max-height: none !important;
-    display: flex !important;
-    flex-direction: row !important;
-    overflow-x: auto !important;
-    gap: 0.5rem !important;
-    padding: 0.75rem !important;
-    white-space: nowrap !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  .admin-sidebar-header {
     display: none !important;
   }
-  .admin-nav-item,
-  .admin-nav-item-active {
-    width: auto !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
+  .admin-mobile-nav-bar {
+    display: flex !important;
   }
 }
 

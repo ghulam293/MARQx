@@ -40,7 +40,10 @@ import {
   PauseCircle,
   PlayCircle,
   ShieldCheck,
-  Bell
+  Bell,
+  Menu,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 import AdminNotificationCenter from '../components/AdminNotificationCenter.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -219,6 +222,7 @@ export default function AdminDashboardPage() {
 
   const { getAllCustomerCarts } = useCart();
   const [activeTab, setActiveTab] = useState('overview');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [customerCarts, setCustomerCarts] = useState([]);
 
   useEffect(() => {
@@ -807,24 +811,24 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Quick Global Action Buttons */}
-          <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <Link
               to="/"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.55rem 1rem',
+                gap: '0.4rem',
+                padding: '0.45rem 0.85rem',
                 backgroundColor: 'var(--bg-surface-elevated)',
                 border: '1px solid var(--border-subtle)',
                 color: 'var(--text-primary)',
                 borderRadius: '8px',
-                fontSize: '0.84rem',
+                fontSize: '0.82rem',
                 fontWeight: '700',
                 textDecoration: 'none'
               }}
             >
-              <Store size={16} color="var(--accent-amber)" />
+              <Store size={15} color="var(--accent-amber)" />
               <span>View Store</span>
             </Link>
 
@@ -833,18 +837,18 @@ export default function AdminDashboardPage() {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.55rem 1rem',
+                gap: '0.4rem',
+                padding: '0.45rem 0.85rem',
                 backgroundColor: 'var(--accent-amber)',
                 border: 'none',
                 color: '#1C1B1A',
                 borderRadius: '8px',
-                fontSize: '0.84rem',
+                fontSize: '0.82rem',
                 fontWeight: '800',
                 cursor: 'pointer'
               }}
             >
-              <Download size={16} />
+              <Download size={15} />
               <span>{exportNotice ? 'Exported!' : 'Export Reports'}</span>
             </button>
 
@@ -853,27 +857,264 @@ export default function AdminDashboardPage() {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.55rem 0.95rem',
+                gap: '0.35rem',
+                padding: '0.45rem 0.85rem',
                 backgroundColor: 'rgba(239, 68, 68, 0.15)',
                 color: '#ef4444',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
                 borderRadius: '8px',
-                fontSize: '0.84rem',
+                fontSize: '0.82rem',
                 fontWeight: '700',
                 cursor: 'pointer'
               }}
             >
-              <LogOut size={16} />
+              <LogOut size={15} />
               <span>Logout</span>
             </button>
           </div>
         </div>
 
+        {/* Mobile Left Sidebar Opener Bar */}
+        <div className="admin-mobile-nav-bar" style={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '0.75rem',
+          padding: '0.85rem 1rem',
+          backgroundColor: 'var(--bg-surface)',
+          borderRadius: '14px',
+          border: '1.5px solid var(--border-subtle)',
+          marginBottom: '1.25rem',
+          boxShadow: 'var(--card-shadow)'
+        }}>
+          <button
+            onClick={() => setMobileSidebarOpen(true)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.65rem',
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              padding: 0,
+              textAlign: 'left'
+            }}
+          >
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
+              backgroundColor: 'var(--accent-amber)',
+              color: '#1C1B1A',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <Menu size={20} />
+            </div>
+            <div>
+              <div style={{ fontSize: '0.68rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>
+                Left Sidebar Menu
+              </div>
+              <div style={{ fontSize: '0.92rem', fontWeight: '900', color: 'var(--accent-amber)', lineHeight: '1.2' }}>
+                {[
+                  { id: 'overview', label: 'Dashboard Overview' },
+                  { id: 'orders', label: `Manage Orders (${orders.length})` },
+                  { id: 'payment_payout_settings', label: 'Payment & Payout Settings' },
+                  { id: 'payments', label: 'Payments & Gateways' },
+                  { id: 'finance', label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold' },
+                  { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})` },
+                  { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})` },
+                  { id: 'notifications', label: 'Push Notifications & Alerts' },
+                  { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})` },
+                  { id: 'customers', label: `Customer Accounts (${customers.length})` }
+                ].find(t => t.id === activeTab)?.label || 'Dashboard Overview'}
+              </div>
+            </div>
+          </button>
+          
+          <button
+            onClick={() => setMobileSidebarOpen(true)}
+            style={{
+              padding: '0.45rem 0.8rem',
+              backgroundColor: 'var(--accent-amber-subtle)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '8px',
+              color: 'var(--accent-amber)',
+              fontWeight: '800',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              flexShrink: 0
+            }}
+          >
+            <span>All 10 Sections</span>
+            <ChevronRight size={14} />
+          </button>
+        </div>
+
+        {/* Mobile Left Sidebar Drawer */}
+        {mobileSidebarOpen && (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 999999 }}>
+            {/* Backdrop */}
+            <div
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)',
+                zIndex: 999998
+              }}
+              onClick={() => setMobileSidebarOpen(false)}
+            />
+            {/* Left Drawer Container */}
+            <div
+              className="admin-mobile-drawer"
+              style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                bottom: 0,
+                width: '310px',
+                maxWidth: '85vw',
+                backgroundColor: 'var(--bg-surface)',
+                borderRight: '1.5px solid var(--border-subtle)',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.75)',
+                display: 'flex',
+                flexDirection: 'column',
+                zIndex: 999999,
+                color: 'var(--text-primary)'
+              }}
+            >
+              {/* Drawer Top Header */}
+              <div style={{
+                padding: '1.25rem 1rem',
+                borderBottom: '1px solid var(--border-subtle)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: 'var(--bg-surface-elevated)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <ShieldAlert size={22} color="var(--accent-amber)" />
+                  <div>
+                    <h3 style={{ fontSize: '0.96rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
+                      Admin Left Sidebar
+                    </h3>
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: 0 }}>
+                      Payment, Orders & Store Controls
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setMobileSidebarOpen(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Drawer Vertical Tabs List */}
+              <div style={{
+                padding: '0.75rem',
+                overflowY: 'auto',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.4rem'
+              }}>
+                {[
+                  { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
+                  { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
+                  { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
+                  { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
+                  {
+                    id: 'finance',
+                    label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
+                    icon: Wallet,
+                    badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
+                  },
+                  { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
+                  { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
+                  { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
+                  { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
+                  { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setMobileSidebarOpen(false);
+                      }}
+                      className={active ? 'admin-nav-item-active' : 'admin-nav-item'}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                        <Icon size={18} color={active ? '#1C1B1A' : 'var(--accent-amber)'} />
+                        <span>{tab.label}</span>
+                      </div>
+                      {tab.badge && (
+                        <span style={{
+                          fontSize: '0.68rem',
+                          fontWeight: '800',
+                          padding: '0.15rem 0.45rem',
+                          borderRadius: '6px',
+                          backgroundColor: active
+                            ? 'rgba(0,0,0,0.18)'
+                            : (tab.badge === 'HOLD' ? 'rgba(239, 68, 68, 0.2)' : 'var(--accent-amber-subtle)'),
+                          color: active
+                            ? '#1C1B1A'
+                            : (tab.badge === 'HOLD' ? '#ef4444' : 'var(--accent-amber)')
+                        }}>
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Drawer Bottom Footer */}
+              <div style={{
+                padding: '0.85rem 1rem',
+                borderTop: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                  Admin: <strong style={{ color: 'var(--accent-amber)' }}>{user?.email || 'admin@shop.com'}</strong>
+                </span>
+                <button
+                  onClick={() => { setMobileSidebarOpen(false); logout(); navigate('/login'); }}
+                  style={{ background: 'none', border: 'none', color: '#ef4444', fontSize: '0.74rem', fontWeight: '800', cursor: 'pointer', padding: 0 }}
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Main 2-Column Responsive Layout: Left Sidebar Navigation & Right Main Content */}
         <div className="admin-layout-container">
           
-          {/* Left Vertical Navigation List */}
+          {/* Left Vertical Navigation List (Desktop & Tablet) */}
           <aside className="admin-sidebar">
             <div className="admin-sidebar-header" style={{
               padding: '0.35rem 0.65rem 0.75rem',
@@ -1435,7 +1676,7 @@ export default function AdminDashboardPage() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', color: '#4b5563' }}>
+                  <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Order Ref</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Customer</th>
                     <th style={{ padding: '0.75rem 0.85rem' }}>Payment Method</th>
@@ -1452,14 +1693,14 @@ export default function AdminDashboardPage() {
                     const isCod = (o.paymentMethod || '').toLowerCase().includes('cash') || (o.paymentMethodCode || '') === 'CASH_ON_DELIVERY';
 
                     return (
-                      <tr key={o.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                        <td style={{ padding: '0.85rem', fontWeight: '800', color: '#800020' }}>
+                      <tr key={o.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '0.85rem', fontWeight: '800', color: 'var(--accent-amber)' }}>
                           #{o.orderNumber}
-                          <div style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: '500' }}>{o.createdAt || o.date}</div>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: '500' }}>{o.createdAt || o.date}</div>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
-                          <div style={{ fontWeight: '700', color: '#111827' }}>{o.customerName}</div>
-                          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{o.customerPhone}</div>
+                          <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{o.customerName}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{o.customerPhone}</div>
                         </td>
                         <td style={{ padding: '0.85rem' }}>
                           <span style={{
@@ -1649,12 +1890,12 @@ export default function AdminDashboardPage() {
                   <div style={{
                     padding: '1.25rem',
                     borderRadius: '12px',
-                    border: checkoutSettingsForm.debitCardEnabled ? '2px solid #16a34a' : '1px solid #d1d5db',
-                    backgroundColor: checkoutSettingsForm.debitCardEnabled ? '#f0fdf4' : '#f9fafb'
+                    border: checkoutSettingsForm.debitCardEnabled ? '2px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+                    backgroundColor: checkoutSettingsForm.debitCardEnabled ? 'var(--accent-sage-subtle)' : 'var(--bg-input)'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: '#111827' }}>
-                        <CreditCard size={18} color="#16a34a" />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                        <CreditCard size={18} color="var(--accent-sage)" />
                         <span>Debit Card Payments</span>
                       </div>
                       <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
@@ -1668,13 +1909,13 @@ export default function AdminDashboardPage() {
                           position: 'absolute',
                           cursor: 'pointer',
                           top: 0, left: 0, right: 0, bottom: 0,
-                          backgroundColor: checkoutSettingsForm.debitCardEnabled ? '#16a34a' : '#cbd5e1',
+                          backgroundColor: checkoutSettingsForm.debitCardEnabled ? 'var(--accent-sage)' : 'var(--border-subtle)',
                           borderRadius: '34px',
                           transition: '0.2s'
                         }} />
                       </label>
                     </div>
-                    <p style={{ fontSize: '0.8rem', color: '#4b5563', margin: 0, lineHeight: 1.4 }}>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
                       Allow customers to enter Debit Card number, expiry, and CVC with 3D-Secure bank verification.
                     </p>
                   </div>
@@ -1683,12 +1924,12 @@ export default function AdminDashboardPage() {
                   <div style={{
                     padding: '1.25rem',
                     borderRadius: '12px',
-                    border: checkoutSettingsForm.codEnabled ? '2px solid #d97706' : '1px solid #d1d5db',
-                    backgroundColor: checkoutSettingsForm.codEnabled ? '#fffbeb' : '#f9fafb'
+                    border: checkoutSettingsForm.codEnabled ? '2px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                    backgroundColor: checkoutSettingsForm.codEnabled ? 'var(--accent-amber-subtle)' : 'var(--bg-input)'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: '#111827' }}>
-                        <Banknote size={18} color="#d97706" />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '800', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                        <Banknote size={18} color="var(--accent-amber)" />
                         <span>Cash on Delivery (COD)</span>
                       </div>
                       <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
@@ -2850,21 +3091,23 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
 
-              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap', width: '100%' }}>
                 {/* Search Customer */}
-                <div style={{ position: 'relative' }}>
-                  <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
+                  <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
                   <input
                     type="text"
                     placeholder="Search customer name, email..."
                     value={customerSearch}
                     onChange={(e) => setCustomerSearch(e.target.value)}
                     style={{
-                      padding: '0.5rem 0.85rem 0.5rem 2rem',
+                      width: '100%',
+                      padding: '0.5rem 0.85rem 0.5rem 2.1rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
-                      fontSize: '0.84rem',
-                      width: '240px'
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.84rem'
                     }}
                   />
                 </div>
@@ -2877,19 +3120,21 @@ export default function AdminDashboardPage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.45rem',
-                    backgroundColor: '#800020',
-                    color: '#ffffff',
+                    backgroundColor: 'var(--accent-amber)',
+                    color: '#1C1B1A',
                     border: 'none',
                     borderRadius: '8px',
-                    padding: '0.55rem 1rem',
+                    padding: '0.55rem 0.95rem',
                     fontWeight: '800',
-                    fontSize: '0.85rem',
+                    fontSize: '0.84rem',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(128, 0, 32, 0.2)'
+                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0
                   }}
                 >
                   <Plus size={16} />
-                  <span>+ Create New Customer</span>
+                  <span>+ Add Customer</span>
                 </button>
               </div>
             </div>
@@ -2897,7 +3142,7 @@ export default function AdminDashboardPage() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', color: '#4b5563' }}>
+                  <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                     <th style={{ padding: '0.75rem 1rem' }}>Customer Name</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Email Address</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Phone</th>
@@ -2908,21 +3153,21 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {filteredCustomers.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>
+                      <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
                         No customers found matching "{customerSearch}".
                       </td>
                     </tr>
                   ) : (
                     filteredCustomers.map((cust) => (
-                      <tr key={cust.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: '700', color: '#111827' }}>
+                      <tr key={cust.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '0.85rem 1rem', fontWeight: '700', color: 'var(--text-primary)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                             <div style={{
                               width: '32px',
                               height: '32px',
                               borderRadius: '50%',
-                              backgroundColor: '#f3e8ff',
-                              color: '#7e22ce',
+                              backgroundColor: 'var(--accent-amber-subtle)',
+                              color: 'var(--accent-amber)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -2933,17 +3178,17 @@ export default function AdminDashboardPage() {
                               {(cust.name || 'C').charAt(0).toUpperCase()}
                             </div>
                             <div>
-                              <div>{cust.name}</div>
+                              <div style={{ color: 'var(--text-primary)' }}>{cust.name}</div>
                               {cust.joinedDate && (
-                                <div style={{ fontSize: '0.72rem', color: '#9ca3af' }}>Joined: {cust.joinedDate}</div>
+                                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Joined: {cust.joinedDate}</div>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#4b5563' }}>
+                        <td style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)' }}>
                           <span style={{ fontFamily: 'monospace', fontSize: '0.84rem' }}>{cust.email}</span>
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#4b5563' }}>
+                        <td style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)' }}>
                           {cust.phone}
                         </td>
                         <td style={{ padding: '0.85rem 1rem' }}>
@@ -3474,7 +3719,7 @@ export default function AdminDashboardPage() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', color: '#4b5563' }}>
+                    <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                       <th style={{ padding: '0.75rem 1rem' }}>Order # & Date</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Customer</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Items Sold</th>
@@ -3487,28 +3732,28 @@ export default function AdminDashboardPage() {
                   <tbody>
                     {filteredFinanceOrders.length === 0 ? (
                       <tr>
-                        <td colSpan="7" style={{ padding: '2.5rem', textAlign: 'center', color: '#9ca3af' }}>
+                        <td colSpan="7" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
                           No sales transactions match the current filter.
                         </td>
                       </tr>
                     ) : (
                       filteredFinanceOrders.map((ord) => (
-                        <tr key={ord.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
+                        <tr key={ord.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td style={{ padding: '0.85rem 1rem' }}>
-                            <div style={{ fontWeight: '800', color: '#111827' }}>{ord.orderNumber}</div>
-                            <div style={{ fontSize: '0.74rem', color: '#6b7280' }}>{ord.createdAt}</div>
+                            <div style={{ fontWeight: '800', color: 'var(--accent-amber)' }}>{ord.orderNumber}</div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{ord.createdAt}</div>
                           </td>
                           <td style={{ padding: '0.85rem 1rem' }}>
-                            <div style={{ fontWeight: '700', color: '#111827' }}>{ord.customerName}</div>
-                            <div style={{ fontSize: '0.74rem', color: '#6b7280' }}>{ord.customerPhone}</div>
+                            <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{ord.customerName}</div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{ord.customerPhone}</div>
                           </td>
                           <td style={{ padding: '0.85rem 1rem', maxWidth: '240px' }}>
-                            <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#374151' }}>
+                            <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-primary)' }}>
                               {ord.itemsSummary}
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: '#9ca3af' }}>{ord.itemsCount} item(s)</div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{ord.itemsCount} item(s)</div>
                           </td>
-                          <td style={{ padding: '0.85rem 1rem', fontWeight: '900', color: '#800020' }}>
+                          <td style={{ padding: '0.85rem 1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
                             OMR {ord.totalAmount}
                           </td>
                           <td style={{ padding: '0.85rem 1rem' }}>
