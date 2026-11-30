@@ -231,7 +231,7 @@ export default function CategoryCards() {
       <div className="categories-page-container" style={{ maxWidth: '1360px', margin: '0 auto', padding: '1.25rem 1rem 0' }}>
         
         {/* Desktop Showcase Header (Hidden on Mobile for Zero Clutter Authentic View) */}
-        <div className="category-showcase-hero" style={{
+        <div className="category-showcase-hero hide-mobile" style={{
           backgroundColor: 'var(--bg-surface)',
           borderRadius: '16px',
           border: '1.5px solid var(--border-subtle)',

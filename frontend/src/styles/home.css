@@ -1714,13 +1714,14 @@
     z-index: 9998;
   }
 
+  [dir="rtl"] .notif-dropdown,
   .notif-dropdown {
     position: fixed !important;
-    top: 60px !important;
+    top: 58px !important;
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
-    max-width: calc(100vw - 24px) !important;
+    max-width: 390px !important;
     margin: 0 auto !important;
     border-radius: 16px !important;
     box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45) !important;
