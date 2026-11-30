@@ -17,7 +17,9 @@ import {
   Sparkles,
   Layers,
   Truck,
-  ArrowRight
+  ArrowRight,
+  Info,
+  Calendar
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -36,6 +38,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [selectedNotif, setSelectedNotif] = useState(null);
   const {
     notifications,
     unreadCount,
@@ -72,11 +75,7 @@ export default function Header() {
 
   const handleNotificationClick = (notif) => {
     markAsRead(notif.id);
-    setNotificationsOpen(false);
-    const targetUrl = notif.url || (notif.type === 'ORDER' ? '/track-order' : notif.type === 'CATALOG' ? '/uniforms' : '/track-order');
-    if (targetUrl) {
-      navigate(targetUrl);
-    }
+    setSelectedNotif(notif);
   };
 
   // Close dropdowns when clicking outside
@@ -1252,6 +1251,252 @@ export default function Header() {
             </p>
           </div>
         </div>
+      )}
+
+      {/* Notification Information Modal (Full details view instead of sudden redirect) */}
+      {selectedNotif && createPortal(
+        <>
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(0, 0, 0, 0.72)',
+              backdropFilter: 'blur(5px)',
+              WebkitBackdropFilter: 'blur(5px)',
+              zIndex: 999998
+            }}
+            onClick={() => setSelectedNotif(null)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notif-detail-title"
+            style={{
+              position: 'fixed',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 'calc(100% - 32px)',
+              maxWidth: '480px',
+              maxHeight: '88vh',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1.5px solid var(--border-subtle)',
+              borderRadius: '20px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+              zIndex: 999999,
+              overflow: 'hidden',
+              color: 'var(--text-primary)',
+              display: 'flex',
+              flexDirection: 'column'
+            }}
+          >
+            {/* Header */}
+            <div style={{
+              padding: '1rem 1.25rem',
+              borderBottom: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: 'var(--bg-surface-elevated)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <div style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  backgroundColor: 'rgba(217, 119, 6, 0.16)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--accent-amber)',
+                  flexShrink: 0
+                }}>
+                  {selectedNotif.type === 'ORDER' ? (
+                    <Truck size={18} />
+                  ) : selectedNotif.type === 'CATALOG' ? (
+                    <Sparkles size={18} />
+                  ) : (
+                    <Bell size={18} />
+                  )}
+                </div>
+                <div>
+                  <h3 id="notif-detail-title" style={{ fontSize: '0.96rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+                    {isRTL ? 'معلومات وتفاصيل الإشعار' : 'Notification Information'}
+                  </h3>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                    {selectedNotif.time || (isRTL ? 'الآن' : 'Just now')}
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedNotif(null)}
+                aria-label="Close notification info"
+                style={{
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '50%',
+                  width: '32px',
+                  height: '32px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)',
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Content Body */}
+            <div style={{ padding: '1.25rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {/* Category & Status Badges */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span style={{
+                  fontSize: '0.75rem',
+                  fontWeight: '700',
+                  padding: '4px 10px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--accent-amber-subtle)',
+                  color: 'var(--accent-amber)',
+                  border: '1px solid rgba(217, 119, 6, 0.28)'
+                }}>
+                  {selectedNotif.type === 'ORDER'
+                    ? (isRTL ? '📦 تحديث الشحن والتسليم' : '📦 Order Tracking & Delivery')
+                    : selectedNotif.type === 'CATALOG'
+                    ? (isRTL ? '✨ مستجدات الزي والكتالوج' : '✨ Official Uniform & Catalog Restock')
+                    : (isRTL ? '🔔 إشعار وتنبيه متجر' : '🔔 Live Store Notification')}
+                </span>
+
+                <span style={{
+                  fontSize: '0.72rem',
+                  color: 'var(--accent-sage)',
+                  fontWeight: '700',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}>
+                  <CheckCircle2 size={14} /> {isRTL ? 'تمت القراءة' : 'Delivered & Read'}
+                </span>
+              </div>
+
+              {/* Title Section */}
+              <div style={{
+                backgroundColor: 'var(--bg-surface-elevated)',
+                padding: '0.9rem 1rem',
+                borderRadius: '14px',
+                border: '1.5px solid var(--border-subtle)'
+              }}>
+                <h4 style={{ fontSize: '0.98rem', fontWeight: '800', margin: '0 0 0.35rem', color: 'var(--text-primary)', lineHeight: '1.4' }}>
+                  {isRTL ? (selectedNotif.titleAr || selectedNotif.titleEn) : (selectedNotif.titleEn || selectedNotif.titleAr)}
+                </h4>
+                {selectedNotif.titleEn && selectedNotif.titleAr && (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
+                    {isRTL ? selectedNotif.titleEn : selectedNotif.titleAr}
+                  </p>
+                )}
+              </div>
+
+              {/* Full Message Section */}
+              <div style={{
+                backgroundColor: 'var(--bg-input)',
+                padding: '1.1rem 1.15rem',
+                borderRadius: '14px',
+                border: '1px solid var(--border-subtle)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem', color: 'var(--accent-amber)', fontSize: '0.76rem', fontWeight: '800', textTransform: 'uppercase' }}>
+                  <Info size={14} />
+                  <span>{isRTL ? 'نص وتفاصيل الرسالة' : 'Full Message Details'}</span>
+                </div>
+                <p style={{
+                  fontSize: '0.88rem',
+                  lineHeight: '1.65',
+                  color: 'var(--text-primary)',
+                  margin: '0 0 0.65rem',
+                  whiteSpace: 'pre-line'
+                }}>
+                  {isRTL ? (selectedNotif.messageAr || selectedNotif.messageEn) : (selectedNotif.messageEn || selectedNotif.messageAr)}
+                </p>
+
+                {selectedNotif.messageEn && selectedNotif.messageAr && (
+                  <div style={{
+                    paddingTop: '0.65rem',
+                    marginTop: '0.65rem',
+                    borderTop: '1px dashed var(--border-subtle)',
+                    fontSize: '0.8rem',
+                    lineHeight: '1.6',
+                    color: 'var(--text-secondary)'
+                  }}>
+                    {isRTL ? selectedNotif.messageEn : selectedNotif.messageAr}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div style={{
+              padding: '0.9rem 1.25rem',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '0.75rem',
+              backgroundColor: 'var(--bg-surface-elevated)'
+            }}>
+              <button
+                type="button"
+                onClick={() => setSelectedNotif(null)}
+                style={{
+                  padding: '0.55rem 1.1rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.84rem',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {isRTL ? 'إغلاق' : 'Close'}
+              </button>
+
+              {(selectedNotif.url || selectedNotif.type === 'ORDER' || selectedNotif.type === 'CATALOG') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = selectedNotif.url || (selectedNotif.type === 'ORDER' ? '/track-order' : selectedNotif.type === 'CATALOG' ? '/uniforms' : '/track-order');
+                    setSelectedNotif(null);
+                    setNotificationsOpen(false);
+                    navigate(target);
+                  }}
+                  style={{
+                    padding: '0.55rem 1.2rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: 'var(--accent-amber)',
+                    color: '#1C1B1A',
+                    fontSize: '0.84rem',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem'
+                  }}
+                >
+                  <span>
+                    {selectedNotif.type === 'ORDER'
+                      ? (isRTL ? 'تتبع الطلب الآن' : 'Track Order Page')
+                      : selectedNotif.type === 'CATALOG'
+                      ? (isRTL ? 'تصفح المتجر' : 'Browse Catalog')
+                      : (isRTL ? 'فتح الصفحة' : 'Open Page')}
+                  </span>
+                  <ArrowRight size={15} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+                </button>
+              )}
+            </div>
+          </div>
+        </>,
+        document.body
       )}
     </header>
   );
