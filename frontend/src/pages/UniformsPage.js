@@ -192,20 +192,20 @@ export default function UniformsPage() {
       </div>
 
       {/* Desktop Breadcrumbs Header */}
-      <div style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #ebdada', padding: '1rem 0' }} className="hide-mobile">
+      <div style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', padding: '1rem 0' }} className="hide-mobile">
         <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '0 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#6b7280', marginBottom: '0.35rem' }}>
-              <Link to="/" style={{ color: '#800020', textDecoration: 'none', fontWeight: '600' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
+              <Link to="/" style={{ color: 'var(--accent-amber)', textDecoration: 'none', fontWeight: '700' }}>
                 {t('home')}
               </Link>
               <span>/</span>
               <span>{isRTL ? 'كتالوج المتجر' : 'Store Catalog'}</span>
             </div>
-            <h1 style={{ fontSize: '1.65rem', fontWeight: '900', color: '#111827', margin: 0 }}>
+            <h1 style={{ fontSize: '1.65rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
               {isRTL ? 'جميع المنتجات والأقسام' : 'All Products & Categories'}
             </h1>
-            <p style={{ fontSize: '0.84rem', color: '#6b7280', margin: '3px 0 0' }}>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
               {filteredProducts.length} {isRTL ? 'منتجات متوفرة للطلب الفوري' : 'products available for instant order'}
             </p>
           </div>
@@ -213,8 +213,8 @@ export default function UniformsPage() {
           {/* Quick Login Bar if Unauthenticated */}
           {!isAuthenticated && (
             <div style={{
-              backgroundColor: '#fffbeb',
-              border: '1px solid #fde68a',
+              backgroundColor: 'var(--accent-amber-subtle)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '10px',
               padding: '0.65rem 0.95rem',
               display: 'flex',
@@ -222,19 +222,19 @@ export default function UniformsPage() {
               gap: '0.65rem',
               fontSize: '0.82rem'
             }}>
-              <Lock size={16} color="#b45309" />
-              <span style={{ color: '#92400e', fontWeight: '600' }}>
+              <Lock size={16} color="var(--accent-amber)" />
+              <span style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                 {isRTL ? 'تسجيل الدخول مطلوب للشراء' : 'Login required to checkout'}
               </span>
               <Link
                 to="/login"
                 style={{
-                  backgroundColor: '#9E2A2B',
-                  color: '#ffffff',
+                  backgroundColor: 'var(--accent-amber)',
+                  color: '#1C1B1A',
                   textDecoration: 'none',
                   padding: '0.35rem 0.75rem',
                   borderRadius: '6px',
-                  fontWeight: '700',
+                  fontWeight: '800',
                   fontSize: '0.76rem'
                 }}
               >

@@ -161,25 +161,19 @@ export default function Header() {
               className={`nav-link ${(location.search.includes('category') || categoriesMenuOpen) ? 'active-pill' : ''}`}
               style={{
                 cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
                 border: 'none',
                 fontFamily: 'inherit',
                 fontSize: 'inherit',
-                borderRadius: '6px',
-                padding: '0.38rem clamp(0.45rem, 0.65vw, 0.85rem)',
-                backgroundColor: (location.search.includes('category') || categoriesMenuOpen) ? '#800020' : 'transparent',
-                color: (location.search.includes('category') || categoriesMenuOpen) ? '#ffffff' : '#222222',
-                transition: 'all 0.15s ease'
+                backgroundColor: (location.search.includes('category') || categoriesMenuOpen) ? 'var(--accent-amber)' : 'transparent',
+                color: (location.search.includes('category') || categoriesMenuOpen) ? '#1C1B1A' : 'var(--text-primary)'
               }}
             >
-              <Layers size={15} color={(location.search.includes('category') || categoriesMenuOpen) ? '#ffffff' : 'currentColor'} />
+              <Layers size={15} color={(location.search.includes('category') || categoriesMenuOpen) ? '#1C1B1A' : 'currentColor'} />
               <span>{isRTL ? 'الفئات والأقسام' : 'Categories'}</span>
               <ChevronDown
                 size={14}
                 style={{
-                  color: (location.search.includes('category') || categoriesMenuOpen) ? '#ffffff' : 'currentColor',
+                  color: (location.search.includes('category') || categoriesMenuOpen) ? '#1C1B1A' : 'currentColor',
                   opacity: 0.85,
                   transform: categoriesMenuOpen ? 'rotate(180deg)' : 'none',
                   transition: 'transform 0.2s'
@@ -196,19 +190,21 @@ export default function Header() {
                   maxHeight: '460px',
                   overflowY: 'auto',
                   padding: '0.6rem 0',
-                  borderRadius: '12px',
-                  border: '1.5px solid #ebdada',
+                  borderRadius: '16px',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1.5px solid var(--border-subtle)',
+                  boxShadow: 'var(--card-shadow)',
                   zIndex: 1000
                 }}
               >
-                <div className="dropdown-header" style={{ padding: '0.65rem 1rem', borderBottom: '1.5px solid #f3e8eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#9E2A2B' }}>
+                <div className="dropdown-header" style={{ padding: '0.65rem 1rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-surface-elevated)' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--accent-amber)' }}>
                     {isRTL ? 'جميع الفئات' : 'All Categories'}
                   </span>
                   <Link
                     to="/uniforms"
                     onClick={() => setCategoriesMenuOpen(false)}
-                    style={{ fontSize: '0.74rem', color: '#9E2A2B', fontWeight: '700', textDecoration: 'underline' }}
+                    style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', fontWeight: '700', textDecoration: 'underline' }}
                   >
                     {isRTL ? 'عرض الكل' : 'View All'}
                   </Link>
@@ -227,14 +223,15 @@ export default function Header() {
                         padding: '0.55rem 0.75rem',
                         borderRadius: '8px',
                         textDecoration: 'none',
+                        color: 'var(--text-primary)',
                         transition: 'background-color 0.15s ease'
                       }}
                     >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem', fontWeight: '600', color: '#1f2937' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem', fontWeight: '600', color: 'var(--text-primary)' }}>
                         <span>{item.icon}</span>
                         <span>{isRTL ? item.nameAr : item.nameEn}</span>
                       </span>
-                      <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#9E2A2B', backgroundColor: '#fdf2f4', padding: '0.15rem 0.45rem', borderRadius: '4px' }}>
+                      <span style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--accent-amber)', backgroundColor: 'var(--accent-amber-subtle)', padding: '0.15rem 0.45rem', borderRadius: '4px' }}>
                         {item.badge}
                       </span>
                     </Link>
@@ -252,25 +249,24 @@ export default function Header() {
             {isRTL ? 'المتجر' : 'Shop'}
           </Link>
 
-          {/* Point 4 & 5: Track Order & My Orders - ONLY SHOWN WHEN LOGGED IN */}
-          {isAuthenticated && (
-            <>
-              <Link
-                to="/track-order"
-                className={`nav-link ${isActive('/track-order') ? 'active-pill' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-              >
-                <Truck size={15} />
-                <span>{isRTL ? 'تتبع الطلب' : 'Track Order'}</span>
-              </Link>
+          {/* Point 4: Public Track Order (Always Visible) */}
+          <Link
+            to="/track-order"
+            className={`nav-link ${isActive('/track-order') ? 'active-pill' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+          >
+            <Truck size={15} />
+            <span>{isRTL ? 'تتبع الطلب' : 'Track Order'}</span>
+          </Link>
 
-              <Link
-                to="/my-orders"
-                className={`nav-link ${isActive('/my-orders') ? 'active-pill' : ''}`}
-              >
-                {t('myOrders')}
-              </Link>
-            </>
+          {/* Point 5: My Orders (Logged In Users) */}
+          {isAuthenticated && (
+            <Link
+              to="/my-orders"
+              className={`nav-link ${isActive('/my-orders') ? 'active-pill' : ''}`}
+            >
+              {t('myOrders')}
+            </Link>
           )}
 
           {/* Point 6: Admin Dashboard - EXCLUSIVELY SHOWN TO ADMINISTRATORS */}
@@ -278,7 +274,7 @@ export default function Header() {
             <Link
               to="/admin"
               className={`nav-link ${isActive('/admin') ? 'active-pill' : ''}`}
-              style={{ color: '#9E2A2B', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+              style={{ color: 'var(--accent-amber)', fontWeight: '800', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
             >
               <ShieldAlert size={15} />
               <span>{isRTL ? 'لوحة التحكم' : 'Admin'}</span>
