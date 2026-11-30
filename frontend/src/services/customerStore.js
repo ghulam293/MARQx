@@ -45,11 +45,11 @@ export const INITIAL_CUSTOMERS = [
   },
   {
     id: 6,
-    name: 'Hussain',
-    email: 'itshussain302@gmail.com',
-    phone: '+968 91 000000',
+    name: 'Tariq Al-Farsi',
+    email: 'tariq.farsi@gmail.com',
+    phone: '+968 9678 9012',
     status: 'Active',
-    joinedDate: 'Today'
+    joinedDate: '14 Nov 2026'
   }
 ];
 
@@ -64,16 +64,6 @@ export function getRegisteredCustomers() {
     if (!Array.isArray(parsed) || parsed.length === 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_CUSTOMERS));
       return [...INITIAL_CUSTOMERS];
-    }
-
-    // Ensure Hussain exists in the list if already registered
-    const hasHussain = parsed.some(c => (c.email || '').toLowerCase() === 'itshussain302@gmail.com');
-    if (!hasHussain) {
-      const hussain = INITIAL_CUSTOMERS.find(c => c.email === 'itshussain302@gmail.com');
-      if (hussain) {
-        parsed.unshift(hussain);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-      }
     }
 
     return parsed;

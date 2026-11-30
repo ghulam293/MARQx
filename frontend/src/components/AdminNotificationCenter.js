@@ -145,37 +145,38 @@ export default function AdminNotificationCenter() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
       {/* 1. Header & Engine Status Banner */}
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg-surface)',
         borderRadius: '16px',
         padding: '1.75rem',
-        border: '1px solid #e5e7eb',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+        border: '1.5px solid var(--border-subtle)',
+        boxShadow: 'var(--card-shadow)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '1.25rem'
+        gap: '1.25rem',
+        color: 'var(--text-primary)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <div style={{
             width: '52px',
             height: '52px',
             borderRadius: '14px',
-            backgroundColor: '#fff1f2',
-            color: '#800020',
+            backgroundColor: 'var(--accent-amber-subtle)',
+            color: 'var(--accent-amber)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(128,0,32,0.1)'
+            boxShadow: '0 4px 12px rgba(217,119,6,0.15)'
           }}>
             <Bell size={26} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: '900', color: '#111827', margin: '0 0 0.25rem' }}>
-              Firebase & Push Notification Center
+            <h2 style={{ fontSize: '1.4rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.25rem' }}>
+              Push Notification & Alert Center
             </h2>
-            <p style={{ fontSize: '0.85rem', color: '#6b7280', margin: 0 }}>
-              Dispatch real-time Firebase Cloud Messaging (FCM) push alerts, order dispatches, and store announcements to customers.
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
+              Dispatch real-time push alerts, order dispatches, and store announcements to customers.
             </p>
           </div>
         </div>
@@ -314,20 +315,22 @@ export default function AdminNotificationCenter() {
       }}>
         {/* Broadcast Composer Form */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: '16px',
           padding: '1.75rem',
-          border: '1px solid #e5e7eb'
+          border: '1.5px solid var(--border-subtle)',
+          boxShadow: 'var(--card-shadow)',
+          color: 'var(--text-primary)'
         }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Send size={18} color="#800020" />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Send size={18} color="var(--accent-amber)" />
             <span>Compose Live Push Broadcast</span>
           </h3>
 
           <form onSubmit={handleSendBroadcast} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Title (English) *
                 </label>
                 <input
@@ -340,14 +343,16 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
-                    fontSize: '0.85rem'
+                    border: '1px solid var(--border-subtle)',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Title (Arabic / عربي)
                 </label>
                 <input
@@ -360,8 +365,10 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
-                    fontSize: '0.85rem'
+                    border: '1px solid var(--border-subtle)',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
@@ -369,7 +376,7 @@ export default function AdminNotificationCenter() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Message / Body (English) *
                 </label>
                 <textarea
@@ -382,15 +389,17 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '0.85rem',
-                    resize: 'vertical'
+                    resize: 'vertical',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Message / Body (Arabic / عربي)
                 </label>
                 <textarea
@@ -403,9 +412,11 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '0.85rem',
-                    resize: 'vertical'
+                    resize: 'vertical',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
@@ -413,7 +424,7 @@ export default function AdminNotificationCenter() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Target Audience
                 </label>
                 <select
@@ -423,19 +434,20 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '0.85rem',
-                    backgroundColor: '#ffffff'
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 >
-                  <option value="ALL">All Registered Devices & Customers</option>
-                  <option value="ACTIVE_SHOPPERS">Active Shoppers (In Cart)</option>
-                  <option value="ORDER_CUSTOMERS">Recent Order Customers</option>
+                  <option value="ALL" style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>All Registered Devices & Customers</option>
+                  <option value="ACTIVE_SHOPPERS" style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>Active Shoppers (In Cart)</option>
+                  <option value="ORDER_CUSTOMERS" style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>Recent Order Customers</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                   Target Destination URL
                 </label>
                 <input
@@ -447,8 +459,10 @@ export default function AdminNotificationCenter() {
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
-                    fontSize: '0.85rem'
+                    border: '1px solid var(--border-subtle)',
+                    fontSize: '0.85rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
@@ -482,13 +496,15 @@ export default function AdminNotificationCenter() {
 
         {/* 1-Click Quick Push Presets */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: '16px',
           padding: '1.75rem',
-          border: '1px solid #e5e7eb'
+          border: '1.5px solid var(--border-subtle)',
+          boxShadow: 'var(--card-shadow)',
+          color: 'var(--text-primary)'
         }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={18} color="#d97706" />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Sparkles size={18} color="var(--accent-amber)" />
             <span>1-Click Production Broadcast Templates</span>
           </h3>
 
@@ -535,8 +551,8 @@ export default function AdminNotificationCenter() {
                   style={{
                     padding: '1rem',
                     borderRadius: '12px',
-                    border: '1px solid #f1f5f9',
-                    backgroundColor: '#fafafa',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface-elevated)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -548,20 +564,20 @@ export default function AdminNotificationCenter() {
                       width: '38px',
                       height: '38px',
                       borderRadius: '10px',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#800020'
+                      color: 'var(--accent-amber)'
                     }}>
                       <PIcon size={18} />
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#1e293b' }}>
+                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: 'var(--text-primary)' }}>
                         {p.label}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
                         {p.titleEn}
                       </div>
                     </div>
@@ -572,9 +588,9 @@ export default function AdminNotificationCenter() {
                     style={{
                       padding: '0.45rem 0.85rem',
                       borderRadius: '6px',
-                      border: '1px solid #800020',
-                      backgroundColor: '#ffffff',
-                      color: '#800020',
+                      border: '1px solid var(--accent-amber)',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
                       fontWeight: '700',
                       fontSize: '0.78rem',
                       cursor: 'pointer',
@@ -592,16 +608,18 @@ export default function AdminNotificationCenter() {
 
       {/* 4. Past Broadcast History Log */}
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg-surface)',
         borderRadius: '16px',
         padding: '1.75rem',
-        border: '1px solid #e5e7eb'
+        border: '1.5px solid var(--border-subtle)',
+        boxShadow: 'var(--card-shadow)',
+        color: 'var(--text-primary)'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+          <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Dispatched Broadcast History
           </h3>
-          <span style={{ fontSize: '0.8rem', color: '#6b7280' }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
             {logs.length} Logged Broadcast(s)
           </span>
         </div>
@@ -609,7 +627,7 @@ export default function AdminNotificationCenter() {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
             <thead>
-              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1.5px solid #e2e8f0', color: '#475569' }}>
+              <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '1.5px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                 <th style={{ padding: '0.75rem 1rem', fontWeight: '800' }}>TITLE (EN/AR)</th>
                 <th style={{ padding: '0.75rem 1rem', fontWeight: '800' }}>MESSAGE</th>
                 <th style={{ padding: '0.75rem 1rem', fontWeight: '800' }}>TARGET</th>

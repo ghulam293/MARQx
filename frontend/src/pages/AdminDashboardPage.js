@@ -152,30 +152,28 @@ export default function AdminDashboardPage() {
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {/* Quick 1-Click Login as Admin */}
+            {/* Admin Login Button */}
             <button
-              onClick={async () => {
-                await login('admin@shop.com', 'admin123');
-              }}
+              onClick={() => navigate('/login', { state: { activeTab: 'admin' } })}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.5rem',
-                backgroundColor: '#9E2A2B',
-                color: '#ffffff',
+                backgroundColor: 'var(--accent-amber)',
+                color: '#1C1B1A',
                 border: 'none',
                 padding: '0.85rem 1.25rem',
                 borderRadius: '10px',
                 fontWeight: '800',
                 fontSize: '0.92rem',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(158, 42, 43, 0.25)',
+                boxShadow: '0 4px 14px rgba(217, 119, 6, 0.25)',
                 transition: 'all 0.2s ease'
               }}
             >
               <ShieldAlert size={18} />
-              <span>{isRTL ? '⚡ دخول فوري كمسؤول (حساب تجريبي)' : '⚡ 1-Click Login as Administrator'}</span>
+              <span>{isRTL ? 'تسجيل الدخول كمسؤول' : 'Sign In as Administrator'}</span>
             </button>
 
             {/* Go to Login Page */}
@@ -688,6 +686,21 @@ export default function AdminDashboardPage() {
   };
 
   const handleExport = () => {
+    try {
+      const csvHeader = "Order Number,Customer Name,Customer Email,Customer Phone,Payment Method,Payment Status,Order Status,Total (OMR),Date\n";
+      const csvRows = orders.map(o => 
+        `"${o.orderNumber || ''}","${o.customerName || ''}","${o.customerEmail || ''}","${o.customerPhone || ''}","${o.paymentMethod || ''}","${o.paymentStatus || ''}","${o.status || ''}","${o.totalAmount || o.total || ''}","${o.createdAt || o.date || ''}"`
+      ).join("\n");
+      const blob = new Blob([csvHeader + csvRows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `store_orders_download_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (_) {}
     setExportNotice(true);
     setTimeout(() => setExportNotice(false), 2500);
   };
@@ -834,6 +847,7 @@ export default function AdminDashboardPage() {
 
             <button
               onClick={handleExport}
+              title="Download store orders and sales report"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -849,7 +863,7 @@ export default function AdminDashboardPage() {
               }}
             >
               <Download size={15} />
-              <span>{exportNotice ? 'Exported!' : 'Export Reports'}</span>
+              <span>{exportNotice ? 'Downloaded!' : 'Download'}</span>
             </button>
 
             <button
@@ -1206,11 +1220,11 @@ export default function AdminDashboardPage() {
                 boxShadow: '0 4px 15px rgba(239,68,68,0.1)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(239, 68, 68, 0.25)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Lock size={22} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: '900', color: '#991b1b', fontSize: '0.98rem' }}>
+                    <div style={{ fontWeight: '900', color: '#f87171', fontSize: '0.98rem' }}>
                       Store Sales Revenue is Currently ON HOLD (Funds Frozen)
                     </div>
                     <div style={{ fontSize: '0.82rem', color: '#b91c1c', marginTop: '2px' }}>
@@ -1631,9 +1645,9 @@ export default function AdminDashboardPage() {
                       borderRadius: '9999px',
                       fontSize: '0.78rem',
                       fontWeight: '700',
-                      border: orderFilter === f.id ? '1px solid #800020' : '1px solid #e5e7eb',
-                      backgroundColor: orderFilter === f.id ? '#800020' : '#ffffff',
-                      color: orderFilter === f.id ? '#ffffff' : '#4b5563',
+                      border: orderFilter === f.id ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                      backgroundColor: orderFilter === f.id ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)',
+                      color: orderFilter === f.id ? '#1C1B1A' : 'var(--text-secondary)',
                       cursor: 'pointer'
                     }}
                   >
@@ -1644,7 +1658,7 @@ export default function AdminDashboardPage() {
 
               {/* Filter Pills: Row 2 - Payment Method (Debit Card vs Cash on Delivery) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#6b7280', textTransform: 'uppercase', minWidth: '85px' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', minWidth: '85px' }}>
                   Payment:
                 </span>
                 {[
@@ -1660,9 +1674,9 @@ export default function AdminDashboardPage() {
                       borderRadius: '9999px',
                       fontSize: '0.78rem',
                       fontWeight: '700',
-                      border: orderPaymentFilter === pf.id ? '1.5px solid #d97706' : '1px solid #e5e7eb',
-                      backgroundColor: orderPaymentFilter === pf.id ? '#fffbeb' : '#ffffff',
-                      color: orderPaymentFilter === pf.id ? '#b45309' : '#4b5563',
+                      border: orderPaymentFilter === pf.id ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                      backgroundColor: orderPaymentFilter === pf.id ? 'var(--accent-amber-subtle)' : 'var(--bg-surface-elevated)',
+                      color: orderPaymentFilter === pf.id ? 'var(--accent-amber)' : 'var(--text-secondary)',
                       cursor: 'pointer'
                     }}
                   >
@@ -2123,7 +2137,7 @@ export default function AdminDashboardPage() {
                   <div style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: '800', textTransform: 'uppercase' }}>
                     Total Earnings
                   </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#111827', margin: '0.35rem 0 0.15rem' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.35rem 0 0.15rem' }}>
                     OMR {treasuryMetrics.grossSales}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
@@ -2135,13 +2149,13 @@ export default function AdminDashboardPage() {
                 <div style={{
                   padding: '1.25rem',
                   borderRadius: '12px',
-                  backgroundColor: '#fffbeb',
-                  border: '1px solid #fde68a'
+                  backgroundColor: 'var(--accent-amber-subtle)',
+                  border: '1.5px solid var(--border-subtle)'
                 }}>
-                  <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: '800', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', fontWeight: '800', textTransform: 'uppercase' }}>
                     Pending COD
                   </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#b45309', margin: '0.35rem 0 0.15rem' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.35rem 0 0.15rem' }}>
                     OMR {treasuryMetrics.pendingCODFunds}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#92400e' }}>
@@ -2156,13 +2170,13 @@ export default function AdminDashboardPage() {
                   backgroundColor: '#f0fdf4',
                   border: '1.5px solid #86efac'
                 }}>
-                  <div style={{ fontSize: '0.74rem', color: '#16a34a', fontWeight: '800', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--accent-sage)', fontWeight: '800', textTransform: 'uppercase' }}>
                     Available for Payout
                   </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#16a34a', margin: '0.35rem 0 0.15rem' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-sage)', margin: '0.35rem 0 0.15rem' }}>
                     OMR {treasuryMetrics.availableForWithdrawal}
                   </div>
-                  <span style={{ fontSize: '0.75rem', color: '#15803d', fontWeight: '700' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: '700' }}>
                     Ready for immediate bank/card transfer
                   </span>
                 </div>
@@ -2174,10 +2188,10 @@ export default function AdminDashboardPage() {
                   backgroundColor: '#fdf2f4',
                   border: '1px solid #fce7f3'
                 }}>
-                  <div style={{ fontSize: '0.74rem', color: '#800020', fontWeight: '800', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', fontWeight: '800', textTransform: 'uppercase' }}>
                     Settled / Withdrawn
                   </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#800020', margin: '0.35rem 0 0.15rem' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.35rem 0 0.15rem' }}>
                     OMR {treasuryMetrics.totalWithdrawn}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#9E2A2B' }}>
@@ -2215,9 +2229,9 @@ export default function AdminDashboardPage() {
                         fontSize: '0.78rem',
                         fontWeight: '700',
                         cursor: 'pointer',
-                        backgroundColor: payoutAccountForm.method === 'BANK_ACCOUNT' ? '#ffffff' : 'transparent',
-                        color: payoutAccountForm.method === 'BANK_ACCOUNT' ? '#111827' : '#6b7280',
-                        boxShadow: payoutAccountForm.method === 'BANK_ACCOUNT' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                        backgroundColor: payoutAccountForm.method === 'BANK_ACCOUNT' ? 'var(--accent-amber)' : 'transparent',
+                        color: payoutAccountForm.method === 'BANK_ACCOUNT' ? '#1C1B1A' : 'var(--text-secondary)',
+                        boxShadow: payoutAccountForm.method === 'BANK_ACCOUNT' ? '0 1px 3px rgba(0,0,0,0.2)' : 'none'
                       }}
                     >
                       Bank Account (IBAN)
@@ -2232,9 +2246,9 @@ export default function AdminDashboardPage() {
                         fontSize: '0.78rem',
                         fontWeight: '700',
                         cursor: 'pointer',
-                        backgroundColor: payoutAccountForm.method === 'DEBIT_CARD' ? '#ffffff' : 'transparent',
-                        color: payoutAccountForm.method === 'DEBIT_CARD' ? '#111827' : '#6b7280',
-                        boxShadow: payoutAccountForm.method === 'DEBIT_CARD' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                        backgroundColor: payoutAccountForm.method === 'DEBIT_CARD' ? 'var(--accent-amber)' : 'transparent',
+                        color: payoutAccountForm.method === 'DEBIT_CARD' ? '#1C1B1A' : 'var(--text-secondary)',
+                        boxShadow: payoutAccountForm.method === 'DEBIT_CARD' ? '0 1px 3px rgba(0,0,0,0.2)' : 'none'
                       }}
                     >
                       Debit Card Payout
@@ -2521,9 +2535,9 @@ export default function AdminDashboardPage() {
                     borderRadius: '9999px',
                     fontSize: '0.76rem',
                     fontWeight: inventoryFilter === f.id ? '800' : '600',
-                    border: inventoryFilter === f.id ? '1.5px solid #9E2A2B' : '1px solid #e5e7eb',
-                    backgroundColor: inventoryFilter === f.id ? '#9E2A2B' : '#ffffff',
-                    color: inventoryFilter === f.id ? '#ffffff' : '#4b5563',
+                    border: inventoryFilter === f.id ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                    backgroundColor: inventoryFilter === f.id ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)',
+                    color: inventoryFilter === f.id ? '#1C1B1A' : 'var(--text-secondary)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease'
                   }}
@@ -2534,10 +2548,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Products Table with Direct Price & Size Controls */}
-            <div style={{ overflowX: 'auto', border: '1px solid #e5e7eb', borderRadius: '12px' }}>
+            <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '12px' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#faf9f6', borderBottom: '2px solid #ebdada', color: '#475569' }}>
+                  <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                     <th style={{ padding: '0.75rem 0.85rem', width: '50px' }}>Photo</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Product Details</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Category</th>
@@ -2554,8 +2568,8 @@ export default function AdminDashboardPage() {
                       <tr
                         key={item.id}
                         style={{
-                          borderBottom: '1px solid #f1f5f9',
-                          backgroundColor: isLow ? '#fffbfb' : '#ffffff',
+                          borderBottom: '1px solid var(--border-subtle)',
+                          backgroundColor: isLow ? 'rgba(239, 68, 68, 0.08)' : 'transparent',
                           transition: 'background-color 0.15s ease'
                         }}
                       >
@@ -2578,7 +2592,7 @@ export default function AdminDashboardPage() {
 
                         {/* Product Details */}
                         <td style={{ padding: '0.75rem 1rem' }}>
-                          <div style={{ fontWeight: '800', color: '#111827', fontSize: '0.9rem' }}>
+                          <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                             {item.nameEn}
                           </div>
                           <div style={{ fontSize: '0.78rem', color: '#64748b', direction: 'rtl', textAlign: 'left' }}>
@@ -2733,9 +2747,9 @@ export default function AdminDashboardPage() {
                                 alignItems: 'center',
                                 gap: '0.3rem',
                                 padding: '0.4rem 0.65rem',
-                                backgroundColor: '#fff1f2',
-                                color: '#e11d48',
-                                border: '1px solid #fecdd3',
+                                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                                color: '#ef4444',
+                                border: '1px solid rgba(239, 68, 68, 0.3)',
                                 borderRadius: '6px',
                                 cursor: 'pointer',
                                 fontSize: '0.78rem',
@@ -2840,7 +2854,7 @@ export default function AdminDashboardPage() {
                         </span>
                       </div>
 
-                      <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 2px' }}>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 2px' }}>
                         {cat.nameEn}
                       </h3>
                       <p style={{ fontSize: '0.82rem', color: '#64748b', direction: 'rtl', textAlign: 'left', margin: '0 0 0.85rem' }}>
@@ -2853,28 +2867,28 @@ export default function AdminDashboardPage() {
                         display: 'flex',
                         justifyContent: 'space-between',
                         padding: '0.55rem 0.75rem',
-                        backgroundColor: '#ffffff',
+                        backgroundColor: 'var(--bg-surface-elevated)',
                         borderRadius: '8px',
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid var(--border-subtle)',
                         fontSize: '0.8rem',
                         marginBottom: '0.85rem'
                       }}>
-                        <span style={{ color: '#64748b' }}>Active Products:</span>
-                        <strong style={{ color: '#111827' }}>{catProducts.length} items</strong>
+                        <span style={{ color: 'var(--text-secondary)' }}>Active Products:</span>
+                        <strong style={{ color: 'var(--text-primary)' }}>{catProducts.length} items</strong>
                       </div>
 
                       <div style={{
                         display: 'flex',
                         justifyContent: 'space-between',
                         padding: '0.55rem 0.75rem',
-                        backgroundColor: '#ffffff',
+                        backgroundColor: 'var(--bg-surface-elevated)',
                         borderRadius: '8px',
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid var(--border-subtle)',
                         fontSize: '0.8rem',
                         marginBottom: '0.85rem'
                       }}>
-                        <span style={{ color: '#64748b' }}>Total Stock:</span>
-                        <strong style={{ color: totalStock <= 15 ? '#dc2626' : '#16a34a' }}>{totalStock} units</strong>
+                        <span style={{ color: 'var(--text-secondary)' }}>Total Stock:</span>
+                        <strong style={{ color: totalStock <= 15 ? '#ef4444' : 'var(--accent-sage)' }}>{totalStock} units</strong>
                       </div>
 
                       <button
@@ -2970,9 +2984,9 @@ export default function AdminDashboardPage() {
             </div>
 
             {customerCarts.length === 0 ? (
-              <div style={{ padding: '3.5rem 1rem', textAlign: 'center', backgroundColor: '#f9fafb', borderRadius: '12px' }}>
+              <div style={{ padding: '3.5rem 1rem', textAlign: 'center', backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1.5px solid var(--border-subtle)' }}>
                 <ShoppingBag size={48} color="#9ca3af" style={{ margin: '0 auto 1rem' }} />
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#374151', margin: 0 }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   {isRTL ? 'لا توجد سلات نشطة حالياً' : 'No Active Customer Carts'}
                 </h3>
                 <p style={{ fontSize: '0.85rem', color: '#6b7280', margin: '0.35rem 0 0' }}>
@@ -2991,11 +3005,11 @@ export default function AdminDashboardPage() {
                     {/* Header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', borderBottom: '1px solid #e5e7eb', paddingBottom: '0.75rem', marginBottom: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#fdf2f4', color: '#9E2A2B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>
+                        <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>
                           {cart.customerName ? cart.customerName[0].toUpperCase() : 'C'}
                         </div>
                         <div>
-                          <div style={{ fontWeight: '800', color: '#111827', fontSize: '0.95rem' }}>
+                          <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.95rem' }}>
                             {cart.customerName}
                           </div>
                           <div style={{ fontSize: '0.78rem', color: '#6b7280' }}>
@@ -3007,9 +3021,9 @@ export default function AdminDashboardPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
                         <div style={{ textAlign: isRTL ? 'left' : 'right' }}>
                           <span style={{ fontSize: '0.75rem', color: '#6b7280', display: 'block' }}>{isRTL ? 'إجمالي السلة' : 'Cart Subtotal'}</span>
-                          <span style={{ fontSize: '1.1rem', fontWeight: '900', color: '#800020' }}>OMR {cart.subtotal}</span>
+                          <span style={{ fontSize: '1.1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>OMR {cart.subtotal}</span>
                         </div>
-                        <span style={{ backgroundColor: '#e0f2fe', color: '#0369a1', fontSize: '0.76rem', fontWeight: '800', padding: '0.25rem 0.65rem', borderRadius: '6px' }}>
+                        <span style={{ backgroundColor: 'var(--accent-sage-subtle)', color: 'var(--accent-sage)', fontSize: '0.76rem', fontWeight: '800', padding: '0.25rem 0.65rem', borderRadius: '6px' }}>
                           {cart.itemCount} {isRTL ? 'منتج' : 'Items'}
                         </span>
                       </div>
@@ -3035,7 +3049,7 @@ export default function AdminDashboardPage() {
                                 <span>{isRTL && it.nameAr ? it.nameAr : it.nameEn}</span>
                               </td>
                               <td style={{ padding: '0.5rem', color: '#4b5563' }}>
-                                <span style={{ backgroundColor: '#f3f4f6', padding: '0.15rem 0.45rem', borderRadius: '4px', fontWeight: '600' }}>
+                                <span style={{ backgroundColor: 'var(--bg-surface-elevated)', color: 'var(--text-secondary)', padding: '0.15rem 0.45rem', borderRadius: '4px', fontWeight: '600' }}>
                                   {it.size}
                                 </span>
                               </td>
@@ -3223,9 +3237,9 @@ export default function AdminDashboardPage() {
                                 fontSize: '0.75rem',
                                 fontWeight: '700',
                                 borderRadius: '6px',
-                                border: '1px solid #d1d5db',
-                                backgroundColor: '#ffffff',
-                                color: cust.status === 'Blocked' ? '#15803d' : '#b45309',
+                                border: '1px solid var(--border-subtle)',
+                                backgroundColor: 'var(--bg-surface-elevated)',
+                                color: cust.status === 'Blocked' ? 'var(--accent-sage)' : 'var(--accent-amber)',
                                 cursor: 'pointer'
                               }}
                             >
@@ -3239,9 +3253,9 @@ export default function AdminDashboardPage() {
                                 padding: '0.3rem 0.5rem',
                                 fontSize: '0.75rem',
                                 borderRadius: '6px',
-                                border: '1px solid #fee2e2',
-                                backgroundColor: '#fff5f5',
-                                color: '#dc2626',
+                                border: '1px solid rgba(239, 68, 68, 0.3)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                                color: '#ef4444',
                                 cursor: 'pointer'
                               }}
                             >
@@ -3264,7 +3278,9 @@ export default function AdminDashboardPage() {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: 'rgba(0,0,0,0.5)',
+                backgroundColor: 'rgba(0,0,0,0.65)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -3272,21 +3288,24 @@ export default function AdminDashboardPage() {
                 padding: '1rem'
               }}>
                 <div style={{
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1.5px solid var(--border-subtle)',
                   borderRadius: '16px',
                   maxWidth: '480px',
                   width: '100%',
                   padding: '1.75rem',
-                  boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+                  boxShadow: 'var(--card-shadow)',
+                  color: 'var(--text-primary)'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: '900', color: '#800020', margin: 0 }}>
-                      + Create New Customer Account
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <span style={{ color: 'var(--accent-amber)' }}>+</span>
+                      <span>Create New Customer Account</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setShowAddCustomerModal(false)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280' }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
                     >
                       <X size={20} />
                     </button>
@@ -3294,57 +3313,89 @@ export default function AdminDashboardPage() {
 
                   <form onSubmit={handleCreateCustomerSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                         Customer Full Name *
                       </label>
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Hussain"
+                        placeholder="e.g. Salim Al-Harthy"
                         value={newCustomer.name}
                         onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.88rem' }}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border-subtle)',
+                          fontSize: '0.88rem',
+                          backgroundColor: 'var(--bg-input)',
+                          color: 'var(--text-primary)'
+                        }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                         Email Address *
                       </label>
                       <input
                         type="email"
                         required
-                        placeholder="e.g. itshussain302@gmail.com"
+                        placeholder="customer@example.com"
                         value={newCustomer.email}
                         onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.88rem' }}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border-subtle)',
+                          fontSize: '0.88rem',
+                          backgroundColor: 'var(--bg-input)',
+                          color: 'var(--text-primary)'
+                        }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                         Phone Number
                       </label>
                       <input
                         type="tel"
-                        placeholder="e.g. +968 9123 4567"
+                        placeholder="+968 9123 4567"
                         value={newCustomer.phone}
                         onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.88rem' }}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border-subtle)',
+                          fontSize: '0.88rem',
+                          backgroundColor: 'var(--bg-input)',
+                          color: 'var(--text-primary)'
+                        }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                         Account Status
                       </label>
                       <select
                         value={newCustomer.status}
                         onChange={(e) => setNewCustomer({ ...newCustomer, status: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.88rem', backgroundColor: '#fff' }}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border-subtle)',
+                          fontSize: '0.88rem',
+                          backgroundColor: 'var(--bg-input)',
+                          color: 'var(--text-primary)'
+                        }}
                       >
-                        <option value="Active">Active</option>
-                        <option value="Blocked">Blocked</option>
+                        <option value="Active" style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>Active</option>
+                        <option value="Blocked" style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>Blocked</option>
                       </select>
                     </div>
 
@@ -3355,8 +3406,9 @@ export default function AdminDashboardPage() {
                         style={{
                           padding: '0.6rem 1.15rem',
                           borderRadius: '8px',
-                          border: '1px solid #d1d5db',
-                          backgroundColor: '#ffffff',
+                          border: '1px solid var(--border-subtle)',
+                          backgroundColor: 'var(--bg-surface-elevated)',
+                          color: 'var(--text-primary)',
                           fontWeight: '700',
                           fontSize: '0.85rem',
                           cursor: 'pointer'
@@ -3367,15 +3419,15 @@ export default function AdminDashboardPage() {
                       <button
                         type="submit"
                         style={{
-                          padding: '0.6rem 1.25rem',
+                          padding: '0.6rem 1.35rem',
                           borderRadius: '8px',
                           border: 'none',
-                          backgroundColor: '#800020',
-                          color: '#ffffff',
+                          backgroundColor: 'var(--accent-amber)',
+                          color: '#1C1B1A',
                           fontWeight: '800',
                           fontSize: '0.85rem',
                           cursor: 'pointer',
-                          boxShadow: '0 2px 8px rgba(128, 0, 32, 0.25)'
+                          boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
                         }}
                       >
                         Save & Create Customer
@@ -3397,11 +3449,11 @@ export default function AdminDashboardPage() {
             
             {/* 1. Master Account Hold Status Banner */}
             <div style={{
-              backgroundColor: treasuryMetrics.masterHold ? '#fff5f5' : '#f0fdf4',
+              backgroundColor: treasuryMetrics.masterHold ? 'rgba(239, 68, 68, 0.12)' : 'rgba(101, 163, 13, 0.12)',
               borderRadius: '16px',
-              border: treasuryMetrics.masterHold ? '2px solid #ef4444' : '1.5px solid #86efac',
+              border: treasuryMetrics.masterHold ? '2px solid rgba(239, 68, 68, 0.4)' : '1.5px solid rgba(101, 163, 13, 0.4)',
               padding: '1.5rem',
-              boxShadow: treasuryMetrics.masterHold ? '0 4px 20px rgba(239,68,68,0.1)' : '0 2px 10px rgba(22,101,52,0.05)',
+              boxShadow: 'var(--card-shadow)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -3413,8 +3465,8 @@ export default function AdminDashboardPage() {
                   width: '48px',
                   height: '48px',
                   borderRadius: '12px',
-                  backgroundColor: treasuryMetrics.masterHold ? '#fee2e2' : '#dcfce7',
-                  color: treasuryMetrics.masterHold ? '#dc2626' : '#16a34a',
+                  backgroundColor: treasuryMetrics.masterHold ? 'rgba(239, 68, 68, 0.2)' : 'rgba(101, 163, 13, 0.2)',
+                  color: treasuryMetrics.masterHold ? '#ef4444' : 'var(--accent-sage)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -3425,7 +3477,7 @@ export default function AdminDashboardPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.35rem' }}>
                     <span style={{
-                      backgroundColor: treasuryMetrics.masterHold ? '#dc2626' : '#16a34a',
+                      backgroundColor: treasuryMetrics.masterHold ? '#dc2626' : 'var(--accent-sage)',
                       color: '#ffffff',
                       fontSize: '0.72rem',
                       fontWeight: '800',
@@ -3436,11 +3488,11 @@ export default function AdminDashboardPage() {
                     }}>
                       {treasuryMetrics.masterHold ? 'HOLD ACTIVE' : 'STORE ACTIVE'}
                     </span>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: treasuryMetrics.masterHold ? '#991b1b' : '#14532d', margin: 0 }}>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                       {treasuryMetrics.masterHold ? 'Store Sales Account is ON HOLD (Funds Frozen)' : 'Store Sales Account is Active & Settling Normally'}
                     </h2>
                   </div>
-                  <p style={{ fontSize: '0.86rem', color: treasuryMetrics.masterHold ? '#b91c1c' : '#166534', margin: 0, lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
                     {treasuryMetrics.masterHold
                       ? `All store revenue and payout distributions are locked by Admin. Customer purchases continue, but shop money cannot be withdrawn to the bank until the hold is released. Reason: "${treasuryMetrics.masterHoldReason || 'Admin security lock'}"`
                       : 'Store earnings generated from selling products clear into the available balance according to standard settlement. Admin has full authority to freeze money or hold individual sales.'}
@@ -3580,25 +3632,26 @@ export default function AdminDashboardPage() {
 
             {/* 3. Connected Bank Account & Payout Action Box */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
-              border: '1px solid #e5e7eb',
+              border: '1.5px solid var(--border-subtle)',
               padding: '1.5rem',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+              boxShadow: 'var(--card-shadow)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '1.25rem'
+              gap: '1.25rem',
+              color: 'var(--text-primary)'
             }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                  <Landmark size={20} color="#800020" />
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                  <Landmark size={20} color="var(--accent-amber)" />
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Connected Merchant Bank Account (Oman)
                   </h3>
                 </div>
-                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.84rem', color: '#4b5563', marginTop: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
                   <div><strong>Bank:</strong> {treasuryMetrics.bankAccount.bankName}</div>
                   <div><strong>Account Number:</strong> {treasuryMetrics.bankAccount.accountNumber}</div>
                   <div><strong>IBAN:</strong> {treasuryMetrics.bankAccount.iban}</div>
@@ -3624,16 +3677,16 @@ export default function AdminDashboardPage() {
                     fontSize: '0.88rem',
                     border: 'none',
                     cursor: (treasuryMetrics.masterHold || parseFloat(treasuryMetrics.availableForWithdrawal) <= 0) ? 'not-allowed' : 'pointer',
-                    backgroundColor: (treasuryMetrics.masterHold || parseFloat(treasuryMetrics.availableForWithdrawal) <= 0) ? '#9ca3af' : '#800020',
-                    color: '#ffffff',
-                    boxShadow: '0 2px 8px rgba(128,0,32,0.2)'
+                    backgroundColor: (treasuryMetrics.masterHold || parseFloat(treasuryMetrics.availableForWithdrawal) <= 0) ? 'var(--bg-surface-elevated)' : 'var(--accent-amber)',
+                    color: (treasuryMetrics.masterHold || parseFloat(treasuryMetrics.availableForWithdrawal) <= 0) ? 'var(--text-muted)' : '#1C1B1A',
+                    boxShadow: '0 2px 8px rgba(217, 119, 6, 0.2)'
                   }}
                 >
                   <Wallet size={17} />
                   <span>Withdraw Available Funds to Bank</span>
                 </button>
                 {treasuryMetrics.masterHold && (
-                  <div style={{ fontSize: '0.75rem', color: '#dc2626', fontWeight: '700', marginTop: '0.35rem', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#ef4444', fontWeight: '700', marginTop: '0.35rem', textAlign: 'center' }}>
                     Withdrawals locked: Store Account is On Hold
                   </div>
                 )}
@@ -3642,11 +3695,12 @@ export default function AdminDashboardPage() {
 
             {/* 4. Per-Sale Money Settlement & Hold Control Table */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
-              border: '1px solid #e5e7eb',
+              border: '1.5px solid var(--border-subtle)',
               padding: '1.5rem',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
               <div style={{
                 display: 'flex',
@@ -3657,17 +3711,17 @@ export default function AdminDashboardPage() {
                 marginBottom: '1.25rem'
               }}>
                 <div>
-                  <h3 style={{ fontSize: '1.18rem', fontWeight: '900', color: '#800020', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.18rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                     Store Sales Money Settlement & Hold Ledger
                   </h3>
-                  <p style={{ fontSize: '0.82rem', color: '#6b7280', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
                     Control funds from selling store items. Place temporary security holds on specific sales or release money to available balance.
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   {/* Filter Pills */}
-                  <div style={{ display: 'flex', gap: '0.35rem', backgroundColor: '#f3f4f6', padding: '0.25rem', borderRadius: '8px' }}>
+                  <div style={{ display: 'flex', gap: '0.35rem', backgroundColor: 'var(--bg-surface-elevated)', padding: '0.25rem', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                     {[
                       { id: 'ALL', label: 'All Sales' },
                       { id: 'ON_HOLD', label: 'On Hold' },
@@ -3684,9 +3738,9 @@ export default function AdminDashboardPage() {
                           border: 'none',
                           fontSize: '0.78rem',
                           fontWeight: financeFilter === f.id ? '800' : '600',
-                          backgroundColor: financeFilter === f.id ? '#ffffff' : 'transparent',
-                          color: financeFilter === f.id ? '#800020' : '#4b5563',
-                          boxShadow: financeFilter === f.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                          backgroundColor: financeFilter === f.id ? 'var(--accent-amber)' : 'transparent',
+                          color: financeFilter === f.id ? '#1C1B1A' : 'var(--text-secondary)',
+                          boxShadow: financeFilter === f.id ? '0 1px 3px rgba(0,0,0,0.2)' : 'none',
                           cursor: 'pointer'
                         }}
                       >
@@ -3697,7 +3751,7 @@ export default function AdminDashboardPage() {
 
                   {/* Search Bar */}
                   <div style={{ position: 'relative' }}>
-                    <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                    <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
                     <input
                       type="text"
                       placeholder="Search order #, customer, item..."
@@ -3884,15 +3938,16 @@ export default function AdminDashboardPage() {
             }}>
               {/* Payout Settlements History */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 borderRadius: '16px',
-                border: '1px solid #e5e7eb',
+                border: '1.5px solid var(--border-subtle)',
                 padding: '1.25rem',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                boxShadow: 'var(--card-shadow)',
+                color: 'var(--text-primary)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1rem' }}>
-                  <Landmark size={18} color="#800020" />
-                  <h4 style={{ fontSize: '0.98rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                  <Landmark size={18} color="var(--accent-amber)" />
+                  <h4 style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Payout Settlements to Bank ({treasuryMetrics.payouts.length})
                   </h4>
                 </div>
@@ -3901,21 +3956,21 @@ export default function AdminDashboardPage() {
                     <div key={p.id} style={{
                       padding: '0.75rem',
                       borderRadius: '8px',
-                      backgroundColor: '#f9fafb',
-                      border: '1px solid #f3f4f6',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      border: '1px solid var(--border-subtle)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center'
                     }}>
                       <div>
-                        <div style={{ fontWeight: '800', color: '#111827', fontSize: '0.84rem' }}>
-                          OMR {p.amount} <span style={{ fontSize: '0.74rem', color: '#16a34a', fontWeight: '700' }}>• COMPLETED</span>
+                        <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.84rem' }}>
+                          OMR {p.amount} <span style={{ fontSize: '0.74rem', color: 'var(--accent-sage)', fontWeight: '700' }}>• COMPLETED</span>
                         </div>
-                        <div style={{ fontSize: '0.74rem', color: '#6b7280' }}>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                           Ref: {p.reference} • {p.date}
                         </div>
                       </div>
-                      <span style={{ fontSize: '0.75rem', color: '#4b5563', fontWeight: '600' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: '600' }}>
                         {p.destination}
                       </span>
                     </div>
@@ -3925,15 +3980,16 @@ export default function AdminDashboardPage() {
 
               {/* Security Audit Trail */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 borderRadius: '16px',
-                border: '1px solid #e5e7eb',
+                border: '1.5px solid var(--border-subtle)',
                 padding: '1.25rem',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                boxShadow: 'var(--card-shadow)',
+                color: 'var(--text-primary)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1rem' }}>
-                  <FileText size={18} color="#800020" />
-                  <h4 style={{ fontSize: '0.98rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                  <FileText size={18} color="var(--accent-amber)" />
+                  <h4 style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Financial & Hold Security Audit Trail
                   </h4>
                 </div>
@@ -3942,16 +3998,16 @@ export default function AdminDashboardPage() {
                     <div key={log.id} style={{
                       padding: '0.65rem',
                       borderRadius: '8px',
-                      backgroundColor: '#fdf2f4',
-                      border: '1px solid #ebdada',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      border: '1px solid var(--border-subtle)',
                       fontSize: '0.76rem'
                     }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: '700', color: '#800020', marginBottom: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: '700', color: 'var(--accent-amber)', marginBottom: '2px' }}>
                         <span>{log.action}</span>
-                        <span style={{ color: '#6b7280' }}>{log.timestamp}</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>{log.timestamp}</span>
                       </div>
-                      <div style={{ color: '#374151' }}>{log.note}</div>
-                      <div style={{ color: '#9ca3af', fontSize: '0.7rem', marginTop: '2px' }}>
+                      <div style={{ color: 'var(--text-primary)' }}>{log.note}</div>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', marginTop: '2px' }}>
                         Admin: {log.admin} {log.amount ? `• OMR ${log.amount}` : ''}
                       </div>
                     </div>
@@ -3983,7 +4039,9 @@ export default function AdminDashboardPage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
+            backgroundColor: 'rgba(0,0,0,0.65)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -3991,20 +4049,22 @@ export default function AdminDashboardPage() {
             padding: '1rem'
           }}>
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1.5px solid var(--border-subtle)',
               borderRadius: '16px',
               padding: '1.75rem',
               maxWidth: '480px',
               width: '100%',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#dc2626', marginBottom: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#ef4444', marginBottom: '0.75rem' }}>
                 <Lock size={24} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#111827' }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: 'var(--text-primary)' }}>
                   {holdTargetOrder ? `Place Funds On Hold: ${holdTargetOrder.orderNumber}` : 'Freeze Store Account Funds'}
                 </h3>
               </div>
-              <p style={{ fontSize: '0.85rem', color: '#4b5563', lineHeight: 1.5, marginBottom: '1.25rem' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '1.25rem' }}>
                 {holdTargetOrder
                   ? `Holding OMR ${holdTargetOrder.totalAmount} from order ${holdTargetOrder.orderNumber}. The customer has already paid, but these funds will be held in reserve and prevented from withdrawal.`
                   : 'Holding the entire Store Account will freeze all sales revenue and disable automated and manual bank withdrawals until released.'}
@@ -4012,7 +4072,7 @@ export default function AdminDashboardPage() {
 
               <form onSubmit={handleConfirmHoldModal}>
                 <div style={{ marginBottom: '1.25rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Reason for Hold *
                   </label>
                   <textarea
@@ -4025,7 +4085,9 @@ export default function AdminDashboardPage() {
                       width: '100%',
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.85rem',
                       fontFamily: 'inherit',
                       boxSizing: 'border-box'
@@ -4040,8 +4102,9 @@ export default function AdminDashboardPage() {
                     style={{
                       padding: '0.6rem 1.15rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
-                      backgroundColor: '#ffffff',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      color: 'var(--text-primary)',
                       fontWeight: '700',
                       fontSize: '0.85rem',
                       cursor: 'pointer'
@@ -4082,7 +4145,9 @@ export default function AdminDashboardPage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
+            backgroundColor: 'rgba(0,0,0,0.65)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -4090,39 +4155,42 @@ export default function AdminDashboardPage() {
             padding: '1rem'
           }}>
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1.5px solid var(--border-subtle)',
               borderRadius: '16px',
               padding: '1.75rem',
               maxWidth: '480px',
               width: '100%',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#800020', marginBottom: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: 'var(--accent-amber)', marginBottom: '0.75rem' }}>
                 <Landmark size={24} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#111827' }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: 'var(--text-primary)' }}>
                   Withdraw Cleared Store Funds
                 </h3>
               </div>
-              <p style={{ fontSize: '0.84rem', color: '#4b5563', lineHeight: 1.5, marginBottom: '1rem' }}>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '1rem' }}>
                 Transfer cleared earnings from selling shop products directly to your connected Bank Muscat merchant account.
               </p>
 
               <div style={{
-                backgroundColor: '#f9fafb',
+                backgroundColor: 'var(--bg-surface-elevated)',
                 padding: '0.85rem',
                 borderRadius: '8px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--border-subtle)',
                 fontSize: '0.82rem',
-                marginBottom: '1.25rem'
+                marginBottom: '1.25rem',
+                color: 'var(--text-primary)'
               }}>
                 <div><strong>Destination:</strong> {treasuryMetrics.bankAccount.bankName}</div>
                 <div><strong>Account:</strong> {treasuryMetrics.bankAccount.accountNumber}</div>
-                <div><strong>Max Available:</strong> OMR {treasuryMetrics.availableForWithdrawal}</div>
+                <div><strong>Max Available:</strong> <span style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>OMR {treasuryMetrics.availableForWithdrawal}</span></div>
               </div>
 
               <form onSubmit={handleExecutePayout}>
                 <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Withdrawal Amount (OMR) *
                   </label>
                   <input
@@ -4137,7 +4205,9 @@ export default function AdminDashboardPage() {
                       width: '100%',
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.95rem',
                       fontWeight: '800',
                       boxSizing: 'border-box'
@@ -4146,7 +4216,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div style={{ marginBottom: '1.25rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Transfer Note / Reference
                   </label>
                   <input
@@ -4158,7 +4228,9 @@ export default function AdminDashboardPage() {
                       width: '100%',
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.85rem',
                       boxSizing: 'border-box'
                     }}
@@ -4172,8 +4244,9 @@ export default function AdminDashboardPage() {
                     style={{
                       padding: '0.6rem 1.15rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
-                      backgroundColor: '#ffffff',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      color: 'var(--text-primary)',
                       fontWeight: '700',
                       fontSize: '0.85rem',
                       cursor: 'pointer'
@@ -4187,12 +4260,12 @@ export default function AdminDashboardPage() {
                       padding: '0.6rem 1.35rem',
                       borderRadius: '8px',
                       border: 'none',
-                      backgroundColor: '#800020',
-                      color: '#ffffff',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
                       fontWeight: '800',
                       fontSize: '0.85rem',
                       cursor: 'pointer',
-                      boxShadow: '0 2px 8px rgba(128, 0, 32, 0.25)'
+                      boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
                     }}
                   >
                     Confirm Transfer
@@ -4214,7 +4287,9 @@ export default function AdminDashboardPage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
+            backgroundColor: 'rgba(0,0,0,0.65)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -4222,49 +4297,53 @@ export default function AdminDashboardPage() {
             padding: '1rem'
           }}>
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1.5px solid var(--border-subtle)',
               borderRadius: '16px',
               padding: '1.75rem',
               maxWidth: '460px',
               width: '100%',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#800020' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-amber)' }}>
                   <Truck size={22} />
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: '#111827' }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
                     Assign Courier & Tracking Code
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditingCourierModal(null)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div style={{ fontSize: '0.84rem', color: '#6b7280', marginBottom: '1.25rem' }}>
-                Order Ref: <strong style={{ color: '#800020' }}>#{editingCourierModal.orderNumber}</strong> • Customer: <strong>{editingCourierModal.customerName}</strong>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+                Order Ref: <strong style={{ color: 'var(--accent-amber)' }}>#{editingCourierModal.orderNumber}</strong> • Customer: <strong style={{ color: 'var(--text-primary)' }}>{editingCourierModal.customerName}</strong>
               </div>
 
               <form onSubmit={handleUpdateCourierTracking}>
                 <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Assigned Courier Name
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Oman Express Courier, Aramex, DHL"
+                    placeholder="e.g. Oman Post, Aramex, DHL Express"
                     value={courierNameInput}
                     onChange={(e) => setCourierNameInput(e.target.value)}
                     style={{
                       width: '100%',
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.88rem',
                       boxSizing: 'border-box'
                     }}
@@ -4272,7 +4351,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div style={{ marginBottom: '1.5rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Waybill / Tracking Number
                   </label>
                   <input
@@ -4285,7 +4364,9 @@ export default function AdminDashboardPage() {
                       width: '100%',
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.88rem',
                       boxSizing: 'border-box'
                     }}
@@ -4299,8 +4380,9 @@ export default function AdminDashboardPage() {
                     style={{
                       padding: '0.6rem 1.15rem',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
-                      backgroundColor: '#ffffff',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      color: 'var(--text-primary)',
                       fontWeight: '700',
                       fontSize: '0.85rem',
                       cursor: 'pointer'
@@ -4314,12 +4396,12 @@ export default function AdminDashboardPage() {
                       padding: '0.6rem 1.35rem',
                       borderRadius: '8px',
                       border: 'none',
-                      backgroundColor: '#800020',
-                      color: '#ffffff',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
                       fontWeight: '800',
                       fontSize: '0.85rem',
                       cursor: 'pointer',
-                      boxShadow: '0 2px 8px rgba(128, 0, 32, 0.25)'
+                      boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
                     }}
                   >
                     Save & Update Tracking
@@ -4370,23 +4452,25 @@ export default function AdminDashboardPage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(0, 0, 0, 0.65)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '1.25rem',
             zIndex: 9999,
-            backdropFilter: 'blur(3px)'
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)'
           }}>
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
-              border: '1.5px solid #ebdada',
+              border: '1.5px solid var(--border-subtle)',
               width: '100%',
               maxWidth: '640px',
               maxHeight: '90vh',
               overflowY: 'auto',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
               {/* Modal Header */}
               <div style={{
@@ -4394,18 +4478,18 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '1.25rem 1.5rem',
-                borderBottom: '1.5px solid #f1f5f9'
+                borderBottom: '1.5px solid var(--border-subtle)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Edit2 size={18} color="#9E2A2B" />
-                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '900', color: '#111827' }}>
+                  <Edit2 size={18} color="var(--accent-amber)" />
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '900', color: 'var(--text-primary)' }}>
                     Edit Product: {editingProduct.nameEn}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditingProduct(null)}
-                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '0.2rem' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '0.2rem' }}
                 >
                   <X size={20} />
                 </button>
@@ -4417,7 +4501,7 @@ export default function AdminDashboardPage() {
                 {/* Row 1: Price (OMR) & Category */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#9E2A2B', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--accent-amber)', marginBottom: '0.35rem' }}>
                       Price (OMR) *
                     </label>
                     <input
@@ -4430,19 +4514,19 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1.5px solid #9E2A2B',
+                        border: '1.5px solid var(--accent-amber)',
                         borderRadius: '8px',
                         fontSize: '0.95rem',
                         fontWeight: '800',
-                        color: '#9E2A2B',
+                        color: 'var(--text-primary)',
                         outline: 'none',
-                        backgroundColor: '#fffcfc'
+                        backgroundColor: 'var(--bg-input)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Category *
                     </label>
                     <select
@@ -4451,15 +4535,17 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.86rem',
                         fontWeight: '600',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     >
                       {OFFICIAL_CATEGORIES.map(c => (
-                        <option key={c.id} value={c.id}>
+                        <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
                           {c.tagEn}: {c.nameEn}
                         </option>
                       ))}
@@ -4469,10 +4555,10 @@ export default function AdminDashboardPage() {
 
                 {/* Row 2: Available Sizes */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#9E2A2B', marginBottom: '0.2rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.2rem' }}>
                     Available Size Options (Comma-separated) *
                   </label>
-                  <p style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 0.35rem' }}>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
                     Examples: <code>XS, S, M, L, XL, XXL</code> or <code>28, 30, 32, 34, 36</code> or <code>Standard (750ml), Large (1000ml)</code>
                   </p>
                   <input
@@ -4483,12 +4569,13 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.65rem 0.85rem',
-                      border: '1.5px solid #9E2A2B',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.88rem',
                       fontWeight: '700',
                       outline: 'none',
-                      backgroundColor: '#fffcfc'
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                 </div>
@@ -4496,7 +4583,7 @@ export default function AdminDashboardPage() {
                 {/* Row 3: Product Names (En & Ar) */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Product Name (English) *
                     </label>
                     <input
@@ -4507,16 +4594,18 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.85rem',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       اسم المنتج (العربية)
                     </label>
                     <input
@@ -4527,10 +4616,12 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.85rem',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
@@ -4539,7 +4630,7 @@ export default function AdminDashboardPage() {
                 {/* Row 4: Stock & Threshold */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Current Stock *
                     </label>
                     <input
@@ -4551,17 +4642,19 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.88rem',
                         fontWeight: '700',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Low Stock Alert
                     </label>
                     <input
@@ -4572,16 +4665,18 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.88rem',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       SKU Code
                     </label>
                     <input
@@ -4591,11 +4686,13 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.82rem',
                         fontFamily: 'monospace',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
@@ -4603,7 +4700,7 @@ export default function AdminDashboardPage() {
 
                 {/* Row 5: Image URL & Presets */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Product Photo URL
                   </label>
                   <input
@@ -4613,15 +4710,17 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.6rem 0.85rem',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
-                      outline: 'none'
+                      outline: 'none',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                   {/* Image presets */}
                   <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Quick Photos:</span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Quick Photos:</span>
                     {[
                       { label: 'Polo Shirt', url: '/products/polo-shirt-front.jpg' },
                       { label: 'Trousers', url: '/products/boys-gray-trousers.jpg' },
@@ -4641,9 +4740,9 @@ export default function AdminDashboardPage() {
                           fontSize: '0.68rem',
                           padding: '0.15rem 0.45rem',
                           borderRadius: '4px',
-                          border: editingProduct.image === p.url ? '1px solid #9E2A2B' : '1px solid #cbd5e1',
-                          backgroundColor: editingProduct.image === p.url ? '#fdf2f4' : '#ffffff',
-                          color: editingProduct.image === p.url ? '#9E2A2B' : '#475569',
+                          border: editingProduct.image === p.url ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                          backgroundColor: editingProduct.image === p.url ? 'var(--accent-amber-subtle)' : 'var(--bg-surface-elevated)',
+                          color: editingProduct.image === p.url ? 'var(--accent-amber)' : 'var(--text-secondary)',
                           cursor: 'pointer'
                         }}
                       >
@@ -4655,7 +4754,7 @@ export default function AdminDashboardPage() {
 
                 {/* Row 6: Description */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Product Description (English)
                   </label>
                   <textarea
@@ -4665,11 +4764,13 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.6rem 0.85rem',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
                       outline: 'none',
-                      resize: 'vertical'
+                      resize: 'vertical',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                 </div>
@@ -4679,7 +4780,7 @@ export default function AdminDashboardPage() {
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '0.75rem',
-                  borderTop: '1px solid #f1f5f9',
+                  borderTop: '1px solid var(--border-subtle)',
                   paddingTop: '1rem',
                   marginTop: '0.5rem'
                 }}>
@@ -4688,9 +4789,9 @@ export default function AdminDashboardPage() {
                     onClick={() => setEditingProduct(null)}
                     style={{
                       padding: '0.65rem 1.25rem',
-                      backgroundColor: '#f1f5f9',
-                      color: '#475569',
-                      border: 'none',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontWeight: '700',
                       fontSize: '0.85rem',
@@ -4706,14 +4807,14 @@ export default function AdminDashboardPage() {
                       alignItems: 'center',
                       gap: '0.45rem',
                       padding: '0.65rem 1.5rem',
-                      backgroundColor: '#9E2A2B',
-                      color: '#ffffff',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
                       border: 'none',
                       borderRadius: '8px',
                       fontWeight: '800',
                       fontSize: '0.88rem',
                       cursor: 'pointer',
-                      boxShadow: '0 4px 12px rgba(158, 42, 43, 0.25)'
+                      boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)'
                     }}
                   >
                     <Save size={16} />
@@ -4736,23 +4837,25 @@ export default function AdminDashboardPage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(0, 0, 0, 0.65)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '1.25rem',
             zIndex: 9999,
-            backdropFilter: 'blur(3px)'
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)'
           }}>
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
-              border: '1.5px solid #ebdada',
+              border: '1.5px solid var(--border-subtle)',
               width: '100%',
               maxWidth: '640px',
               maxHeight: '90vh',
               overflowY: 'auto',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
               {/* Modal Header */}
               <div style={{
@@ -4760,18 +4863,18 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '1.25rem 1.5rem',
-                borderBottom: '1.5px solid #f1f5f9'
+                borderBottom: '1.5px solid var(--border-subtle)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Plus size={20} color="#9E2A2B" />
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', color: '#111827' }}>
+                  <Plus size={20} color="var(--accent-amber)" />
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', color: 'var(--text-primary)' }}>
                     Add New Product to Catalog
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '0.2rem' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '0.2rem' }}
                 >
                   <X size={20} />
                 </button>
@@ -4783,7 +4886,7 @@ export default function AdminDashboardPage() {
                 {/* Row 1: Name En & Ar */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#111827', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Product Name (English) *
                     </label>
                     <input
@@ -4795,16 +4898,18 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1.5px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.86rem',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#111827', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       اسم المنتج (العربية)
                     </label>
                     <input
@@ -4816,10 +4921,12 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1.5px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.86rem',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
@@ -4828,7 +4935,7 @@ export default function AdminDashboardPage() {
                 {/* Row 2: Category & Price */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Category / Department *
                     </label>
                     <select
@@ -4837,15 +4944,17 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1.5px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.86rem',
                         fontWeight: '600',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     >
                       {OFFICIAL_CATEGORIES.map(c => (
-                        <option key={c.id} value={c.id}>
+                        <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
                           {c.tagEn}: {c.nameEn}
                         </option>
                       ))}
@@ -4853,7 +4962,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#9E2A2B', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--accent-amber)', marginBottom: '0.35rem' }}>
                       Price (OMR) *
                     </label>
                     <input
@@ -4866,13 +4975,13 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
-                        border: '1.5px solid #9E2A2B',
+                        border: '1.5px solid var(--accent-amber)',
                         borderRadius: '8px',
                         fontSize: '0.95rem',
                         fontWeight: '800',
-                        color: '#9E2A2B',
+                        color: 'var(--text-primary)',
                         outline: 'none',
-                        backgroundColor: '#fffcfc'
+                        backgroundColor: 'var(--bg-input)'
                       }}
                     />
                   </div>
@@ -4880,10 +4989,10 @@ export default function AdminDashboardPage() {
 
                 {/* Row 3: Available Sizes */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#9E2A2B', marginBottom: '0.2rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.2rem' }}>
                     Available Sizes (Comma-separated) *
                   </label>
-                  <p style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 0.35rem' }}>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
                     Example sizes: <code>XS, S, M, L, XL</code> or <code>30, 32, 34, 36</code> or <code>Standard</code>
                   </p>
                   <input
@@ -4894,12 +5003,13 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.65rem 0.85rem',
-                      border: '1.5px solid #9E2A2B',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.88rem',
                       fontWeight: '700',
                       outline: 'none',
-                      backgroundColor: '#fffcfc'
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                 </div>
@@ -4907,7 +5017,7 @@ export default function AdminDashboardPage() {
                 {/* Row 4: Stock & SKU */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       Initial Stock Quantity *
                     </label>
                     <input
@@ -4919,17 +5029,19 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.88rem',
                         fontWeight: '700',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       SKU Code (Optional)
                     </label>
                     <input
@@ -4940,11 +5052,13 @@ export default function AdminDashboardPage() {
                       style={{
                         width: '100%',
                         padding: '0.6rem 0.85rem',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         fontSize: '0.82rem',
                         fontFamily: 'monospace',
-                        outline: 'none'
+                        outline: 'none',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)'
                       }}
                     />
                   </div>
@@ -4952,7 +5066,7 @@ export default function AdminDashboardPage() {
 
                 {/* Row 5: Photo URL */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Product Photo URL
                   </label>
                   <input
@@ -4962,15 +5076,17 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.6rem 0.85rem',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
-                      outline: 'none'
+                      outline: 'none',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                   {/* Preset Buttons */}
                   <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Select Template Image:</span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Select Template Image:</span>
                     {[
                       { label: 'Polo Shirt', url: '/products/polo-shirt-front.jpg' },
                       { label: 'Trousers', url: '/products/boys-gray-trousers.jpg' },
@@ -4991,9 +5107,9 @@ export default function AdminDashboardPage() {
                           fontSize: '0.68rem',
                           padding: '0.15rem 0.45rem',
                           borderRadius: '4px',
-                          border: newProductForm.image === p.url ? '1px solid #9E2A2B' : '1px solid #cbd5e1',
-                          backgroundColor: newProductForm.image === p.url ? '#fdf2f4' : '#ffffff',
-                          color: newProductForm.image === p.url ? '#9E2A2B' : '#475569',
+                          border: newProductForm.image === p.url ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                          backgroundColor: newProductForm.image === p.url ? 'var(--accent-amber-subtle)' : 'var(--bg-surface-elevated)',
+                          color: newProductForm.image === p.url ? 'var(--accent-amber)' : 'var(--text-secondary)',
                           cursor: 'pointer'
                         }}
                       >
@@ -5005,7 +5121,7 @@ export default function AdminDashboardPage() {
 
                 {/* Row 6: Description */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#334155', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                     Description (Optional)
                   </label>
                   <textarea
@@ -5016,11 +5132,13 @@ export default function AdminDashboardPage() {
                     style={{
                       width: '100%',
                       padding: '0.6rem 0.85rem',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
                       outline: 'none',
-                      resize: 'vertical'
+                      resize: 'vertical',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                 </div>
@@ -5030,7 +5148,7 @@ export default function AdminDashboardPage() {
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '0.75rem',
-                  borderTop: '1px solid #f1f5f9',
+                  borderTop: '1px solid var(--border-subtle)',
                   paddingTop: '1rem',
                   marginTop: '0.5rem'
                 }}>
@@ -5039,9 +5157,9 @@ export default function AdminDashboardPage() {
                     onClick={() => setIsAddModalOpen(false)}
                     style={{
                       padding: '0.65rem 1.25rem',
-                      backgroundColor: '#f1f5f9',
-                      color: '#475569',
-                      border: 'none',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       fontWeight: '700',
                       fontSize: '0.85rem',
@@ -5057,14 +5175,14 @@ export default function AdminDashboardPage() {
                       alignItems: 'center',
                       gap: '0.45rem',
                       padding: '0.65rem 1.5rem',
-                      backgroundColor: '#9E2A2B',
-                      color: '#ffffff',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
                       border: 'none',
                       borderRadius: '8px',
                       fontWeight: '800',
                       fontSize: '0.88rem',
                       cursor: 'pointer',
-                      boxShadow: '0 4px 12px rgba(158, 42, 43, 0.25)'
+                      boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)'
                     }}
                   >
                     <Plus size={16} />

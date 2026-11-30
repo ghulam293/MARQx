@@ -303,8 +303,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
         flexWrap: 'wrap',
         gap: '1rem',
         marginBottom: '1.5rem',
-        backgroundColor: '#ffffff',
-        border: '1px solid #ebdada',
+        backgroundColor: 'var(--bg-surface)',
+        border: '1.5px solid var(--border-subtle)',
         borderRadius: '14px',
         padding: '1.25rem 1.5rem'
       }}>
@@ -313,7 +313,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             width: '46px',
             height: '46px',
             borderRadius: '12px',
-            backgroundColor: '#fbf0f2',
+            backgroundColor: 'var(--accent-amber-subtle)',
             color: '#800020',
             display: 'flex',
             alignItems: 'center',
@@ -353,8 +353,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
               gap: '0.4rem',
               padding: '0.55rem 0.95rem',
               borderRadius: '8px',
-              border: '1px solid #d1d5db',
-              backgroundColor: '#ffffff',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
               color: '#374151',
               fontSize: '0.82rem',
               fontWeight: '700',
@@ -446,10 +446,10 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '0.75rem',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             padding: '0.9rem 1.25rem',
             borderRadius: '12px',
-            border: '1px solid #e5e7eb',
+            border: '1px solid var(--border-subtle)',
             marginBottom: '1.5rem'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -492,14 +492,14 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    style={{ padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '0.8rem' }}
+                    style={{ padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', fontSize: '0.8rem' }}
                   />
                   <span style={{ color: '#9ca3af' }}>to</span>
                   <input
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    style={{ padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '0.8rem' }}
+                    style={{ padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', fontSize: '0.8rem' }}
                   />
                 </div>
               )}
@@ -515,8 +515,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           }}>
             {/* Total Payments */}
             <div style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
               padding: '1.25rem',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
@@ -539,7 +539,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* Total Revenue */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               border: '1.5px solid #bbf7d0',
               borderRadius: '12px',
               padding: '1.25rem',
@@ -563,8 +563,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* Successful Payments */}
             <div style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
               padding: '1.25rem',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
@@ -587,8 +587,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* Pending Payments */}
             <div style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
               padding: '1.25rem',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
@@ -611,8 +611,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* Failed Payments */}
             <div style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
               padding: '1.25rem',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
@@ -635,8 +635,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* COD Payments */}
             <div style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
               padding: '1.25rem',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
@@ -659,7 +659,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             {/* Refunded Amount */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               border: '1px solid #fecaca',
               borderRadius: '12px',
               padding: '1.25rem',
@@ -684,9 +684,9 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
           {/* Quick Gateway Status Summary */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '12px',
-            border: '1px solid #e5e7eb',
+            border: '1px solid var(--border-subtle)',
             padding: '1.5rem',
             marginBottom: '1.5rem'
           }}>
@@ -709,7 +709,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                       {acc.gateway_name}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '2px' }}>
-                      Merchant ID: <code style={{ backgroundColor: '#f3f4f6', padding: '1px 4px', borderRadius: '4px' }}>{acc.merchant_id}</code>
+                      Merchant ID: <code style={{ backgroundColor: 'var(--bg-surface-elevated)', padding: '1px 4px', borderRadius: '4px' }}>{acc.merchant_id}</code>
                     </div>
                     <div style={{ fontSize: '0.72rem', color: '#9ca3af', marginTop: '2px' }}>
                       Key: {acc.masked_key} • Env: <strong>{acc.environment}</strong>
@@ -757,9 +757,9 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
       {/* --------------------------------------------------------------------- */}
       {(activeSubMenu === 'transactions' || activeSubMenu === 'dashboard') && (
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: '12px',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--border-subtle)',
           padding: '1.5rem',
           boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
           marginBottom: '2rem'
@@ -786,7 +786,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   style={{
                     padding: '0.5rem 0.85rem 0.5rem 2.2rem',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '0.84rem',
                     width: '240px'
                   }}
@@ -800,7 +800,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 style={{
                   padding: '0.5rem 0.75rem',
                   borderRadius: '8px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-subtle)',
                   fontSize: '0.84rem',
                   fontWeight: '600'
                 }}
@@ -822,7 +822,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 style={{
                   padding: '0.5rem 0.75rem',
                   borderRadius: '8px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-subtle)',
                   fontSize: '0.84rem',
                   fontWeight: '600'
                 }}
@@ -840,7 +840,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
               <thead>
-                <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
+                <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Transaction ID</th>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Order ID</th>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Customer Details</th>
@@ -920,7 +920,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                             <button
                               onClick={() => setViewTxModal(t)}
                               title="View Transaction"
-                              style={{ padding: '0.35rem 0.55rem', borderRadius: '6px', border: '1px solid #d1d5db', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                              style={{ padding: '0.35rem 0.55rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', cursor: 'pointer' }}
                             >
                               <Eye size={14} color="#4b5563" />
                             </button>
@@ -929,7 +929,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                             <button
                               onClick={() => setInvoiceModal(t)}
                               title="Download / Print Invoice"
-                              style={{ padding: '0.35rem 0.55rem', borderRadius: '6px', border: '1px solid #d1d5db', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                              style={{ padding: '0.35rem 0.55rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', cursor: 'pointer' }}
                             >
                               <Printer size={14} color="#2563eb" />
                             </button>
@@ -995,7 +995,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
       {/* 3. PAYMENT ACCOUNTS (GATEWAY CONFIGURATION) VIEW */}
       {/* --------------------------------------------------------------------- */}
       {activeSubMenu === 'accounts' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#111827', margin: 0 }}>
@@ -1015,7 +1015,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   padding: '0.55rem 1.1rem',
                   borderRadius: '8px',
                   border: '1.5px solid #800020',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-surface)',
                   color: '#800020',
                   fontWeight: '700',
                   fontSize: '0.82rem',
@@ -1037,7 +1037,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   border: '1.5px solid #e5e7eb',
                   borderRadius: '12px',
                   padding: '1.25rem',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-surface)',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
                 }}
               >
@@ -1047,7 +1047,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                       width: '42px',
                       height: '42px',
                       borderRadius: '10px',
-                      backgroundColor: '#fbf0f2',
+                      backgroundColor: 'var(--accent-amber-subtle)',
                       color: '#800020',
                       display: 'flex',
                       alignItems: 'center',
@@ -1096,7 +1096,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                   gap: '1rem',
                   fontSize: '0.82rem',
-                  backgroundColor: '#f9fafb',
+                  backgroundColor: 'var(--bg-surface-elevated)',
                   borderRadius: '10px',
                   padding: '1rem',
                   marginBottom: '1rem'
@@ -1151,8 +1151,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                       gap: '0.4rem',
                       padding: '0.45rem 0.95rem',
                       borderRadius: '7px',
-                      border: '1px solid #d1d5db',
-                      backgroundColor: '#ffffff',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface)',
                       color: '#374151',
                       fontSize: '0.8rem',
                       fontWeight: '700',
@@ -1193,7 +1193,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
       {/* 4. REFUNDS MANAGEMENT VIEW */}
       {/* --------------------------------------------------------------------- */}
       {activeSubMenu === 'refunds' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <div>
               <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: 0 }}>
@@ -1208,7 +1208,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
               <thead>
-                <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
+                <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Refund ID</th>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Transaction ID</th>
                   <th style={{ padding: '0.75rem 0.85rem' }}>Order #</th>
@@ -1267,7 +1267,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           {/* Method Breakdown & COD Summary */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
             {/* Method Breakdown */}
-            <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem' }}>
+            <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem' }}>
               <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1rem' }}>
                 Payment Method Revenue Share
               </h3>
@@ -1289,7 +1289,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             </div>
 
             {/* Cash on Delivery Collection Report */}
-            <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem' }}>
+            <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem' }}>
               <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1rem' }}>
                 COD Cash Collection Report (Oman Couriers)
               </h3>
@@ -1315,13 +1315,13 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           </div>
 
           {/* Daily Revenue Trend Table */}
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem' }}>
+          <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem' }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1rem' }}>
               Daily Payment Settlement Performance
             </h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
               <thead>
-                <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
+                <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
                   <th style={{ padding: '0.75rem' }}>Date</th>
                   <th style={{ padding: '0.75rem' }}>Total Orders</th>
                   <th style={{ padding: '0.75rem' }}>Settled Revenue</th>
@@ -1351,7 +1351,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
       {/* 6. SETTINGS VIEW */}
       {/* --------------------------------------------------------------------- */}
       {activeSubMenu === 'settings' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '1.5rem', maxWidth: '720px' }}>
+        <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', border: '1px solid var(--border-subtle)', padding: '1.5rem', maxWidth: '720px' }}>
           <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: '0 0 0.5rem' }}>
             Store Payment Configuration
           </h3>
@@ -1373,7 +1373,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   type="text"
                   value={`${settings.currency} (Omani Rial - ${settings.currency_symbol})`}
                   disabled
-                  style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #e5e7eb', backgroundColor: '#f9fafb', fontWeight: '700' }}
+                  style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface-elevated)', fontWeight: '700' }}
                 />
               </div>
 
@@ -1385,7 +1385,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   type="text"
                   value={settings.invoice_prefix || 'INV-OMR-'}
                   onChange={(e) => setSettings({ ...settings, invoice_prefix: e.target.value })}
-                  style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                  style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                 />
               </div>
 
@@ -1399,7 +1399,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     step="0.100"
                     value={settings.min_order_amount}
                     onChange={(e) => setSettings({ ...settings, min_order_amount: Number(e.target.value) })}
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
                 <div>
@@ -1411,7 +1411,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     step="10.000"
                     value={settings.max_order_amount}
                     onChange={(e) => setSettings({ ...settings, max_order_amount: Number(e.target.value) })}
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
               </div>
@@ -1482,7 +1482,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           padding: '1rem'
         }}>
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '14px',
             maxWidth: '560px',
             width: '100%',
@@ -1545,8 +1545,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 style={{
                   padding: '0.55rem 1rem',
                   borderRadius: '8px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
                   color: '#374151',
                   fontWeight: '700',
                   cursor: 'pointer'
@@ -1591,7 +1591,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           padding: '1rem'
         }}>
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '14px',
             maxWidth: '480px',
             width: '100%',
@@ -1642,7 +1642,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     value={refundReason}
                     onChange={(e) => setRefundReason(e.target.value)}
                     required
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem' }}
+                    style={{ width: '100%', padding: '0.6rem', borderRadius: '7px', border: '1px solid var(--border-subtle)', fontSize: '0.85rem' }}
                   />
                 </div>
               </div>
@@ -1651,7 +1651,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 <button
                   type="button"
                   onClick={() => setRefundModal(null)}
-                  style={{ padding: '0.6rem 1.15rem', borderRadius: '8px', border: '1px solid #d1d5db', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                  style={{ padding: '0.6rem 1.15rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
@@ -1694,7 +1694,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           padding: '1rem'
         }}>
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '14px',
             maxWidth: '540px',
             width: '100%',
@@ -1719,7 +1719,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     value={editAccountModal.merchant_id}
                     onChange={(e) => setEditAccountModal({ ...editAccountModal, merchant_id: e.target.value })}
                     required
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
 
@@ -1732,7 +1732,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     placeholder="Enter new secret key to update"
                     value={editAccountModal.secret_key || ''}
                     onChange={(e) => setEditAccountModal({ ...editAccountModal, secret_key: e.target.value })}
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
 
@@ -1742,7 +1742,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     <select
                       value={editAccountModal.environment}
                       onChange={(e) => setEditAccountModal({ ...editAccountModal, environment: e.target.value })}
-                      style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                      style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                     >
                       <option value="Sandbox">Sandbox (Test)</option>
                       <option value="Live">Live (Production)</option>
@@ -1753,7 +1753,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     <select
                       value={editAccountModal.is_active ? '1' : '0'}
                       onChange={(e) => setEditAccountModal({ ...editAccountModal, is_active: e.target.value === '1' })}
-                      style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                      style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                     >
                       <option value="1">Enabled</option>
                       <option value="0">Disabled</option>
@@ -1767,7 +1767,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     type="text"
                     value={editAccountModal.callback_url || ''}
                     onChange={(e) => setEditAccountModal({ ...editAccountModal, callback_url: e.target.value })}
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
 
@@ -1777,7 +1777,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     type="text"
                     value={editAccountModal.webhook_url || ''}
                     onChange={(e) => setEditAccountModal({ ...editAccountModal, webhook_url: e.target.value })}
-                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid #d1d5db' }}
+                    style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                   />
                 </div>
               </div>
@@ -1786,7 +1786,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 <button
                   type="button"
                   onClick={() => setEditAccountModal(null)}
-                  style={{ padding: '0.6rem 1.15rem', borderRadius: '8px', border: '1px solid #d1d5db', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                  style={{ padding: '0.6rem 1.15rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
@@ -1829,7 +1829,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
           padding: '1rem'
         }}>
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '14px',
             maxWidth: '600px',
             width: '100%',
@@ -1869,7 +1869,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem', marginBottom: '1.5rem' }}>
               <thead>
-                <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb', textAlign: 'left' }}>
+                <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '1px solid #e5e7eb', textAlign: 'left' }}>
                   <th style={{ padding: '0.5rem' }}>Description</th>
                   <th style={{ padding: '0.5rem', textAlign: 'right' }}>Amount (OMR)</th>
                 </tr>
@@ -1895,7 +1895,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             </table>
 
             <div style={{
-              backgroundColor: '#f9fafb',
+              backgroundColor: 'var(--bg-surface-elevated)',
               padding: '0.85rem',
               borderRadius: '8px',
               fontSize: '0.75rem',
@@ -1930,8 +1930,8 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 style={{
                   padding: '0.6rem 1.25rem',
                   borderRadius: '8px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}

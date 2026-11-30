@@ -592,7 +592,7 @@ export default function LoginPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder={isRTL ? 'مثال: غلام حسين' : 'e.g. Ghulam Hussain'}
+                    placeholder={isRTL ? 'مثال: سالم الحارثي' : 'e.g. Salim Al-Harthy'}
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     style={{
