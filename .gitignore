@@ -13,6 +13,13 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+backend/.env*
+frontend/.env*
+
+# Credentials & Internal Documentation (Restricted from Git)
+*CREDENTIALS*
+*credentials*
+*.pdf
 
 # Android build outputs & caches
 frontend/android/.gradle/
