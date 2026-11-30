@@ -206,6 +206,7 @@ export default function CartPage() {
         transactionId: gatewayModal.transactionId,
         items: [...items],
         total: gatewayModal.amount,
+        totalAmount: gatewayModal.amount,
         subtotal,
         paymentMethod: `Debit Card (${gatewayModal.cardBrand})`,
         paymentMethodCode: 'DEBIT_CARD',
@@ -224,6 +225,7 @@ export default function CartPage() {
 
       addNewCustomerOrder(newOrder);
 
+      const formattedTotal = Number(gatewayModal.amount || 0).toFixed(3);
       setIsVerifyingGateway(false);
       setGatewayModal(null);
       setOrderPlaced(newOrder);
@@ -231,9 +233,9 @@ export default function CartPage() {
       addNotification({
         titleEn: `Order #${newOrder.orderNumber} Confirmed & Paid! 💳`,
         titleAr: `تم تأكيد ودفع طلبك #${newOrder.orderNumber} بنجاح! 💳`,
-        messageEn: `Payment of ${newOrder.totalAmount?.toFixed(3)} OMR authorized via ${cardBrand}. Live tracking is active.`,
-        messageAr: `تم خصم مبلغ ${newOrder.totalAmount?.toFixed(3)} ر.ع بنجاح عبر ${cardBrand}. التتبع المباشر متاح الآن.`,
-        url: '/track-order',
+        messageEn: `Payment of ${formattedTotal} OMR authorized via ${cardBrand}. Live tracking is active.`,
+        messageAr: `تم خصم مبلغ ${formattedTotal} ر.ع بنجاح عبر ${cardBrand}. التتبع المباشر متاح الآن.`,
+        url: `/track-order?order=${newOrder.orderNumber}`,
         type: 'ORDER'
       });
     } catch (err) {
