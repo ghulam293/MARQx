@@ -47,7 +47,17 @@ export default function Header() {
   } = useNotification();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [categoriesMenuOpen, setCategoriesMenuOpen] = useState(false);
+  const [enablingPush, setEnablingPush] = useState(false);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
+
+  const handleEnablePush = async () => {
+    setEnablingPush(true);
+    try {
+      await enablePushNotifications();
+    } finally {
+      setTimeout(() => setEnablingPush(false), 600);
+    }
+  };
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -436,7 +446,8 @@ export default function Header() {
                             {isRTL ? 'تفعيل إشعارات فايربيس المباشرة' : 'Enable live order & push alerts'}
                           </div>
                           <button
-                            onClick={enablePushNotifications}
+                            onClick={handleEnablePush}
+                            disabled={enablingPush}
                             style={{
                               padding: '0.35rem 0.75rem',
                               backgroundColor: 'var(--accent-amber)',
@@ -445,11 +456,12 @@ export default function Header() {
                               borderRadius: '8px',
                               fontSize: '0.74rem',
                               fontWeight: '800',
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap'
+                              cursor: enablingPush ? 'wait' : 'pointer',
+                              whiteSpace: 'nowrap',
+                              opacity: enablingPush ? 0.75 : 1
                             }}
                           >
-                            {isRTL ? 'تفعيل' : 'Turn On'}
+                            {enablingPush ? (isRTL ? 'جاري التفعيل...' : 'Enabling...') : (isRTL ? 'تفعيل' : 'Turn On')}
                           </button>
                         </div>
                       )}
@@ -499,6 +511,8 @@ export default function Header() {
                                     <Truck size={15} color="var(--accent-amber)" />
                                   ) : notif.type === 'CATALOG' ? (
                                     <Sparkles size={15} color="var(--accent-amber)" />
+                                  ) : notif.type === 'FCM' ? (
+                                    <Bell size={15} color="var(--accent-amber)" />
                                   ) : (
                                     <CheckCircle2 size={15} color="var(--accent-sage)" />
                                   )}
@@ -636,7 +650,8 @@ export default function Header() {
                         {isRTL ? 'تفعيل إشعارات فايربيس المباشرة' : 'Enable live order & push alerts'}
                       </div>
                       <button
-                        onClick={enablePushNotifications}
+                        onClick={handleEnablePush}
+                        disabled={enablingPush}
                         style={{
                           padding: '0.35rem 0.75rem',
                           backgroundColor: 'var(--accent-amber)',
@@ -645,11 +660,12 @@ export default function Header() {
                           borderRadius: '8px',
                           fontSize: '0.74rem',
                           fontWeight: '800',
-                          cursor: 'pointer',
-                          whiteSpace: 'nowrap'
+                          cursor: enablingPush ? 'wait' : 'pointer',
+                          whiteSpace: 'nowrap',
+                          opacity: enablingPush ? 0.75 : 1
                         }}
                       >
-                        {isRTL ? 'تفعيل' : 'Turn On'}
+                        {enablingPush ? (isRTL ? 'جاري التفعيل...' : 'Enabling...') : (isRTL ? 'تفعيل' : 'Turn On')}
                       </button>
                     </div>
                   )}
@@ -699,6 +715,8 @@ export default function Header() {
                                 <Truck size={15} color="var(--accent-amber)" />
                               ) : notif.type === 'CATALOG' ? (
                                 <Sparkles size={15} color="var(--accent-amber)" />
+                              ) : notif.type === 'FCM' ? (
+                                <Bell size={15} color="var(--accent-amber)" />
                               ) : (
                                 <CheckCircle2 size={15} color="var(--accent-sage)" />
                               )}
