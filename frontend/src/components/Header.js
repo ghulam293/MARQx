@@ -813,19 +813,20 @@ export default function Header() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.4rem',
-                  backgroundColor: isAdmin ? '#D4AF37' : '#9E2A2B',
-                  color: isAdmin ? '#111' : '#fff',
+                  backgroundColor: isAdmin ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)',
+                  color: isAdmin ? '#1C1B1A' : 'var(--text-primary)',
+                  border: '1.5px solid var(--border-subtle)',
                   padding: '0.45rem 0.95rem',
                   borderRadius: '9999px',
-                  fontWeight: '700',
+                  fontWeight: '800',
                   fontSize: '0.82rem',
-                  border: 'none',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  flexShrink: 0
+                  flexShrink: 0,
+                  boxShadow: 'var(--card-shadow)'
                 }}
               >
-                <User size={15} />
+                <User size={15} color={isAdmin ? '#1C1B1A' : 'var(--accent-amber)'} />
                 <span>{user.fullName ? user.fullName.split(' ')[0] : 'Account'}</span>
                 <ChevronDown size={13} />
               </button>
@@ -836,16 +837,16 @@ export default function Header() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.4rem',
-                  backgroundColor: '#9E2A2B',
-                  color: '#ffffff',
+                  backgroundColor: 'var(--accent-amber)',
+                  color: '#1C1B1A',
                   padding: '0.45rem 0.95rem',
                   borderRadius: '9999px',
-                  fontWeight: '700',
+                  fontWeight: '800',
                   fontSize: '0.82rem',
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
-                  boxShadow: '0 2px 6px rgba(158, 42, 43, 0.2)'
+                  boxShadow: '0 2px 6px rgba(217, 119, 6, 0.25)'
                 }}
               >
                 <User size={15} />
@@ -854,32 +855,109 @@ export default function Header() {
             )}
 
             {userMenuOpen && isAuthenticated && (
-              <div className="dropdown-panel user-dropdown" style={{ right: 0, minWidth: '220px', borderRadius: '12px', border: '1.5px solid #ebdada' }}>
-                <div className="dropdown-header" style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #f1f5f9' }}>
-                  <p style={{ fontSize: '0.85rem', fontWeight: '800', color: '#1e293b', margin: 0 }}>
-                    {user.fullName}
-                  </p>
-                  <p style={{ fontSize: '0.72rem', color: '#64748b', margin: '2px 0 0' }}>
-                    {user.email}
-                  </p>
+              <div
+                className="dropdown-panel user-dropdown"
+                style={{
+                  right: isRTL ? 'auto' : 0,
+                  left: isRTL ? 0 : 'auto',
+                  minWidth: '260px',
+                  maxWidth: '300px',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderRadius: '14px',
+                  border: '1.5px solid var(--border-subtle)',
+                  boxShadow: 'var(--card-shadow)',
+                  overflow: 'hidden',
+                  zIndex: 250
+                }}
+              >
+                {/* User Info Header: Vertical column with avatar, warm colors and clean ellipsis */}
+                <div style={{
+                  padding: '0.85rem 1rem',
+                  borderBottom: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface-elevated)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem'
+                }}>
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--accent-amber-subtle)',
+                    color: 'var(--accent-amber)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: '900',
+                    fontSize: '0.9rem',
+                    flexShrink: 0
+                  }}>
+                    {(user.fullName || user.name || 'U').charAt(0).toUpperCase()}
+                  </div>
+                  <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
+                    <div style={{
+                      fontSize: '0.88rem',
+                      fontWeight: '800',
+                      color: 'var(--text-primary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }}>
+                      {user.fullName || user.name}
+                    </div>
+                    <div style={{
+                      fontSize: '0.74rem',
+                      color: 'var(--text-secondary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      marginTop: '1px'
+                    }}>
+                      {user.email}
+                    </div>
+                  </div>
                 </div>
-                <div className="dropdown-body" style={{ padding: '0.4rem 0' }}>
+
+                <div className="dropdown-body" style={{ padding: '0.45rem', backgroundColor: 'var(--bg-surface)' }}>
                   {isAdmin && (
-                    <Link to="/admin" className="dropdown-link" style={{ color: '#9E2A2B', fontWeight: '700' }}>
+                    <Link
+                      to="/admin"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="dropdown-link"
+                      style={{
+                        color: 'var(--accent-amber)',
+                        fontWeight: '700',
+                        backgroundColor: 'var(--accent-amber-subtle)',
+                        marginBottom: '0.25rem',
+                        borderRadius: '8px'
+                      }}
+                    >
                       <ShieldAlert size={16} />
-                      <span>{isRTL ? 'لوحة التحكم للمسؤول' : 'Admin Dashboard'}</span>
+                      <span>{isRTL ? 'لوحة تحكم الإدارة' : 'Admin Dashboard'}</span>
                     </Link>
                   )}
-                  <Link to="/track-order" className="dropdown-link">
-                    <Truck size={16} />
+                  <Link
+                    to="/track-order"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="dropdown-link"
+                  >
+                    <Truck size={16} color="var(--accent-amber)" />
                     <span>{isRTL ? 'تتبع الطلب' : 'Track Order'}</span>
                   </Link>
-                  <Link to="/my-orders" className="dropdown-link">
-                    <Package size={16} />
+                  <Link
+                    to="/my-orders"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="dropdown-link"
+                  >
+                    <Package size={16} color="var(--accent-amber)" />
                     <span>{t('myOrders')}</span>
                   </Link>
-                  <Link to="/cart" className="dropdown-link">
-                    <ShoppingCart size={16} />
+                  <Link
+                    to="/cart"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="dropdown-link"
+                  >
+                    <ShoppingCart size={16} color="var(--accent-amber)" />
                     <span>{t('cart')} ({itemCount})</span>
                   </Link>
                   <button
@@ -889,7 +967,15 @@ export default function Header() {
                       navigate('/');
                     }}
                     className="dropdown-link"
-                    style={{ width: '100%', border: 'none', background: 'none', color: '#dc2626' }}
+                    style={{
+                      width: '100%',
+                      border: 'none',
+                      background: 'none',
+                      color: '#ef4444',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      marginTop: '0.2rem'
+                    }}
                   >
                     <LogOut size={16} />
                     <span>{t('logout')}</span>

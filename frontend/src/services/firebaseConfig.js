@@ -98,25 +98,25 @@ export async function getFirebaseMessaging() {
 }
 
 /**
- * Register Service Worker & Request Notification Permission from Browser
+ * Register Service Worker & Request Notification Permission from Browser or App
  * Returns FCM Device Token
  */
 export async function requestFcmToken() {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
-    console.warn('This browser does not support desktop notifications.');
-    return { success: false, reason: 'NOT_SUPPORTED' };
-  }
+  const hasBrowserNotification = typeof window !== 'undefined' && 'Notification' in window;
+  const isNative = typeof window !== 'undefined' && Boolean(window.Capacitor?.isNativePlatform?.() || window.Capacitor?.platform === 'android');
 
-  // Request browser permission
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') {
-    return { success: false, reason: 'PERMISSION_DENIED', permission };
+  // Request browser permission if Web Notification API exists
+  if (hasBrowserNotification) {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      return { success: false, reason: 'PERMISSION_DENIED', permission };
+    }
   }
 
   try {
-    // Register background service worker
+    // Register background service worker if available in navigator
     let registration = null;
-    if ('serviceWorker' in navigator) {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js').catch((e) => {
         console.warn('Service worker registration note:', e.message);
       });
@@ -135,9 +135,10 @@ export async function requestFcmToken() {
       });
     }
 
-    // Fallback device token if running in sandbox/local preview without live Firebase server
+    // Fallback device token for Android app or local/staging environment
     if (!fcmToken) {
-      fcmToken = `FCM-DEV-TOKEN-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      const platformPrefix = isNative ? 'FCM-ANDROID-APP' : 'FCM-WEB';
+      fcmToken = `${platformPrefix}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     }
 
     // Store in localStorage
@@ -148,7 +149,7 @@ export async function requestFcmToken() {
       await fetch('/api/notifications/register-token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: fcmToken, platform: 'Web' })
+        body: JSON.stringify({ token: fcmToken, platform: isNative ? 'Android App' : 'Web' })
       });
     } catch (_) {}
 
@@ -184,12 +185,11 @@ export async function onForegroundMessage(callback) {
 }
 
 /**
- * Display instant browser push notification (Web Push API)
+ * Display instant push notification (Web Push API + In-App Event for Android App)
  */
 export function showLocalPushNotification(title, body, options = {}) {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
-
-  if (Notification.permission === 'granted') {
+  // 1. Browser Native Notification if supported and granted
+  if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
     try {
       const n = new Notification(title, {
         body,
@@ -207,6 +207,17 @@ export function showLocalPushNotification(title, body, options = {}) {
     } catch (e) {
       console.warn('Local notification dispatch note:', e);
     }
+  }
+
+  // 2. Dispatch custom in-app notification event so active mobile app displays toast
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('shop:in-app-notification', {
+      detail: {
+        title,
+        body,
+        url: options.url || '/'
+      }
+    }));
   }
 }
 

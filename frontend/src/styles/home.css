@@ -286,7 +286,9 @@
 }
 
 .user-dropdown {
-  width: 210px;
+  min-width: 260px;
+  max-width: 300px;
+  width: auto;
 }
 
 .nav-dropdown {

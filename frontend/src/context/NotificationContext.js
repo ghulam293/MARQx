@@ -51,13 +51,30 @@ export function NotificationProvider({ children }) {
   });
 
   const [permissionState, setPermissionState] = useState(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      return Notification.permission;
+    if (typeof window !== 'undefined') {
+      if ('Notification' in window) {
+        return Notification.permission;
+      }
+      if (localStorage.getItem('shop_fcm_token')) {
+        return 'granted';
+      }
     }
     return 'default';
   });
 
   const [activeToast, setActiveToast] = useState(null);
+
+  // Listen for custom in-app notifications (triggered in Capacitor or Web)
+  useEffect(() => {
+    const handleInAppNotif = (e) => {
+      if (e.detail) {
+        setActiveToast(e.detail);
+        setTimeout(() => setActiveToast(null), 5500);
+      }
+    };
+    window.addEventListener('shop:in-app-notification', handleInAppNotif);
+    return () => window.removeEventListener('shop:in-app-notification', handleInAppNotif);
+  }, []);
 
   // Sync with localStorage
   useEffect(() => {
@@ -137,8 +154,10 @@ export function NotificationProvider({ children }) {
     };
     setNotifications((prev) => [newEntry, ...prev]);
 
-    // Also trigger browser push if permission granted
-    if (Notification.permission === 'granted' && notif.type !== 'FCM') {
+    // Also trigger browser/native app push if permission granted
+    const isGranted = (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted')
+      || (typeof window !== 'undefined' && Boolean(localStorage.getItem('shop_fcm_token')));
+    if (isGranted && notif.type !== 'FCM') {
       showLocalPushNotification(notif.titleEn, notif.messageEn, { url: notif.url });
     }
   }, []);
@@ -184,30 +203,36 @@ export function NotificationProvider({ children }) {
       {activeToast && (
         <div style={{
           position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          zIndex: 99999,
-          backgroundColor: '#800020',
-          color: '#ffffff',
-          borderRadius: '12px',
-          padding: '1rem 1.25rem',
-          boxShadow: '0 10px 25px rgba(128,0,32,0.35)',
-          maxWidth: '360px',
+          bottom: '80px',
+          right: '16px',
+          left: '16px',
+          maxWidth: '380px',
+          margin: '0 auto',
+          zIndex: 999999,
+          backgroundColor: 'var(--bg-surface-elevated)',
+          color: 'var(--text-primary)',
+          borderRadius: '14px',
+          border: '1.5px solid var(--accent-amber)',
+          padding: '0.95rem 1.15rem',
+          boxShadow: '0 12px 36px rgba(0,0,0,0.5)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.25rem',
+          gap: '0.35rem',
           animation: 'slideUp 0.3s ease'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ fontSize: '0.92rem' }}>🔔 {activeToast.title}</strong>
+            <strong style={{ fontSize: '0.92rem', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <span>🔔</span>
+              <span>{activeToast.title}</span>
+            </strong>
             <button
               onClick={() => setActiveToast(null)}
-              style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: '1rem' }}
+              style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1.2rem', padding: 0 }}
             >
               ×
             </button>
           </div>
-          <p style={{ fontSize: '0.8rem', margin: 0, opacity: 0.9 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
             {activeToast.body}
           </p>
         </div>
