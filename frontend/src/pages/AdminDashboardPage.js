@@ -751,7 +751,7 @@ export default function AdminDashboardPage() {
   }, [catalogProducts, inventoryFilter, inventorySearch]);
 
   return (
-    <div style={{ backgroundColor: '#f9fafb', minHeight: 'calc(100vh - 120px)', padding: '2rem 1.25rem 4rem' }}>
+    <div style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', padding: '1.75rem 1.25rem 4rem', color: 'var(--text-primary)' }}>
       <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
         
         {/* Top Executive Header Bar */}
@@ -761,45 +761,47 @@ export default function AdminDashboardPage() {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '1rem',
-          marginBottom: '2rem',
-          backgroundColor: '#ffffff',
+          marginBottom: '1.75rem',
+          backgroundColor: 'var(--bg-surface)',
           padding: '1.25rem 1.75rem',
           borderRadius: '16px',
-          border: '1px solid #e5e7eb',
-          boxShadow: '0 4px 14px rgba(0,0,0,0.03)'
+          border: '1.5px solid var(--border-subtle)',
+          boxShadow: 'var(--card-shadow)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div style={{
               width: '46px',
               height: '46px',
-              backgroundColor: '#800020',
-              color: '#ffffff',
+              backgroundColor: 'var(--accent-amber-subtle)',
+              color: 'var(--accent-amber)',
               borderRadius: '12px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(128, 0, 32, 0.25)'
+              border: '1px solid var(--border-subtle)',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
             }}>
               <ShieldAlert size={26} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: '900', color: '#800020', margin: 0 }}>
+                <h1 style={{ fontSize: '1.4rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                   Shop Executive Dashboard
                 </h1>
                 <span style={{
                   fontSize: '0.72rem',
                   fontWeight: '700',
-                  color: '#16a34a',
-                  backgroundColor: '#dcfce7',
+                  color: 'var(--accent-sage)',
+                  backgroundColor: 'var(--accent-sage-subtle)',
                   padding: '0.2rem 0.6rem',
-                  borderRadius: '9999px'
+                  borderRadius: '9999px',
+                  border: '1px solid rgba(132, 169, 140, 0.3)'
                 }}>
                   Live Store Active
                 </span>
               </div>
-              <p style={{ fontSize: '0.78rem', color: '#6b7280', margin: '3px 0 0' }}>
-                Store Administration & Order Fulfillment • Admin: <strong>{user?.email || 'admin@shop.com'}</strong>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
+                Store Administration & Order Fulfillment • Admin: <strong style={{ color: 'var(--accent-amber)' }}>{user?.email || 'admin@shop.com'}</strong>
               </p>
             </div>
           </div>
@@ -813,16 +815,16 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 gap: '0.45rem',
                 padding: '0.55rem 1rem',
-                backgroundColor: '#ffffff',
-                border: '1px solid #d1d5db',
-                color: '#374151',
+                backgroundColor: 'var(--bg-surface-elevated)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)',
                 borderRadius: '8px',
                 fontSize: '0.84rem',
                 fontWeight: '700',
                 textDecoration: 'none'
               }}
             >
-              <Store size={16} />
+              <Store size={16} color="var(--accent-amber)" />
               <span>View Store</span>
             </Link>
 
@@ -833,12 +835,12 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 gap: '0.45rem',
                 padding: '0.55rem 1rem',
-                backgroundColor: '#800020',
+                backgroundColor: 'var(--accent-amber)',
                 border: 'none',
-                color: '#ffffff',
+                color: '#1C1B1A',
                 borderRadius: '8px',
                 fontSize: '0.84rem',
-                fontWeight: '700',
+                fontWeight: '800',
                 cursor: 'pointer'
               }}
             >
@@ -853,9 +855,9 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 gap: '0.4rem',
                 padding: '0.55rem 0.95rem',
-                backgroundColor: '#fef2f2',
-                color: '#dc2626',
-                border: '1px solid #fee2e2',
+                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                color: '#ef4444',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
                 borderRadius: '8px',
                 fontSize: '0.84rem',
                 fontWeight: '700',
@@ -868,77 +870,79 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Navigation Tabs Pill Bar */}
-        <div style={{
-          display: 'flex',
-          gap: '0.6rem',
-          marginBottom: '2rem',
-          borderBottom: '1px solid #e5e7eb',
-          paddingBottom: '0.6rem',
-          overflowX: 'auto'
-        }}>
-          {[
-            { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
-            { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
-            { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
-            { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
-            {
-              id: 'finance',
-              label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
-              icon: Wallet,
-              badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
-            },
-            { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
-            { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
-            { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
-            { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
-            { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.65rem 1.35rem',
-                  borderRadius: '10px',
-                  fontWeight: '700',
-                  fontSize: '0.88rem',
-                  border: 'none',
-                  cursor: 'pointer',
-                  backgroundColor: active ? '#800020' : '#ffffff',
-                  color: active ? '#ffffff' : '#4b5563',
-                  boxShadow: active ? '0 4px 12px rgba(128,0,32,0.2)' : '0 1px 3px rgba(0,0,0,0.03)',
-                  transition: 'all 0.18s ease',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                <Icon size={17} />
-                <span>{tab.label}</span>
-                {tab.badge && (
-                  <span style={{
-                    fontSize: '0.7rem',
-                    fontWeight: '800',
-                    padding: '0.15rem 0.45rem',
-                    borderRadius: '6px',
-                    backgroundColor: active
-                      ? 'rgba(255,255,255,0.25)'
-                      : (tab.badge === 'HOLD' ? '#fee2e2' : '#f0fdf4'),
-                    color: active
-                      ? '#ffffff'
-                      : (tab.badge === 'HOLD' ? '#dc2626' : '#15803d')
-                  }}>
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {/* Main 2-Column Responsive Layout: Left Sidebar Navigation & Right Main Content */}
+        <div className="admin-layout-container">
+          
+          {/* Left Vertical Navigation List */}
+          <aside className="admin-sidebar">
+            <div className="admin-sidebar-header" style={{
+              padding: '0.35rem 0.65rem 0.75rem',
+              borderBottom: '1px solid var(--border-subtle)',
+              marginBottom: '0.4rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>
+                Admin Controls
+              </span>
+              <span style={{ fontSize: '0.68rem', fontWeight: '700', padding: '0.15rem 0.45rem', borderRadius: '6px', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)' }}>
+                10 Sections
+              </span>
+            </div>
+
+            {[
+              { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
+              { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
+              { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
+              { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
+              {
+                id: 'finance',
+                label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
+                icon: Wallet,
+                badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
+              },
+              { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
+              { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
+              { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
+              { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
+              { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={active ? 'admin-nav-item-active' : 'admin-nav-item'}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                    <Icon size={18} color={active ? '#1C1B1A' : 'var(--accent-amber)'} />
+                    <span>{tab.label}</span>
+                  </div>
+                  {tab.badge && (
+                    <span style={{
+                      fontSize: '0.68rem',
+                      fontWeight: '800',
+                      padding: '0.15rem 0.45rem',
+                      borderRadius: '6px',
+                      backgroundColor: active
+                        ? 'rgba(0,0,0,0.18)'
+                        : (tab.badge === 'HOLD' ? 'rgba(239, 68, 68, 0.2)' : 'var(--accent-amber-subtle)'),
+                      color: active
+                        ? '#1C1B1A'
+                        : (tab.badge === 'HOLD' ? '#ef4444' : 'var(--accent-amber)')
+                    }}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </aside>
+
+          {/* Right Column: Tab View Panels */}
+          <main className="admin-main-content" style={{ minWidth: 0 }}>
 
         {/* ============================================================== */}
         {/* TAB 1: EXECUTIVE OVERVIEW & VISUAL ANALYTICS                   */}
@@ -999,32 +1003,32 @@ export default function AdminDashboardPage() {
             {/* 4 Core Metric KPI Cards */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
               gap: '1.25rem',
               marginBottom: '2rem'
             }}>
               
               {/* Metric 1: Total Revenue */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Total Revenue</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#fdf2f4', color: '#800020', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Revenue</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <DollarSign size={20} />
                   </div>
                 </div>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: '#800020', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.4rem 0 0.2rem' }}>
                   OMR {totalRevenue}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.76rem', color: '#16a34a', fontWeight: '700' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.76rem', color: 'var(--accent-sage)', fontWeight: '700' }}>
                   <ArrowUpRight size={15} />
                   <span>+18.4% this week</span>
                 </div>
@@ -1032,75 +1036,75 @@ export default function AdminDashboardPage() {
 
               {/* Metric 2: Total Orders */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Orders Processed</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#fef3c7', color: '#b45309', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Orders Processed</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ShoppingCart size={20} />
                   </div>
                 </div>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: '#111827', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.4rem 0 0.2rem' }}>
                   {orders.length} Orders
                 </div>
-                <div style={{ fontSize: '0.76rem', color: '#b45309', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--accent-amber)', fontWeight: '700' }}>
                   {pendingOrdersCount} pending • {readyOrdersCount} ready for pickup
                 </div>
               </div>
 
               {/* Metric 3: Inventory Units */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Stock Items</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#e0f2fe', color: '#0369a1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Stock Items</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Package size={20} />
                   </div>
                 </div>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: '#111827', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.4rem 0 0.2rem' }}>
                   {catalogProducts.length} Products
                 </div>
-                <div style={{ fontSize: '0.76rem', color: lowStockItems.length > 0 ? '#dc2626' : '#16a34a', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.76rem', color: lowStockItems.length > 0 ? '#ef4444' : 'var(--accent-sage)', fontWeight: '700' }}>
                   {lowStockItems.length > 0 ? `${lowStockItems.length} items low stock` : 'All items well stocked'}
                 </div>
               </div>
 
               {/* Metric 4: Customer Satisfaction */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#6b7280', fontWeight: '700', textTransform: 'uppercase' }}>Order Satisfaction</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order Satisfaction</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#22c55e', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <CheckCircle size={20} />
                   </div>
                 </div>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: '#15803d', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--accent-sage)', margin: '0.4rem 0 0.2rem' }}>
                   99.2%
                 </div>
-                <div style={{ fontSize: '0.76rem', color: '#6b7280' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                   Zero return disputes reported
                 </div>
               </div>
@@ -1116,20 +1120,20 @@ export default function AdminDashboardPage() {
             }}>
               {/* Daily Sales Bar Chart */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 borderRadius: '16px',
-                border: '1px solid #e5e7eb',
+                border: '1.5px solid var(--border-subtle)',
                 padding: '1.5rem',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                boxShadow: 'var(--card-shadow)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                       Daily Revenue Performance
                     </h3>
-                    <p style={{ fontSize: '0.76rem', color: '#6b7280', margin: '2px 0 0' }}>Last 7 Days (OMR)</p>
+                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: '2px 0 0' }}>Last 7 Days (OMR)</p>
                   </div>
-                  <span style={{ fontSize: '0.78rem', color: '#800020', fontWeight: '700' }}>Average: OMR 82.500 / day</span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-amber)', fontWeight: '700' }}>Average: OMR 82.500 / day</span>
                 </div>
 
                 {/* Pure CSS Bar Chart */}
@@ -1140,7 +1144,7 @@ export default function AdminDashboardPage() {
                   height: '180px',
                   paddingTop: '1rem',
                   gap: '0.75rem',
-                  borderBottom: '1px solid #e5e7eb'
+                  borderBottom: '1px solid var(--border-subtle)'
                 }}>
                   {[
                     { day: 'Sat', val: 78, amt: '78.500' },
@@ -1152,7 +1156,7 @@ export default function AdminDashboardPage() {
                     { day: 'Fri', val: 110, amt: '110.000' }
                   ].map((bar, idx) => (
                     <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
-                      <span style={{ fontSize: '0.68rem', fontWeight: '700', color: '#800020', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--accent-amber)', marginBottom: '4px' }}>
                         {bar.amt}
                       </span>
                       <div
@@ -1160,13 +1164,13 @@ export default function AdminDashboardPage() {
                           width: '100%',
                           maxWidth: '36px',
                           height: `${(bar.val / 170) * 100}%`,
-                          background: idx === 5 ? '#800020' : 'linear-gradient(180deg, #d4af37 0%, #800020 100%)',
+                          background: idx === 5 ? 'var(--accent-amber)' : 'linear-gradient(180deg, var(--accent-amber) 0%, rgba(234, 179, 8, 0.4) 100%)',
                           borderRadius: '6px 6px 0 0',
                           transition: 'height 0.3s ease'
                         }}
                         title={`OMR ${bar.amt}`}
                       />
-                      <span style={{ fontSize: '0.74rem', color: '#6b7280', marginTop: '6px', fontWeight: '600' }}>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '6px', fontWeight: '600' }}>
                         {bar.day}
                       </span>
                     </div>
@@ -1176,30 +1180,30 @@ export default function AdminDashboardPage() {
 
               {/* Department Sales Breakdown */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 borderRadius: '16px',
-                border: '1px solid #e5e7eb',
+                border: '1.5px solid var(--border-subtle)',
                 padding: '1.5rem',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                boxShadow: 'var(--card-shadow)'
               }}>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1.25rem' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1.25rem' }}>
                   Sales by Category Share
                 </h3>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
                   {[
-                    { name: 'Apparel & Clothing', pct: 44, color: '#800020' },
-                    { name: 'Footwear & Shoes', pct: 22, color: '#b8860b' },
-                    { name: 'Books & Stationery', pct: 18, color: '#1e7e34' },
-                    { name: 'Bags & Luggage', pct: 10, color: '#0b5ed7' },
-                    { name: 'Dining, Wellness & Tech Gear', pct: 6, color: '#d37300' }
+                    { name: 'Apparel & Clothing', pct: 44, color: 'var(--accent-amber)' },
+                    { name: 'Footwear & Shoes', pct: 22, color: 'var(--accent-sage)' },
+                    { name: 'Books & Stationery', pct: 18, color: '#38bdf8' },
+                    { name: 'Bags & Luggage', pct: 10, color: '#f59e0b' },
+                    { name: 'Dining, Wellness & Tech Gear', pct: 6, color: '#ec4899' }
                   ].map((cat, idx) => (
                     <div key={idx}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>
-                        <span style={{ color: '#374151' }}>{cat.name}</span>
+                        <span style={{ color: 'var(--text-primary)' }}>{cat.name}</span>
                         <span style={{ color: cat.color }}>{cat.pct}%</span>
                       </div>
-                      <div style={{ width: '100%', height: '8px', backgroundColor: '#f3f4f6', borderRadius: '9999px', overflow: 'hidden' }}>
+                      <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-input)', borderRadius: '9999px', overflow: 'hidden' }}>
                         <div style={{ width: `${cat.pct}%`, height: '100%', backgroundColor: cat.color, borderRadius: '9999px' }} />
                       </div>
                     </div>
@@ -1210,19 +1214,19 @@ export default function AdminDashboardPage() {
 
             {/* Recent Orders Snapshot */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
-              border: '1px solid #e5e7eb',
+              border: '1.5px solid var(--border-subtle)',
               padding: '1.5rem',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              boxShadow: 'var(--card-shadow)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Recent Customer Orders
                 </h3>
                 <button
                   onClick={() => setActiveTab('orders')}
-                  style={{ background: 'none', border: 'none', color: '#800020', fontWeight: '700', fontSize: '0.85rem', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--accent-amber)', fontWeight: '800', fontSize: '0.85rem', cursor: 'pointer' }}
                 >
                   View All Orders →
                 </button>
@@ -1231,7 +1235,7 @@ export default function AdminDashboardPage() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb', color: '#4b5563' }}>
+                    <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '2px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                       <th style={{ padding: '0.75rem 1rem' }}>Order Ref</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Customer</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Items Summary</th>
@@ -1243,15 +1247,15 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody>
                     {orders.slice(0, 4).map((o) => (
-                      <tr key={o.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: '800', color: '#800020' }}>
+                      <tr key={o.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '0.85rem 1rem', fontWeight: '800', color: 'var(--accent-amber)' }}>
                           #{o.orderNumber}
                         </td>
                         <td style={{ padding: '0.85rem 1rem' }}>
-                          <div style={{ fontWeight: '700', color: '#111827' }}>{o.customerName}</div>
-                          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{o.customerPhone}</div>
+                          <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{o.customerName}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{o.customerPhone}</div>
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#4b5563' }}>
+                        <td style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)' }}>
                           {o.itemsSummary}
                         </td>
                         <td style={{ padding: '0.85rem 1rem' }}>
@@ -1319,11 +1323,12 @@ export default function AdminDashboardPage() {
         {/* ============================================================== */}
         {activeTab === 'orders' && (
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '16px',
-            border: '1px solid #e5e7eb',
+            border: '1.5px solid var(--border-subtle)',
             padding: '1.5rem',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--card-shadow)',
+            color: 'var(--text-primary)'
           }}>
             <div style={{
               display: 'flex',
@@ -1334,17 +1339,17 @@ export default function AdminDashboardPage() {
               marginBottom: '1.5rem'
             }}>
               <div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#800020', margin: 0 }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                   Orders Fulfillment & Tracking
                 </h2>
-                <p style={{ fontSize: '0.78rem', color: '#6b7280', margin: '3px 0 0' }}>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '3px 0 0' }}>
                   Manage payment statuses, delivery confirmations, and dispatch notes.
                 </p>
               </div>
 
               {/* Order Search Input */}
               <div style={{ position: 'relative', width: '280px' }}>
-                <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
                 <input
                   type="text"
                   placeholder="Search order ref, customer, phone..."
@@ -1353,9 +1358,11 @@ export default function AdminDashboardPage() {
                   style={{
                     width: '100%',
                     padding: '0.5rem 0.75rem 0.5rem 2.25rem',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '8px',
-                    fontSize: '0.82rem'
+                    fontSize: '0.82rem',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
@@ -1599,31 +1606,33 @@ export default function AdminDashboardPage() {
             
             {/* Header Description */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
               padding: '1.5rem',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              border: '1.5px solid var(--border-subtle)',
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: '#800020', margin: '0 0 0.35rem' }}>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0 0 0.35rem' }}>
                 Unified Payment & Merchant Payout Settings
               </h2>
-              <p style={{ fontSize: '0.86rem', color: '#6b7280', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
                 Configure customer checkout payment options, payment gateway API keys, and link the shop owner's bank account or debit card to fetch income and manage wallet payouts.
               </p>
             </div>
 
             {/* ── SECTION 1: CUSTOMER CHECKOUT SETTINGS ── */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
               padding: '1.75rem',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              border: '1.5px solid var(--border-subtle)',
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.75rem' }}>
-                <CreditCard size={20} color="#800020" />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
+                <CreditCard size={20} color="var(--accent-amber)" />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Section 1: Customer Checkout Settings
                 </h3>
               </div>
@@ -1815,16 +1824,17 @@ export default function AdminDashboardPage() {
 
             {/* ── SECTION 2: SHOP OWNER PAYOUT ACCOUNT & WALLET (FETCH INCOME) ── */}
             <div style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-surface)',
               borderRadius: '16px',
               padding: '1.75rem',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              border: '1.5px solid var(--border-subtle)',
+              boxShadow: 'var(--card-shadow)',
+              color: 'var(--text-primary)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Landmark size={20} color="#800020" />
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#111827', margin: 0 }}>
+                  <Landmark size={20} color="var(--accent-amber)" />
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Section 2: Shop Owner Payout Account & Live Wallet (Fetch Income)
                   </h3>
                 </div>
@@ -2142,11 +2152,12 @@ export default function AdminDashboardPage() {
         {/* ============================================================== */}
         {activeTab === 'inventory' && (
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '16px',
-            border: '1px solid #ebdada',
+            border: '1.5px solid var(--border-subtle)',
             padding: '1.5rem',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--card-shadow)',
+            color: 'var(--text-primary)'
           }}>
             {/* Top Toolbar */}
             <div style={{
@@ -2156,7 +2167,7 @@ export default function AdminDashboardPage() {
               flexWrap: 'wrap',
               gap: '1rem',
               marginBottom: '1.5rem',
-              borderBottom: '1.5px solid #f3e8eb',
+              borderBottom: '1.5px solid var(--border-subtle)',
               paddingBottom: '1.25rem'
             }}>
               <div>
@@ -2532,18 +2543,19 @@ export default function AdminDashboardPage() {
         {/* ============================================================== */}
         {activeTab === 'categories' && (
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '16px',
-            border: '1px solid #ebdada',
+            border: '1.5px solid var(--border-subtle)',
             padding: '1.5rem',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--card-shadow)',
+            color: 'var(--text-primary)'
           }}>
-            <div style={{ marginBottom: '1.5rem', borderBottom: '1.5px solid #f3e8eb', paddingBottom: '1rem' }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: '#9E2A2B', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Grid size={22} color="#9E2A2B" />
+            <div style={{ marginBottom: '1.5rem', borderBottom: '1.5px solid var(--border-subtle)', paddingBottom: '1rem' }}>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Grid size={22} color="var(--accent-amber)" />
                 <span>All 11 Store Product Categories</span>
               </h2>
-              <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '4px 0 0' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
                 Manage category permissions, monitor items per department, and inspect stock distributions.
               </p>
             </div>
@@ -2658,19 +2670,20 @@ export default function AdminDashboardPage() {
         {/* ============================================================== */}
         {activeTab === 'customer_carts' && (
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '16px',
-            border: '1px solid #e5e7eb',
+            border: '1.5px solid var(--border-subtle)',
             padding: '1.5rem',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--card-shadow)',
+            color: 'var(--text-primary)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#800020', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <ShoppingBag size={22} color="#800020" />
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <ShoppingBag size={22} color="var(--accent-amber)" />
                   <span>{isRTL ? 'سلات تسوق العملاء النشطة (كل العملاء)' : 'Active Customer Carts (All Users)'}</span>
                 </h2>
-                <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: '#6b7280' }}>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                   {isRTL
                     ? 'هذه الميزة حصرية للمسؤول فقط لمتابعة ما يضيفه كل عميل في سلته لحظياً.'
                     : 'Exclusive Administrator View: Track every customer\'s real-time cart contents and item choices.'}
@@ -2812,11 +2825,12 @@ export default function AdminDashboardPage() {
         {/* ============================================================== */}
         {activeTab === 'customers' && (
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-surface)',
             borderRadius: '16px',
-            border: '1px solid #e5e7eb',
+            border: '1.5px solid var(--border-subtle)',
             padding: '1.5rem',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--card-shadow)',
+            color: 'var(--text-primary)'
           }}>
             {/* Header with Title, Search, and + Add Customer Button */}
             <div style={{
@@ -2828,10 +2842,10 @@ export default function AdminDashboardPage() {
               marginBottom: '1.5rem'
             }}>
               <div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#800020', margin: 0 }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0 }}>
                   Customer Accounts Directory
                 </h2>
-                <p style={{ fontSize: '0.82rem', color: '#6b7280', margin: '4px 0 0' }}>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
                   Live synchronized directory of registered customers with active status.
                 </p>
               </div>
@@ -3232,88 +3246,88 @@ export default function AdminDashboardPage() {
             }}>
               {/* Card 1: Gross Sales */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.76rem', color: '#6b7280', fontWeight: '800', textTransform: 'uppercase' }}>Gross Sales Revenue</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#fdf2f4', color: '#800020', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', fontWeight: '800', textTransform: 'uppercase' }}>Gross Sales Revenue</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--accent-amber-subtle)', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <DollarSign size={20} />
                   </div>
                 </div>
-                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#800020', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.4rem 0 0.2rem' }}>
                   OMR {treasuryMetrics.grossSales}
                 </div>
-                <span style={{ fontSize: '0.78rem', color: '#6b7280' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   Total sales from shop selling items ({orders.length} orders)
                 </span>
               </div>
 
               {/* Card 2: On-Hold Funds */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: parseFloat(treasuryMetrics.heldFunds) > 0 ? '1.5px solid #fca5a5' : '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                borderRadius: '16px',
+                border: parseFloat(treasuryMetrics.heldFunds) > 0 ? '1.5px solid rgba(239, 68, 68, 0.4)' : '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.76rem', color: '#dc2626', fontWeight: '800', textTransform: 'uppercase' }}>On-Hold Store Money</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.76rem', color: '#ef4444', fontWeight: '800', textTransform: 'uppercase' }}>On-Hold Store Money</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Lock size={19} />
                   </div>
                 </div>
-                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#dc2626', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#ef4444', margin: '0.4rem 0 0.2rem' }}>
                   OMR {treasuryMetrics.heldFunds}
                 </div>
-                <span style={{ fontSize: '0.78rem', color: '#b91c1c' }}>
+                <span style={{ fontSize: '0.78rem', color: '#f87171' }}>
                   {treasuryMetrics.masterHold ? 'Entire store revenue frozen' : 'Held under Admin review policy'}
                 </span>
               </div>
 
               {/* Card 3: Cleared / Available For Payout */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.76rem', color: '#16a34a', fontWeight: '800', textTransform: 'uppercase' }}>Available Balance</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--accent-sage)', fontWeight: '800', textTransform: 'uppercase' }}>Available Balance</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--accent-sage-subtle)', color: 'var(--accent-sage)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Wallet size={19} />
                   </div>
                 </div>
-                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#16a34a', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--accent-sage)', margin: '0.4rem 0 0.2rem' }}>
                   OMR {treasuryMetrics.availableForWithdrawal}
                 </div>
-                <span style={{ fontSize: '0.78rem', color: '#15803d' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--accent-sage)' }}>
                   Cleared and ready for bank withdrawal
                 </span>
               </div>
 
               {/* Card 4: Total Settled */}
               <div style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--bg-surface)',
                 padding: '1.4rem',
-                borderRadius: '14px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+                borderRadius: '16px',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--card-shadow)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.76rem', color: '#4b5563', fontWeight: '800', textTransform: 'uppercase' }}>Settled to Bank</span>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#f1f5f9', color: '#334155', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', fontWeight: '800', textTransform: 'uppercase' }}>Settled to Bank</span>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--bg-surface-elevated)', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Landmark size={19} />
                   </div>
                 </div>
-                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#1e293b', margin: '0.4rem 0 0.2rem' }}>
+                <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.4rem 0 0.2rem' }}>
                   OMR {treasuryMetrics.totalWithdrawn}
                 </div>
-                <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   {treasuryMetrics.payouts.length} successful payouts transferred
                 </span>
               </div>
@@ -3710,6 +3724,9 @@ export default function AdminDashboardPage() {
         {activeTab === 'notifications' && (
           <AdminNotificationCenter />
         )}
+
+          </main>
+        </div>
 
         {/* ============================================================== */}
         {/* MODAL: HOLD STORE MONEY / ORDER FUNDS                          */}
