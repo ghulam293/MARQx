@@ -480,10 +480,7 @@ export default function Header() {
                                 key={notif.id}
                                 onClick={() => {
                                   markAsRead(notif.id);
-                                  if (notif.url) {
-                                    setNotificationsOpen(false);
-                                    navigate(notif.url);
-                                  }
+                                  setNotificationsOpen(false);
                                 }}
                                 style={{
                                   padding: '0.75rem 1rem',
@@ -684,10 +681,7 @@ export default function Header() {
                             key={notif.id}
                             onClick={() => {
                               markAsRead(notif.id);
-                              if (notif.url) {
-                                setNotificationsOpen(false);
-                                navigate(notif.url);
-                              }
+                              setNotificationsOpen(false);
                             }}
                             style={{
                               padding: '0.75rem 1rem',

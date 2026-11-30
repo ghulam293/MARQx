@@ -19,7 +19,6 @@ const DEFAULT_NOTIFICATIONS = [
     messageAr: 'يمكنك الآن متابعة حالة وتوصيل شحنتك لحظة بلحظة في صلالة وسلطنة عمان.',
     time: 'Just now',
     isRead: false,
-    url: '/track-order',
     type: 'SYSTEM'
   },
   {
@@ -30,7 +29,6 @@ const DEFAULT_NOTIFICATIONS = [
     messageAr: 'تتوفر الآن قمصان البولو المدرسية الرسمية والحقائب وكتب كامبريدج.',
     time: '2 hours ago',
     isRead: false,
-    url: '/uniforms',
     type: 'CATALOG'
   }
 ];
@@ -41,7 +39,10 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length >= 2) return parsed;
+      }
     } catch (_) {}
     return DEFAULT_NOTIFICATIONS;
   });
@@ -176,7 +177,10 @@ export function NotificationProvider({ children }) {
 
   // Clear all
   const clearAllNotifications = useCallback(() => {
-    setNotifications([]);
+    setNotifications((prev) => {
+      const base = prev && prev.length >= 2 ? prev : DEFAULT_NOTIFICATIONS;
+      return base.map((n) => ({ ...n, isRead: true }));
+    });
   }, []);
 
   // Unread count
