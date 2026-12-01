@@ -45,59 +45,59 @@ export default function App() {
         <CartProvider>
           <NotificationProvider>
             <div className="app-layout" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            {/* Main Header */}
-            <Header />
+              {/* Main Header */}
+              <Header />
 
-            {/* Router Content */}
-            <main style={{ flex: 1 }}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/home" element={<Navigate to="/" replace />} />
-                <Route path="/uniforms" element={<UniformsPage />} />
-                <Route path="/shop" element={<UniformsPage />} />
-                <Route path="/product" element={<ProductDetailPage />} />
-                <Route path="/product/:id" element={<ProductDetailPage />} />
-                {/* Protected Routes: Cart, Orders, Tracking strictly require login */}
-                <Route
-                  path="/cart"
-                  element={
-                    <RequireAuth message="Please log in to open your shopping cart.">
-                      <CartPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/admin" element={<AdminDashboardPage />} />
-                <Route
-                  path="/my-orders"
-                  element={
-                    <RequireAuth message="Please log in to view your orders.">
-                      <MyOrdersPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route
-                  path="/track-order"
-                  element={
-                    <RequireAuth message="Please log in to track your orders.">
-                      <TrackOrderPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="*" element={<HomePage />} />
-              </Routes>
-            </main>
+              {/* Router Content */}
+              <main style={{ flex: 1 }}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/home" element={<Navigate to="/" replace />} />
+                  <Route path="/uniforms" element={<UniformsPage />} />
+                  <Route path="/shop" element={<UniformsPage />} />
+                  <Route path="/product" element={<ProductDetailPage />} />
+                  <Route path="/product/:id" element={<ProductDetailPage />} />
+                  {/* Protected Routes: Cart, Orders, Tracking strictly require login */}
+                  <Route
+                    path="/cart"
+                    element={
+                      <RequireAuth message="Please log in to open your shopping cart.">
+                        <CartPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  <Route
+                    path="/my-orders"
+                    element={
+                      <RequireAuth message="Please log in to view your orders.">
+                        <MyOrdersPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/track-order"
+                    element={
+                      <RequireAuth message="Please log in to track your orders.">
+                        <TrackOrderPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="*" element={<HomePage />} />
+                </Routes>
+              </main>
 
-            {/* Main Footer */}
-            <Footer />
+              {/* Main Footer */}
+              <Footer />
 
-            {/* Native Mobile App Bottom Navigation Bar */}
-            <BottomNavBar />
-          </div>
-        </NotificationProvider>
-      </CartProvider>
-    </AuthProvider>
-  </ThemeProvider>
+              {/* Native Mobile App Bottom Navigation Bar */}
+              <BottomNavBar />
+            </div>
+          </NotificationProvider>
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
