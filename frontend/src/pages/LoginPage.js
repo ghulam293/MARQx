@@ -221,18 +221,19 @@ export default function LoginPage() {
         {/* Location state message */}
         {location.state?.message && !error && !lockState && (
           <div style={{
-            backgroundColor: '#fef3c7',
-            border: '1px solid #fde68a',
+            backgroundColor: 'var(--accent-amber-subtle)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '10px',
             padding: '0.75rem 1rem',
             display: 'flex',
             alignItems: 'center',
             gap: '0.65rem',
             marginBottom: '1.25rem',
-            color: '#92400e',
-            fontSize: '0.85rem'
+            color: 'var(--text-primary)',
+            fontSize: '0.85rem',
+            fontWeight: '600'
           }}>
-            <Lock size={18} style={{ color: '#b45309', flexShrink: 0 }} />
+            <Lock size={18} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
             <span>{location.state.message}</span>
           </div>
         )}

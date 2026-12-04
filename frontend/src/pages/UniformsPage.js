@@ -209,39 +209,6 @@ export default function UniformsPage() {
               {filteredProducts.length} {isRTL ? 'منتجات متوفرة للطلب الفوري' : 'products available for instant order'}
             </p>
           </div>
-
-          {/* Quick Login Bar if Unauthenticated */}
-          {!isAuthenticated && (
-            <div style={{
-              backgroundColor: 'var(--accent-amber-subtle)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '10px',
-              padding: '0.65rem 0.95rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              fontSize: '0.82rem'
-            }}>
-              <Lock size={16} color="var(--accent-amber)" />
-              <span style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-                {isRTL ? 'تسجيل الدخول مطلوب للشراء' : 'Login required to checkout'}
-              </span>
-              <Link
-                to="/login"
-                style={{
-                  backgroundColor: 'var(--accent-amber)',
-                  color: '#1C1B1A',
-                  textDecoration: 'none',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: '6px',
-                  fontWeight: '800',
-                  fontSize: '0.76rem'
-                }}
-              >
-                {isRTL ? 'تسجيل الدخول' : 'Sign In'}
-              </Link>
-            </div>
-          )}
         </div>
       </div>
 
@@ -518,8 +485,6 @@ export default function UniformsPage() {
                     >
                       {addedItem === prod.id ? (
                         <Check size={16} />
-                      ) : !isAuthenticated ? (
-                        <Lock size={15} />
                       ) : (
                         <ShoppingCart size={15} />
                       )}

@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   RefreshCw,
   Lock,
-  User,
   ArrowRight,
   ChevronRight
 } from 'lucide-react';
@@ -445,7 +444,6 @@ export default function ProductDetailPage() {
   const [selectedSize, setSelectedSize] = useState(product?.defaultSize || (product?.sizes && product.sizes[0]) || 'Standard');
   const [quantity, setQuantity] = useState(1);
   const [activeThumb, setActiveThumb] = useState(0);
-  const [added, setAdded] = useState(false);
 
   // Update selected size and reset thumbnail when navigating between products
   useEffect(() => {
@@ -462,27 +460,13 @@ export default function ProductDetailPage() {
     return productsList.filter(p => p.id !== product?.id).slice(0, 6);
   }, [productsList, product?.id]);
 
-  const handleAddCurrent = () => {
-    addToCart(
-      {
-        id: product.id,
-        sku: product.sku,
-        name_en: product.nameEn,
-        name_ar: product.nameAr,
-        base_price: product.price,
-        image: product.images[0]
-      },
-      selectedSize,
-      quantity
-    );
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
-  };
-
   const handleBuyNow = () => {
     if (!isAuthenticated) {
       navigate('/login', {
-        state: { from: { pathname: '/cart' }, message: isRTL ? 'يرجى تسجيل الدخول أولاً لإتمام الشراء.' : 'Please log in to purchase.' }
+        state: {
+          from: { pathname: `/product/${product.id}` },
+          message: isRTL ? 'يرجى تسجيل الدخول أولاً لإتمام الشراء.' : 'Please log in to purchase.'
+        }
       });
       return;
     }
@@ -497,6 +481,31 @@ export default function ProductDetailPage() {
       },
       selectedSize,
       quantity
+    );
+    navigate('/cart');
+  };
+
+  const handleBuyRecommended = (rec) => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: { pathname: `/product/${rec.id}` },
+          message: isRTL ? 'يرجى تسجيل الدخول أولاً لإتمام الشراء.' : 'Please log in to purchase.'
+        }
+      });
+      return;
+    }
+    addToCart(
+      {
+        id: rec.id,
+        sku: rec.sku,
+        name_en: rec.nameEn,
+        name_ar: rec.nameAr,
+        base_price: rec.price,
+        image: rec.images[0]
+      },
+      rec.defaultSize,
+      1
     );
     navigate('/cart');
   };
@@ -681,147 +690,29 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Login Required Notice */}
-            {!isAuthenticated && (
-              <div style={{
-                backgroundColor: 'var(--accent-amber-subtle)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '10px',
-                padding: '0.85rem 1rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '0.65rem',
-                marginBottom: '1.25rem',
-                color: 'var(--text-primary)',
-                fontSize: '0.86rem'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Lock size={16} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
-                  <span style={{ fontWeight: '600' }}>
-                    {isRTL
-                      ? 'شراء المنتجات يتطلب تسجيل الدخول أولاً.'
-                      : 'Customer login is required to purchase items.'}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Link
-                    to="/login"
-                    state={{ from: { pathname: `/product/${product.id}` }, message: isRTL ? 'يرجى تسجيل الدخول أولاً لإتمام الشراء والطلب.' : 'Please log in to purchase and place an order.' }}
-                    style={{
-                      backgroundColor: 'var(--accent-amber)',
-                      color: '#1C1B1A',
-                      padding: '0.4rem 0.85rem',
-                      borderRadius: '6px',
-                      fontSize: '0.8rem',
-                      fontWeight: '800',
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem'
-                    }}
-                  >
-                    <User size={14} />
-                    <span>{isRTL ? 'تسجيل الدخول للمتابعة' : 'Sign In to Proceed'}</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons: Add to Cart, Buy Now & Wishlist */}
-            <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', marginBottom: '2.5rem' }}>
-              {isAuthenticated ? (
-                <>
-                  <button
-                    onClick={handleAddCurrent}
-                    style={{
-                      flex: 1,
-                      minWidth: '160px',
-                      padding: '0.85rem 1.25rem',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '800',
-                      backgroundColor: added ? 'var(--accent-sage)' : 'var(--accent-amber)',
-                      color: '#1C1B1A',
-                      border: 'none',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
-                    }}
-                  >
-                    <ShoppingCart size={18} />
-                    <span>{added ? (isRTL ? 'تمت الإضافة!' : 'Added!') : (isRTL ? 'إضافة إلى السلة' : 'Add to Cart')}</span>
-                  </button>
-                  <button
-                    onClick={handleBuyNow}
-                    style={{
-                      flex: 1,
-                      minWidth: '160px',
-                      padding: '0.85rem 1.25rem',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '800',
-                      backgroundColor: 'var(--accent-amber-hover)',
-                      color: '#ffffff',
-                      border: 'none',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      boxShadow: '0 2px 8px rgba(180, 83, 9, 0.3)'
-                    }}
-                  >
-                    <span>{isRTL ? 'شراء الآن مباشرة' : 'Buy Now'}</span>
-                    <ArrowRight size={17} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={() => navigate('/login', { state: { from: { pathname: `/product/${product.id}` }, message: isRTL ? 'يرجى تسجيل الدخول أولاً لإتمام الشراء والطلب.' : 'Please log in to purchase and place an order.' } })}
-                  style={{
-                    flex: 1,
-                    minWidth: '220px',
-                    padding: '0.85rem 1.5rem',
-                    borderRadius: '8px',
-                    fontSize: '0.96rem',
-                    fontWeight: '800',
-                    backgroundColor: 'var(--accent-amber)',
-                    color: '#1C1B1A',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.5rem'
-                  }}
-                >
-                  <Lock size={18} />
-                  <span>{isRTL ? 'تسجيل الدخول مطلوب للشراء' : 'Login Required to Buy'}</span>
-                </button>
-              )}
-
+            {/* Action Button: Buy */}
+            <div style={{ display: 'flex', marginBottom: '2.5rem' }}>
               <button
-                onClick={() => toggleWishlist(product)}
+                onClick={handleBuyNow}
                 style={{
+                  flex: 1,
+                  padding: '0.9rem 1.5rem',
+                  borderRadius: '8px',
+                  fontSize: '0.98rem',
+                  fontWeight: '800',
+                  backgroundColor: 'var(--accent-amber)',
+                  color: '#1C1B1A',
+                  border: 'none',
+                  cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
+                  justifyContent: 'center',
                   gap: '0.5rem',
-                  padding: '0.85rem 1.25rem',
-                  borderRadius: '8px',
-                  border: '1.5px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: isInWishlist(product.id) ? '#dc2626' : 'var(--text-primary)',
-                  fontWeight: '700',
-                  cursor: 'pointer'
+                  boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
                 }}
               >
-                <Heart size={18} fill={isInWishlist(product.id) ? '#dc2626' : 'none'} color={isInWishlist(product.id) ? '#dc2626' : 'var(--text-secondary)'} />
-                <span>{isInWishlist(product.id) ? (isRTL ? 'في المفضلة' : 'Saved') : (isRTL ? 'المفضلة' : 'Wishlist')}</span>
+                <ShoppingCart size={18} />
+                <span>{isRTL ? 'شراء' : 'Buy'}</span>
               </button>
             </div>
 
@@ -900,7 +791,7 @@ export default function ProductDetailPage() {
                 </div>
 
                 <button
-                  onClick={() => addToCart({ id: rec.id, sku: rec.sku, name_en: rec.nameEn, base_price: rec.price, image: rec.images[0] }, rec.defaultSize, 1)}
+                  onClick={() => handleBuyRecommended(rec)}
                   style={{
                     width: '100%',
                     padding: '0.45rem',
@@ -919,7 +810,7 @@ export default function ProductDetailPage() {
                   }}
                 >
                   <ShoppingCart size={13} />
-                  <span>Add to Cart</span>
+                  <span>{isRTL ? 'شراء' : 'Buy'}</span>
                 </button>
               </div>
             ))}
