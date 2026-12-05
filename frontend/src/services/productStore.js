@@ -2,7 +2,7 @@
 // Supports Multi-Category E-Commerce (Apparel, Footwear, Electronics, Home, Beauty, Groceries, etc.),
 // Dynamic Admin Category Creation/Editing/Deletion, and Category-Specific Product Statements & Specs.
 
-export const DEFAULT_STORE_CATEGORIES = [
+const BASE_STORE_CATEGORIES = [
   {
     id: 'apparel',
     aliases: ['school-uniforms', 'boys-trousers', 'girls-skirts', 'uniforms'],
@@ -269,6 +269,45 @@ export const DEFAULT_STORE_CATEGORIES = [
   }
 ];
 
+// Builds a marketplace-style category (Daraz / Temu style departments)
+const mkCat = (number, id, group, icon, nameEn, nameAr, tagEn, tagAr, image, statementEn, optionLabelEn, defaultOptions, presets) => ({
+  id,
+  aliases: [],
+  number,
+  nameEn,
+  nameAr,
+  group,
+  icon,
+  tagEn,
+  tagAr,
+  image,
+  statementEn,
+  statementAr: statementEn,
+  optionLabelEn,
+  optionLabelAr: optionLabelEn,
+  defaultOptions,
+  optionPresets: presets.map((v) => ({ label: v, value: v })),
+  exampleNameEn: `e.g. Premium ${nameEn} Item`,
+  exampleNameAr: `مثال: منتج ${nameAr}`
+});
+
+const EXTRA_STORE_CATEGORIES = [
+  mkCat(12, 'mobiles-tablets', 'TECH_SPORTS', '📱', 'Mobiles & Tablets', 'الهواتف والأجهزة اللوحية', 'Mobiles', 'الهواتف', '/products/electronics-mobile-accessories.jpg', 'Smartphones, tablets, cases & accessories — specify storage, color or model.', 'Storage / Color', '64GB, 128GB, 256GB', ['64GB, 128GB, 256GB', 'Black, Silver, Gold']),
+  mkCat(13, 'computers-gaming', 'TECH_SPORTS', '💻', 'Computers & Gaming', 'الحواسيب والألعاب', 'Computers', 'الحواسيب', '/products/electronics-mobile-accessories.jpg', 'Laptops, monitors, keyboards, consoles & gaming gear — specify RAM, storage or model.', 'Spec / Model', '8GB / 256GB, 16GB / 512GB', ['8GB / 256GB, 16GB / 512GB', 'Standard']),
+  mkCat(14, 'mens-fashion', 'FASHION', '👔', "Men's Fashion", 'أزياء الرجال', "Men", 'رجالي', '/products/polo-shirt-front.jpg', "Shirts, trousers, thobes & men's wear — specify clothing size.", 'Clothing Size', 'S, M, L, XL, XXL', ['S, M, L, XL, XXL', '30, 32, 34, 36, 38']),
+  mkCat(15, 'womens-fashion', 'FASHION', '👗', "Women's Fashion", 'أزياء النساء', 'Women', 'نسائي', '/products/girls-gray-skirt.jpg', "Dresses, abayas, skirts & women's wear — specify clothing size.", 'Clothing Size', 'XS, S, M, L, XL', ['XS, S, M, L, XL', 'Free Size']),
+  mkCat(16, 'jewelry-beauty-acc', 'FASHION', '💍', 'Jewelry & Accessories', 'المجوهرات والإكسسوارات', 'Jewelry', 'المجوهرات', '/products/school-accessories-set.jpg', 'Rings, necklaces, bracelets & fashion accessories — specify size or finish.', 'Size / Finish', 'Small, Medium, Large', ['Small, Medium, Large', 'Standard']),
+  mkCat(17, 'home-appliances', 'HOME_LIVING', '🔌', 'Home Appliances', 'الأجهزة المنزلية', 'Appliances', 'الأجهزة', '/products/household-daily-essentials.jpg', 'Kitchen & home appliances — specify model, capacity or power.', 'Model / Capacity', 'Standard, Large', ['Standard, Large', '1L, 2L, 5L']),
+  mkCat(18, 'furniture-decor', 'HOME_LIVING', '🛋️', 'Furniture & Decor', 'الأثاث والديكور', 'Furniture', 'الأثاث', '/products/household-daily-essentials.jpg', 'Furniture, lighting, rugs & home decor — specify size or color.', 'Size / Color', 'Small, Medium, Large', ['Small, Medium, Large', 'Standard']),
+  mkCat(19, 'garden-outdoor', 'HOME_LIVING', '🌿', 'Garden & Outdoor', 'الحدائق والأماكن الخارجية', 'Garden', 'الحدائق', '/products/travel-outdoor-accessories.jpg', 'Plants, garden tools, camping & outdoor gear — specify size or pack.', 'Size / Pack', 'Standard, Large', ['Standard, Large', 'Single, 3-Pack']),
+  mkCat(20, 'baby-kids', 'BABY_PETS', '🍼', 'Baby & Kids', 'الأطفال والرضع', 'Baby', 'الأطفال', '/products/toys-educational-products.jpg', 'Baby care, kids clothing, strollers & feeding — specify age or size.', 'Age / Size', '0-6M, 6-12M, 1-3Y', ['0-6M, 6-12M, 1-3Y', 'Standard']),
+  mkCat(21, 'pets', 'BABY_PETS', '🐾', 'Pet Supplies', 'مستلزمات الحيوانات', 'Pets', 'الحيوانات', '/products/gifts-art-craft.jpg', 'Pet food, toys, beds & accessories — specify weight or size.', 'Weight / Size', '500g, 1kg, 5kg', ['500g, 1kg, 5kg', 'Small, Medium, Large']),
+  mkCat(22, 'automotive', 'AUTO_TOOLS', '🚗', 'Automotive & Motorbike', 'السيارات والدراجات', 'Auto', 'السيارات', '/products/travel-outdoor-accessories.jpg', 'Car care, accessories, tyres & motorbike gear — specify fit or size.', 'Fit / Size', 'Universal, Standard', ['Universal, Standard', 'Small, Medium, Large']),
+  mkCat(23, 'tools-hardware', 'AUTO_TOOLS', '🛠️', 'Tools & Hardware', 'الأدوات والمعدات', 'Tools', 'الأدوات', '/products/fitness-sports-equipment.jpg', 'Power tools, hand tools & hardware — specify set or size.', 'Set / Size', 'Single, Set of 10', ['Single, Set of 10', 'Standard'])
+];
+
+export const DEFAULT_STORE_CATEGORIES = [...BASE_STORE_CATEGORIES, ...EXTRA_STORE_CATEGORIES];
+
 export const STORE_TEMPLATE_IMAGES = [
   { label: 'Apparel / Shirt', url: '/products/polo-shirt-front.jpg', category: 'apparel' },
   { label: 'Trousers / Pants', url: '/products/boys-gray-trousers.jpg', category: 'apparel' },
@@ -295,10 +334,13 @@ export const CATEGORY_GROUPS = [
   { id: 'HOME_LIVING', labelEn: 'Home & Living', labelAr: 'المنزل والمعيشة' },
   { id: 'BEAUTY_HEALTH', labelEn: 'Beauty & Health', labelAr: 'الجمال والصحة' },
   { id: 'STUDY_KIDS', labelEn: 'Books, Kids & Gifts', labelAr: 'الكتب والأطفال والهدايا' },
+  { id: 'BABY_PETS', labelEn: 'Baby & Pets', labelAr: 'الأطفال والحيوانات' },
+  { id: 'AUTO_TOOLS', labelEn: 'Automotive & Tools', labelAr: 'السيارات والأدوات' },
   { id: 'CUSTOM', labelEn: 'Other Categories', labelAr: 'فئات أخرى' }
 ];
 
-const CATEGORIES_STORAGE_KEY = 'shop_store_categories_v1';
+const CATEGORIES_STORAGE_KEY = 'shop_store_categories_v2';
+const PREVIOUS_CATEGORIES_KEY = 'shop_store_categories_v1';
 
 // Read all dynamic store categories (default + any admin-created categories)
 export function getStoreCategories() {
@@ -313,8 +355,13 @@ export function getStoreCategories() {
   } catch (err) {
     console.warn('Error reading store categories:', err);
   }
+  // Migrate from v1: keep admin-created custom categories, add the new marketplace defaults
   try {
-    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(DEFAULT_STORE_CATEGORIES));
+    const prev = JSON.parse(localStorage.getItem(PREVIOUS_CATEGORIES_KEY) || '[]');
+    const custom = Array.isArray(prev) ? prev.filter((c) => c && c.isCustom) : [];
+    const merged = [...DEFAULT_STORE_CATEGORIES, ...custom];
+    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(merged));
+    return merged;
   } catch (_) {}
   return DEFAULT_STORE_CATEGORIES;
 }

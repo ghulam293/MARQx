@@ -284,6 +284,74 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════
           VIEW SWITCHER & STATUS BAR
          ══════════════════════════════════════════════════════════════════ */}
+      {/* Marketplace hero: promo banner + circular category icons (Daraz / Temu style) */}
+      <div style={{ maxWidth: '1360px', margin: '0.75rem auto 0', padding: '0 0.85rem' }}>
+        <Link
+          to="/uniforms"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            textDecoration: 'none',
+            background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
+            color: '#fff',
+            borderRadius: '14px',
+            padding: '0.95rem 1.15rem',
+            marginBottom: '0.85rem',
+            boxShadow: '0 4px 14px rgba(217, 119, 6, 0.3)'
+          }}
+        >
+          <div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.72rem', fontWeight: '900', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.95 }}>
+              <Flame size={14} />
+              <span>{isRTL ? 'عروض مميزة' : 'Mega Deals'}</span>
+            </div>
+            <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.5rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
+              {isRTL ? 'تسوق كل الفئات بأفضل الأسعار' : 'Shop every category at the best prices'}
+            </div>
+            <div style={{ fontSize: '0.78rem', opacity: 0.92, marginTop: '2px' }}>
+              {isRTL ? 'توصيل مجاني • دفع عند الاستلام' : 'Free shipping • Cash on delivery'}
+            </div>
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', backgroundColor: '#fff', color: '#B45309', fontWeight: '900', fontSize: '0.8rem', padding: '0.5rem 0.9rem', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+            <span>{isRTL ? 'تسوق الآن' : 'Shop Now'}</span>
+            <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+          </span>
+        </Link>
+
+        <div style={{ display: 'flex', gap: '0.85rem', overflowX: 'auto', paddingBottom: '0.5rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
+          {storeCategories.map((c) => {
+            const active = activeCategory === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => { setActiveCategory(active ? 'all' : c.id); setViewMode('feed'); }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0, width: '74px', padding: 0 }}
+              >
+                <span style={{
+                  width: '58px',
+                  height: '58px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1.7rem',
+                  backgroundColor: active ? 'var(--accent-amber)' : 'var(--accent-amber-subtle)',
+                  border: active ? '2px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)'
+                }}>
+                  {c.icon}
+                </span>
+                <span style={{ fontSize: '0.68rem', fontWeight: active ? '800' : '600', color: active ? 'var(--accent-amber)' : 'var(--text-primary)', textAlign: 'center', lineHeight: 1.2, maxWidth: '74px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                  {isRTL ? (c.tagAr || c.nameAr) : (c.tagEn || c.nameEn)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div style={{ maxWidth: '1360px', margin: '0.65rem auto 0.4rem', padding: '0 0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
