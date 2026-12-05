@@ -4,13 +4,15 @@ import { ShoppingCart, Heart, Filter, ChevronDown, Check, Lock, Sparkles, Search
 import { useCart } from '../context/CartContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
-import { getCatalogProducts } from '../services/productStore.js';
+import { getCatalogProducts, matchesProductCategory, resolveCategoryForProduct } from '../services/productStore.js';
+import useStoreCategories from '../hooks/useStoreCategories.js';
 
 export default function UniformsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const { t, isRTL } = useLanguage();
   const { isAuthenticated } = useAuth();
+  const { categories: storeCategories } = useStoreCategories();
   const navigate = useNavigate();
 
   const [addedItem, setAddedItem] = useState(null);
@@ -29,30 +31,12 @@ export default function UniformsPage() {
     return () => window.removeEventListener('ips-products-updated', handleUpdate);
   }, []);
 
-  // Filtering
+  // Filtering (supports multiple products per category and legacy category slugs)
   const filteredProducts = useMemo(() => {
     return allProducts.filter((product) => {
       // Category match
-      if (selectedCategory !== 'all') {
-        const matchesCategory =
-          product.category === selectedCategory ||
-          product.subCategory === selectedCategory ||
-          (selectedCategory === 'school-uniforms' && (product.category === 'school-uniforms' || product.subCategory === 'boys-trousers' || product.subCategory === 'girls-skirts')) ||
-          (selectedCategory === 'boys-trousers' && product.subCategory === 'boys-trousers') ||
-          (selectedCategory === 'girls-skirts' && product.subCategory === 'girls-skirts') ||
-          (selectedCategory === 'shoes' && (product.category === 'shoes' || product.subCategory === 'shoes')) ||
-          (selectedCategory === 'accessories' && (product.category === 'accessories' || product.subCategory === 'accessories')) ||
-          (selectedCategory === 'stationery-books' && product.category === 'stationery-books') ||
-          (selectedCategory === 'school-bags' && product.category === 'school-bags') ||
-          (selectedCategory === 'lunch-boxes' && product.category === 'lunch-boxes') ||
-          (selectedCategory === 'healthcare' && product.category === 'healthcare') ||
-          (selectedCategory === 'fitness-sports' && product.category === 'fitness-sports') ||
-          (selectedCategory === 'electronics' && product.category === 'electronics') ||
-          (selectedCategory === 'toys-educational' && product.category === 'toys-educational') ||
-          (selectedCategory === 'gifts-craft' && product.category === 'gifts-craft') ||
-          (selectedCategory === 'household' && product.category === 'household') ||
-          (selectedCategory === 'travel-outdoor' && product.category === 'travel-outdoor');
-        if (!matchesCategory) return false;
+      if (selectedCategory !== 'all' && !matchesProductCategory(product, selectedCategory, storeCategories)) {
+        return false;
       }
 
       // Search match
@@ -72,7 +56,7 @@ export default function UniformsPage() {
       if (sortBy === 'price_desc') return b.price - a.price;
       return a.id - b.id;
     });
-  }, [allProducts, selectedCategory, searchQuery, sortBy]);
+  }, [allProducts, selectedCategory, searchQuery, sortBy, storeCategories]);
 
   const handleAddToCart = (product) => {
     if (!isAuthenticated) {
@@ -89,25 +73,16 @@ export default function UniformsPage() {
     setTimeout(() => setAddedItem(null), 1800);
   };
 
-  // Categories list with short labels for mobile horizontal scroll
+  // Store categories (managed by the admin) with labels for the sidebar and mobile tabs
   const categoriesList = useMemo(() => [
     { id: 'all', label: isRTL ? 'جميع المنتجات' : 'All Products', shortLabel: isRTL ? 'الكل' : 'All', image: '/products/polo-shirt-front.jpg' },
-    { id: 'school-uniforms', label: isRTL ? 'الملابس والأزياء' : 'Apparel & Clothing', shortLabel: isRTL ? 'الملابس' : 'Apparel', image: '/products/polo-shirt-front.jpg' },
-    { id: 'boys-trousers', label: isRTL ? 'بناطيل الأولاد' : "Boys' Trousers", shortLabel: isRTL ? 'البناطيل' : 'Trousers', image: '/products/boys-gray-trousers.jpg' },
-    { id: 'girls-skirts', label: isRTL ? 'تنانير البنات' : "Girls' Skirts", shortLabel: isRTL ? 'التنانير' : 'Skirts', image: '/products/girls-gray-skirt.jpg' },
-    { id: 'shoes', label: isRTL ? 'الأحذية الرسمية والجلدية' : 'Footwear', shortLabel: isRTL ? 'الأحذية' : 'Shoes', image: '/products/boys-black-shoes.jpg' },
-    { id: 'accessories', label: isRTL ? 'الإكسسوارات (أحزمة وجوارب)' : 'Belts & Accessories', shortLabel: isRTL ? 'الإكسسوارات' : 'Accessories', image: '/products/school-accessories-set.jpg' },
-    { id: 'school-bags', label: isRTL ? 'الحقائب وحقائب الظهر' : 'Bags & Backpacks', shortLabel: isRTL ? 'الحقائب' : 'Bags', image: '/products/school-bags-accessories.jpg' },
-    { id: 'stationery-books', label: isRTL ? 'الكتب والقرطاسية' : 'Stationery & Books', shortLabel: isRTL ? 'الكتب' : 'Books', image: '/products/cambridge-english-book.jpg' },
-    { id: 'lunch-boxes', label: isRTL ? 'علب الطعام ومطارات المشروبات' : 'Lunch Boxes & Bottles', shortLabel: isRTL ? 'علب الطعام' : 'Lunch Boxes', image: '/products/lunch-boxes-drinkware.jpg' },
-    { id: 'healthcare', label: isRTL ? 'الرعاية الصحية والعناية' : 'Healthcare & Care', shortLabel: isRTL ? 'العناية' : 'Health', image: '/products/healthcare-personal-care.jpg' },
-    { id: 'fitness-sports', label: isRTL ? 'اللياقة والرياضة البدنية' : 'Fitness & Sports', shortLabel: isRTL ? 'الرياضة' : 'Sports', image: '/products/fitness-sports-equipment.jpg' },
-    { id: 'electronics', label: isRTL ? 'الإلكترونيات وملحقات الهاتف' : 'Electronics & Tech', shortLabel: isRTL ? 'الإلكترونيات' : 'Electronics', image: '/products/electronics-mobile-accessories.jpg' },
-    { id: 'toys-educational', label: isRTL ? 'ألعاب الذكاء والتعليم' : 'Toys & Educational', shortLabel: isRTL ? 'الألعاب' : 'Toys', image: '/products/toys-educational.jpg' },
-    { id: 'gifts-craft', label: isRTL ? 'الهدايا والأعمال الفنية' : 'Gifts & Craft', shortLabel: isRTL ? 'الهدايا' : 'Craft', image: '/products/gifts-art-craft.jpg' },
-    { id: 'household', label: isRTL ? 'المستلزمات المنزلية' : 'Household & Daily', shortLabel: isRTL ? 'المنزل' : 'Home', image: '/products/household-daily.jpg' },
-    { id: 'travel-outdoor', label: isRTL ? 'السفر والرحلات' : 'Travel & Outdoor', shortLabel: isRTL ? 'السفر' : 'Travel', image: '/products/travel-outdoor.jpg' }
-  ], [isRTL]);
+    ...storeCategories.map((c) => ({
+      id: c.id,
+      label: isRTL ? c.nameAr : c.nameEn,
+      shortLabel: isRTL ? (c.tagAr || c.nameAr) : (c.tagEn || c.nameEn),
+      image: c.image
+    }))
+  ], [isRTL, storeCategories]);
 
   return (
     <div style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', paddingBottom: '3.5rem' }}>
@@ -279,6 +254,26 @@ export default function UniformsPage() {
         {/* Main Product Grid */}
         <main style={{ flex: 1 }}>
           
+          {/* Selected Category Statement */}
+          {selectedCategory !== 'all' && (() => {
+            const cat = resolveCategoryForProduct(selectedCategory, storeCategories);
+            if (!cat) return null;
+            return (
+              <div style={{ backgroundColor: 'var(--accent-amber-subtle)', border: '1.5px solid var(--accent-amber)', borderRadius: '12px', padding: '0.9rem 1.1rem', marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                <span style={{ fontSize: '1.7rem', lineHeight: 1 }}>{cat.icon}</span>
+                <div>
+                  <div style={{ fontSize: '0.98rem', fontWeight: '900', color: 'var(--text-primary)' }}>
+                    {isRTL ? cat.nameAr : cat.nameEn}
+                    <span style={{ fontWeight: '600', fontSize: '0.8rem', color: 'var(--text-secondary)' }}> ({filteredProducts.length} {isRTL ? 'منتجات' : 'products'})</span>
+                  </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-primary)', marginTop: '2px', lineHeight: 1.45 }}>
+                    {isRTL ? (cat.statementAr || cat.statementEn) : cat.statementEn}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Controls Bar */}
           <div style={{
             display: 'flex',

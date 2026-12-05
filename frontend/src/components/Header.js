@@ -26,9 +26,11 @@ import { useAuth } from '../context/AuthContext.js';
 import { useCart } from '../context/CartContext.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { useTheme } from '../context/ThemeContext.js';
+import useStoreCategories from '../hooks/useStoreCategories.js';
 
 export default function Header() {
   const { toggleLanguage, t, isRTL } = useLanguage();
+  const { categories: storeCategories } = useStoreCategories();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, cartAlert } = useCart();
   const { theme, toggleTheme, isWarmDark } = useTheme();
@@ -118,24 +120,15 @@ export default function Header() {
     return location.pathname === path || (path.includes('?') && `${location.pathname}${location.search}` === path);
   };
 
-  // The categories list
-  const allCategoryPoints = [
-    { id: 'uniforms', nameEn: 'Apparel & Clothing', nameAr: 'الملابس والأزياء', link: '/uniforms?category=school-uniforms', icon: '👕', badge: 'Apparel' },
-    { id: 'trousers', nameEn: "Boys' Trousers", nameAr: 'بناطيل الأولاد', link: '/uniforms?category=boys-trousers', icon: '👖', badge: 'Fit' },
-    { id: 'skirts', nameEn: "Girls' Skirts", nameAr: 'تنانير البنات', link: '/uniforms?category=girls-skirts', icon: '👗', badge: 'Pleated' },
-    { id: 'shoes', nameEn: 'Shoes & Footwear', nameAr: 'الأحذية الرسمية والجلدية', link: '/uniforms?category=shoes', icon: '👞', badge: 'Leather' },
-    { id: 'accessories', nameEn: 'Belts & Socks', nameAr: 'أحزمة وجوارب', link: '/uniforms?category=accessories', icon: '🎗️', badge: 'Accessories' },
-    { id: 'bags', nameEn: 'Bags & Backpacks', nameAr: 'الحقائب وحقائب الظهر', link: '/uniforms?category=school-bags', icon: '🎒', badge: 'Ergonomic' },
-    { id: 'books', nameEn: 'Stationery & Books', nameAr: 'الكتب والقرطاسية', link: '/uniforms?category=stationery-books', icon: '📚', badge: 'Cambridge' },
-    { id: 'lunchware', nameEn: 'Lunch Boxes & Drinkware', nameAr: 'علب الطعام ومطارات المشروبات', link: '/uniforms?category=lunch-boxes', icon: '🍱', badge: 'BPA-Free' },
-    { id: 'healthcare', nameEn: 'Healthcare & Personal Care', nameAr: 'الرعاية الصحية والعناية', link: '/uniforms?category=healthcare', icon: '🩺', badge: 'First-Aid' },
-    { id: 'sports', nameEn: 'Fitness & Sports Equipment', nameAr: 'اللياقة والرياضة', link: '/uniforms?category=fitness-sports', icon: '🏃', badge: 'Athletic' },
-    { id: 'electronics', nameEn: 'Electronics & Mobile', nameAr: 'الإلكترونيات وملحقات الهاتف', link: '/uniforms?category=electronics', icon: '⚡', badge: 'Exam Tech' },
-    { id: 'toys', nameEn: 'Toys & Educational', nameAr: 'ألعاب الذكاء والتعليم', link: '/uniforms?category=toys-educational', icon: '🧩', badge: 'STEM' },
-    { id: 'craft', nameEn: 'Gifts, Art & Craft', nameAr: 'الهدايا والأعمال الفنية', link: '/uniforms?category=gifts-craft', icon: '🎨', badge: 'Creative' },
-    { id: 'household', nameEn: 'Household & Daily', nameAr: 'المستلزمات المنزلية', link: '/uniforms?category=household', icon: '🏠', badge: 'Storage' },
-    { id: 'travel', nameEn: 'Travel & Outdoor', nameAr: 'السفر والرحلات', link: '/uniforms?category=travel-outdoor', icon: '🧳', badge: 'Luggage' }
-  ];
+  // Store categories (managed by the admin: default multi-product categories + custom ones)
+  const allCategoryPoints = storeCategories.map((c) => ({
+    id: c.id,
+    nameEn: c.nameEn,
+    nameAr: c.nameAr,
+    link: `/uniforms?category=${c.id}`,
+    icon: c.icon,
+    badge: c.tagEn
+  }));
 
   return (
     <header className="header-wrapper" style={{ backgroundColor: 'var(--header-bg)', borderBottom: '1px solid var(--border-subtle)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', transition: 'background-color 0.25s ease, border-color 0.25s ease' }}>

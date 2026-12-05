@@ -20,12 +20,14 @@ import {
 import { useCart } from '../context/CartContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
-import { getCatalogProducts, OFFICIAL_CATEGORIES } from '../services/productStore.js';
+import { getCatalogProducts, matchesProductCategory } from '../services/productStore.js';
+import useStoreCategories from '../hooks/useStoreCategories.js';
 import CategoryCards from '../components/CategoryCards.js';
 import '../styles/home.css';
 
 export default function HomePage() {
   const { t, isRTL } = useLanguage();
+  const { categories: storeCategories } = useStoreCategories();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -46,49 +48,22 @@ export default function HomePage() {
     return () => window.removeEventListener('ips-products-updated', handleUpdate);
   }, []);
 
-  // Authentic Categories List for Mobile Scroll Strip (Temu style)
+  // Category tabs follow the store categories managed by the admin
   const categoryTabs = useMemo(() => [
     { id: 'all', labelEn: 'All', labelAr: 'الكل' },
-    { id: 'school-uniforms', labelEn: 'Apparel', labelAr: 'الملابس' },
-    { id: 'boys-trousers', labelEn: 'Trousers', labelAr: 'البناطيل' },
-    { id: 'girls-skirts', labelEn: 'Skirts', labelAr: 'التنانير' },
-    { id: 'shoes', labelEn: 'Shoes', labelAr: 'الأحذية' },
-    { id: 'school-bags', labelEn: 'Bags', labelAr: 'الحقائب' },
-    { id: 'stationery-books', labelEn: 'Books', labelAr: 'الكتب' },
-    { id: 'lunch-boxes', labelEn: 'Dining', labelAr: 'المطارات' },
-    { id: 'healthcare', labelEn: 'Health', labelAr: 'العناية' },
-    { id: 'fitness-sports', labelEn: 'Sports', labelAr: 'الرياضة' },
-    { id: 'electronics', labelEn: 'Tech', labelAr: 'التقنية' },
-    { id: 'toys-educational', labelEn: 'Toys', labelAr: 'التعليم' },
-    { id: 'gifts-craft', labelEn: 'Crafts', labelAr: 'الفنون' },
-    { id: 'household', labelEn: 'Home', labelAr: 'المنزل' },
-    { id: 'travel-outdoor', labelEn: 'Travel', labelAr: 'السفر' }
-  ], []);
+    ...storeCategories.map((c) => ({
+      id: c.id,
+      labelEn: c.tagEn || c.nameEn,
+      labelAr: c.tagAr || c.nameAr
+    }))
+  ], [storeCategories]);
 
-  // Filtering products
+  // Filtering products (supports multiple products per category and legacy category slugs)
   const filteredProducts = useMemo(() => {
     return allProducts.filter((product) => {
       // Category filter
-      if (activeCategory !== 'all') {
-        const matchesCategory =
-          product.category === activeCategory ||
-          product.subCategory === activeCategory ||
-          (activeCategory === 'school-uniforms' && (product.category === 'school-uniforms' || product.subCategory === 'boys-trousers' || product.subCategory === 'girls-skirts')) ||
-          (activeCategory === 'boys-trousers' && product.subCategory === 'boys-trousers') ||
-          (activeCategory === 'girls-skirts' && product.subCategory === 'girls-skirts') ||
-          (activeCategory === 'shoes' && (product.category === 'shoes' || product.subCategory === 'shoes')) ||
-          (activeCategory === 'accessories' && (product.category === 'accessories' || product.subCategory === 'accessories')) ||
-          (activeCategory === 'stationery-books' && product.category === 'stationery-books') ||
-          (activeCategory === 'school-bags' && product.category === 'school-bags') ||
-          (activeCategory === 'lunch-boxes' && product.category === 'lunch-boxes') ||
-          (activeCategory === 'healthcare' && product.category === 'healthcare') ||
-          (activeCategory === 'fitness-sports' && product.category === 'fitness-sports') ||
-          (activeCategory === 'electronics' && product.category === 'electronics') ||
-          (activeCategory === 'toys-educational' && product.category === 'toys-educational') ||
-          (activeCategory === 'gifts-craft' && product.category === 'gifts-craft') ||
-          (activeCategory === 'household' && product.category === 'household') ||
-          (activeCategory === 'travel-outdoor' && product.category === 'travel-outdoor');
-        if (!matchesCategory) return false;
+      if (activeCategory !== 'all' && !matchesProductCategory(product, activeCategory, storeCategories)) {
+        return false;
       }
 
       // Search filter
@@ -104,7 +79,7 @@ export default function HomePage() {
 
       return true;
     });
-  }, [allProducts, activeCategory, searchQuery]);
+  }, [allProducts, activeCategory, searchQuery, storeCategories]);
 
   const handleAddToCart = (e, product) => {
     e.preventDefault();
@@ -283,7 +258,7 @@ export default function HomePage() {
 
           {/* Desktop Category Filters */}
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            {categoryTabs.slice(0, 8).map((tab) => (
+            {categoryTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveCategory(tab.id)}

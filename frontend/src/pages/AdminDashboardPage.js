@@ -55,8 +55,16 @@ import {
   updateProduct,
   deleteProduct,
   resetCatalogToDefault,
-  OFFICIAL_CATEGORIES
+  addStoreCategory,
+  updateStoreCategory,
+  deleteStoreCategory,
+  resetCategoriesToDefault,
+  matchesProductCategory,
+  resolveCategoryForProduct,
+  CATEGORY_GROUPS,
+  STORE_TEMPLATE_IMAGES
 } from '../services/productStore.js';
+import useStoreCategories from '../hooks/useStoreCategories.js';
 import api from '../services/api.js';
 import {
   getRegisteredCustomers,
@@ -82,6 +90,90 @@ import {
 } from '../services/treasuryStore.js';
 import PaymentManagementSection from '../components/admin/PaymentManagementSection.js';
 import { confirmCodCollection } from '../services/paymentApi.js';
+
+// Shows the statement of the selected category (what it sells + which option type to enter)
+// with one-click option presets, so the admin fills the product form correctly for any category.
+function CategoryStatementPanel({ category, currentOptions, onPickOptions }) {
+  if (!category) return null;
+  const presets = Array.isArray(category.optionPresets) ? category.optionPresets : [];
+  const normalized = (currentOptions || '').replace(/\s+/g, ' ').trim();
+  const groupLabel = CATEGORY_GROUPS.find(g => g.id === category.group)?.labelEn || 'Store Category';
+
+  return (
+    <div style={{
+      backgroundColor: 'var(--accent-amber-subtle)',
+      border: '1.5px solid var(--accent-amber)',
+      borderRadius: '12px',
+      padding: '0.9rem 1.05rem',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '0.6rem'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
+        <span style={{ fontSize: '0.68rem', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--accent-amber)' }}>
+          Selected Category Statement
+        </span>
+        <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '0.12rem 0.55rem', borderRadius: '9999px', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}>
+          {groupLabel}
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.7rem' }}>
+        <span style={{ fontSize: '1.65rem', lineHeight: 1 }}>{category.icon}</span>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.92rem', fontWeight: '900', color: 'var(--text-primary)' }}>
+              {category.nameEn}
+            </span>
+            {category.nameAr && (
+              <span dir="rtl" style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
+                ({category.nameAr})
+              </span>
+            )}
+          </div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-primary)', lineHeight: 1.48, marginTop: '3px', fontWeight: '600' }}>
+            {category.statementEn}
+          </div>
+          {category.statementAr && category.statementAr !== category.statementEn && (
+            <div dir="rtl" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: '3px' }}>
+              {category.statementAr}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {presets.length > 0 && (
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', borderTop: '1px dashed var(--border-subtle)', paddingTop: '0.5rem' }}>
+          <span style={{ fontSize: '0.72rem', fontWeight: '800', color: 'var(--accent-amber)' }}>
+            Quick {category.optionLabelEn || 'Option'} Presets:
+          </span>
+          {presets.map((p, idx) => {
+            const active = normalized === p.value;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onPickOptions(p.value)}
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: '700',
+                  padding: '0.22rem 0.65rem',
+                  borderRadius: '9999px',
+                  border: active ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                  backgroundColor: active ? 'var(--accent-amber)' : 'var(--bg-surface)',
+                  color: active ? '#1C1B1A' : 'var(--text-primary)',
+                  cursor: 'pointer'
+                }}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminDashboardPage() {
   const { user, isAdmin, login, logout } = useAuth();
@@ -219,6 +311,7 @@ export default function AdminDashboardPage() {
   }
 
   const { getAllCustomerCarts } = useCart();
+  const { categories: storeCategories, groupedCategories } = useStoreCategories();
   const [activeTab, setActiveTab] = useState('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [customerCarts, setCustomerCarts] = useState([]);
@@ -296,27 +389,44 @@ export default function AdminDashboardPage() {
     setTimeout(() => setFeedback(null), 4000);
   };
 
-  // Add Product Form State
-  const [newProductForm, setNewProductForm] = useState({
-    nameEn: '',
-    nameAr: '',
-    category: 'school-uniforms',
-    price: '7.500',
-    sizes: 'XS, S, M, L, XL',
-    stock: 50,
-    threshold: 10,
-    sku: '',
-    image: '/products/polo-shirt-front.jpg',
-    descEn: '',
-    descAr: ''
-  });
+  // Add Product Form State (defaults follow the first store category)
+  const buildNewProductForm = (categoryId) => {
+    const cat = resolveCategoryForProduct(categoryId || storeCategories[0]?.id, storeCategories) || {};
+    return {
+      nameEn: '',
+      nameAr: '',
+      category: cat.id || 'apparel',
+      price: '7.500',
+      sizes: cat.defaultOptions || 'Standard',
+      stock: 50,
+      threshold: 10,
+      sku: '',
+      image: cat.image || '/products/polo-shirt-front.jpg',
+      descEn: '',
+      descAr: ''
+    };
+  };
+  const [newProductForm, setNewProductForm] = useState(() => buildNewProductForm());
+
+  // Choosing a category loads that category's statement, option type and default options
+  const handleNewProductCategoryChange = (categoryId) => {
+    const prevCat = resolveCategoryForProduct(newProductForm.category, storeCategories);
+    const nextCat = resolveCategoryForProduct(categoryId, storeCategories);
+    setNewProductForm({
+      ...newProductForm,
+      category: nextCat.id,
+      sizes: nextCat.defaultOptions || newProductForm.sizes,
+      image: (!newProductForm.image || newProductForm.image === prevCat?.image) ? (nextCat.image || newProductForm.image) : newProductForm.image
+    });
+  };
 
   const handleOpenEdit = (prod) => {
+    const cat = resolveCategoryForProduct(prod, storeCategories);
     setEditingProduct({
       id: prod.id,
       nameEn: prod.nameEn || '',
       nameAr: prod.nameAr || '',
-      category: prod.category || 'school-uniforms',
+      category: cat?.id || prod.category || 'apparel',
       price: prod.price !== undefined ? prod.price : 1.000,
       sizes: Array.isArray(prod.sizes) ? prod.sizes.join(', ') : (prod.sizes || 'Standard'),
       stock: prod.stock !== undefined ? prod.stock : 25,
@@ -368,20 +478,128 @@ export default function AdminDashboardPage() {
       threshold: parseInt(newProductForm.threshold, 10) || 5
     });
     setIsAddModalOpen(false);
-    setNewProductForm({
+    setNewProductForm(buildNewProductForm(newProductForm.category));
+    showFeedback(`New product "${created.nameEn}" added to shop catalog!`);
+  };
+
+  // ---------- Store Category Management (add / edit / delete categories) ----------
+  const emptyCategoryForm = {
+    id: null,
+    nameEn: '',
+    nameAr: '',
+    group: 'FASHION',
+    icon: '🛍️',
+    statementEn: '',
+    optionLabelEn: '',
+    defaultOptions: '',
+    image: ''
+  };
+  const [categoryForm, setCategoryForm] = useState(null); // null = closed
+  const [inlineCatTarget, setInlineCatTarget] = useState(null); // null | 'add' | 'edit'
+  const [inlineCatForm, setInlineCatForm] = useState({
+    nameEn: '',
+    nameAr: '',
+    group: 'FASHION',
+    icon: '🛍️',
+    statementEn: '',
+    optionLabelEn: 'Option / Variant',
+    defaultOptions: 'Standard'
+  });
+
+  const handleQuickCreateCategory = () => {
+    if (!inlineCatForm.nameEn.trim()) {
+      alert('Please enter the new category name in English.');
+      return;
+    }
+    const created = addStoreCategory({
+      nameEn: inlineCatForm.nameEn,
+      nameAr: inlineCatForm.nameAr,
+      group: inlineCatForm.group,
+      icon: inlineCatForm.icon || '🛍️',
+      statementEn: inlineCatForm.statementEn,
+      optionLabelEn: inlineCatForm.optionLabelEn || 'Option / Variant',
+      defaultOptions: inlineCatForm.defaultOptions || 'Standard'
+    });
+    if (inlineCatTarget === 'edit' && editingProduct) {
+      setEditingProduct({
+        ...editingProduct,
+        category: created.id,
+        sizes: created.defaultOptions || editingProduct.sizes
+      });
+    } else {
+      setNewProductForm((prev) => ({
+        ...prev,
+        category: created.id,
+        sizes: created.defaultOptions || 'Standard',
+        image: created.image || prev.image
+      }));
+    }
+    setInlineCatTarget(null);
+    setInlineCatForm({
       nameEn: '',
       nameAr: '',
-      category: 'school-uniforms',
-      price: '7.500',
-      sizes: 'XS, S, M, L, XL',
-      stock: 50,
-      threshold: 10,
-      sku: '',
-      image: '/products/polo-shirt-front.jpg',
-      descEn: '',
-      descAr: ''
+      group: 'FASHION',
+      icon: '🛍️',
+      statementEn: '',
+      optionLabelEn: 'Option / Variant',
+      defaultOptions: 'Standard'
     });
-    showFeedback(`New product "${created.nameEn}" added to shop catalog!`);
+    showFeedback(`Category "${created.nameEn}" added and selected!`);
+  };
+
+  const handleSaveCategory = (e) => {
+    e.preventDefault();
+    if (!categoryForm.nameEn.trim()) {
+      alert('Please enter the category name in English.');
+      return;
+    }
+    if (categoryForm.id) {
+      updateStoreCategory(categoryForm.id, {
+        nameEn: categoryForm.nameEn.trim(),
+        nameAr: (categoryForm.nameAr || categoryForm.nameEn).trim(),
+        group: categoryForm.group,
+        icon: categoryForm.icon || '🛍️',
+        tagEn: categoryForm.nameEn.trim().split(' ')[0],
+        statementEn: categoryForm.statementEn.trim(),
+        statementAr: categoryForm.statementEn.trim(),
+        optionLabelEn: categoryForm.optionLabelEn.trim() || 'Option / Variant',
+        defaultOptions: categoryForm.defaultOptions.trim() || 'Standard',
+        image: categoryForm.image.trim() || '/products/household-daily-essentials.jpg'
+      });
+      showFeedback(`Category "${categoryForm.nameEn}" updated across the store.`);
+    } else {
+      const created = addStoreCategory({
+        nameEn: categoryForm.nameEn,
+        nameAr: categoryForm.nameAr,
+        group: categoryForm.group,
+        icon: categoryForm.icon,
+        statementEn: categoryForm.statementEn,
+        optionLabelEn: categoryForm.optionLabelEn,
+        defaultOptions: categoryForm.defaultOptions,
+        image: categoryForm.image
+      });
+      showFeedback(`Category "${created.nameEn}" added. It now appears in the store menu and the Add Product category list.`);
+    }
+    setCategoryForm(null);
+  };
+
+  const handleDeleteCategory = (cat) => {
+    const count = catalogProducts.filter(p => matchesProductCategory(p, cat.id, storeCategories)).length;
+    if (count > 0) {
+      alert(`"${cat.nameEn}" still has ${count} product(s). Move or delete those products first, then remove the category.`);
+      return;
+    }
+    if (window.confirm(`Delete the category "${cat.nameEn}"? It will be removed from the store menu.`)) {
+      deleteStoreCategory(cat.id);
+      showFeedback(`Category "${cat.nameEn}" deleted.`);
+    }
+  };
+
+  const handleResetCategories = () => {
+    if (window.confirm('Restore the default store categories? Custom categories you added will be removed.')) {
+      resetCategoriesToDefault();
+      showFeedback('Store categories restored to defaults.');
+    }
   };
 
   const handleResetCatalog = () => {
@@ -753,7 +971,7 @@ export default function AdminDashboardPage() {
   const filteredCatalog = useMemo(() => {
     return catalogProducts.filter(item => {
       if (inventoryFilter === 'LOW' && (item.stock || 0) > (item.threshold || 5)) return false;
-      if (inventoryFilter !== 'ALL' && inventoryFilter !== 'LOW' && item.category !== inventoryFilter) return false;
+      if (inventoryFilter !== 'ALL' && inventoryFilter !== 'LOW' && !matchesProductCategory(item, inventoryFilter, storeCategories)) return false;
       if (inventorySearch.trim()) {
         const q = inventorySearch.toLowerCase();
         return (
@@ -765,7 +983,7 @@ export default function AdminDashboardPage() {
       }
       return true;
     });
-  }, [catalogProducts, inventoryFilter, inventorySearch]);
+  }, [catalogProducts, inventoryFilter, inventorySearch, storeCategories]);
 
   return (
     <div className="admin-page-root" style={{ backgroundColor: 'var(--bg-base)', minHeight: 'calc(100vh - 120px)', color: 'var(--text-primary)' }}>
@@ -942,7 +1160,7 @@ export default function AdminDashboardPage() {
                   { id: 'payments', label: 'Payments & Gateways' },
                   { id: 'finance', label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold' },
                   { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})` },
-                  { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})` },
+                  { id: 'categories', label: `Category Controls (${storeCategories.length})` },
                   { id: 'notifications', label: 'Push Notifications & Alerts' },
                   { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})` },
                   { id: 'customers', label: `Customer Accounts (${customers.length})` }
@@ -1064,7 +1282,7 @@ export default function AdminDashboardPage() {
                     badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
                   },
                   { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
-                  { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
+                  { id: 'categories', label: `Category Controls (${storeCategories.length})`, icon: Grid },
                   { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
                   { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
                   { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
@@ -1161,7 +1379,7 @@ export default function AdminDashboardPage() {
                 badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
               },
               { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
-              { id: 'categories', label: `Category Controls (${OFFICIAL_CATEGORIES.length})`, icon: Grid },
+              { id: 'categories', label: `Category Controls (${storeCategories.length})`, icon: Grid },
               { id: 'notifications', label: 'Push Notifications & Alerts', icon: Bell, badge: 'FCM' },
               { id: 'customer_carts', label: `Active Customer Carts (${customerCarts.length})`, icon: ShoppingBag },
               { id: 'customers', label: `Customer Accounts (${customers.length})`, icon: Users }
@@ -2429,37 +2647,66 @@ export default function AdminDashboardPage() {
               paddingBottom: '1.25rem'
             }}>
               <div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: '#9E2A2B', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Package size={22} color="#9E2A2B" />
+                <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Package size={22} color="var(--accent-amber)" />
                   <span>Products & Catalog Management</span>
                 </h2>
-                <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '4px 0 0' }}>
-                  Full control: edit prices, update size matrices, adjust stock, delete items, and add new products to the shop.
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
+                  Manage multi-product categories, edit prices & options, adjust stock, and add new products or categories.
                 </p>
               </div>
 
-              {/* Action Buttons: Add Product & Reset Defaults */}
+              {/* Action Buttons: Add Product, Add Category & Reset Defaults */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(true)}
+                  onClick={() => {
+                    const preselectedCat = (inventoryFilter !== 'ALL' && inventoryFilter !== 'LOW') ? inventoryFilter : storeCategories[0]?.id;
+                    setNewProductForm(buildNewProductForm(preselectedCat));
+                    setInlineCatTarget(null);
+                    setIsAddModalOpen(true);
+                  }}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.45rem',
                     padding: '0.6rem 1.15rem',
-                    backgroundColor: '#9E2A2B',
-                    color: '#ffffff',
+                    backgroundColor: 'var(--accent-amber)',
+                    color: '#1C1B1A',
                     border: 'none',
                     borderRadius: '8px',
                     fontWeight: '800',
                     fontSize: '0.85rem',
                     cursor: 'pointer',
-                    boxShadow: '0 3px 10px rgba(158, 42, 43, 0.25)'
+                    boxShadow: '0 3px 10px rgba(217, 119, 6, 0.25)'
                   }}
                 >
                   <Plus size={16} />
                   <span>+ Add Product to Shop</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('categories');
+                    setCategoryForm({ ...emptyCategoryForm });
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    padding: '0.6rem 1rem',
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    color: 'var(--accent-amber)',
+                    border: '1.5px solid var(--accent-amber)',
+                    borderRadius: '8px',
+                    fontWeight: '800',
+                    fontSize: '0.82rem',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Grid size={14} />
+                  <span>+ Add / Manage Categories ({storeCategories.length})</span>
                 </button>
 
                 <button
@@ -2471,9 +2718,9 @@ export default function AdminDashboardPage() {
                     alignItems: 'center',
                     gap: '0.4rem',
                     padding: '0.6rem 0.95rem',
-                    backgroundColor: '#f8fafc',
-                    color: '#64748b',
-                    border: '1px solid #cbd5e1',
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '8px',
                     fontWeight: '700',
                     fontSize: '0.8rem',
@@ -2497,7 +2744,7 @@ export default function AdminDashboardPage() {
             }}>
               {/* Search Bar */}
               <div style={{ position: 'relative', width: '320px', maxWidth: '100%' }}>
-                <Search size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Search size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
                 <input
                   type="text"
                   placeholder="Search product name, SKU, or category..."
@@ -2506,28 +2753,30 @@ export default function AdminDashboardPage() {
                   style={{
                     width: '100%',
                     padding: '0.55rem 0.85rem 0.55rem 2.4rem',
-                    border: '1.5px solid #d1d5db',
+                    border: '1.5px solid var(--border-subtle)',
                     borderRadius: '8px',
                     fontSize: '0.84rem',
-                    outline: 'none'
+                    outline: 'none',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)'
                   }}
                 />
               </div>
 
               {/* Status summary */}
-              <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                Showing <strong>{filteredCatalog.length}</strong> of <strong>{catalogProducts.length}</strong> products
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Showing <strong style={{ color: 'var(--text-primary)' }}>{filteredCatalog.length}</strong> of <strong style={{ color: 'var(--text-primary)' }}>{catalogProducts.length}</strong> products
               </div>
             </div>
 
             {/* Category Filter Chips */}
-            <div style={{ display: 'flex', gap: '0.45rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.45rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
               {[
                 { id: 'ALL', label: `All Products (${catalogProducts.length})` },
                 { id: 'LOW', label: `⚠️ Low Stock (${lowStockItems.length})` },
-                ...OFFICIAL_CATEGORIES.map(c => ({
+                ...storeCategories.map(c => ({
                   id: c.id,
-                  label: `${c.icon} ${c.nameEn}`
+                  label: `${c.icon} ${c.nameEn} (${catalogProducts.filter(p => matchesProductCategory(p, c.id, storeCategories)).length})`
                 }))
               ].map((f) => (
                 <button
@@ -2550,7 +2799,63 @@ export default function AdminDashboardPage() {
               ))}
             </div>
 
-            {/* Products Table with Direct Price & Size Controls */}
+            {/* Active Category Statement Banner when a specific store category filter is selected */}
+            {inventoryFilter !== 'ALL' && inventoryFilter !== 'LOW' && (() => {
+              const activeCat = resolveCategoryForProduct(inventoryFilter, storeCategories);
+              if (!activeCat) return null;
+              return (
+                <div style={{
+                  backgroundColor: 'var(--accent-amber-subtle)',
+                  border: '1.5px solid var(--accent-amber)',
+                  borderRadius: '12px',
+                  padding: '0.95rem 1.15rem',
+                  marginBottom: '1.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.85rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', flex: '1 1 280px', minWidth: 0 }}>
+                    <span style={{ fontSize: '1.75rem', lineHeight: 1 }}>{activeCat.icon}</span>
+                    <div>
+                      <div style={{ fontSize: '0.96rem', fontWeight: '900', color: 'var(--text-primary)' }}>
+                        {activeCat.nameEn} <span style={{ fontWeight: '600', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>({filteredCatalog.length} products)</span>
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-primary)', marginTop: '2px', lineHeight: 1.45 }}>
+                        {activeCat.statementEn}
+                      </div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', fontWeight: '800', marginTop: '4px' }}>
+                        Option Type: {activeCat.optionLabelEn} • Default: {activeCat.defaultOptions}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewProductForm(buildNewProductForm(activeCat.id));
+                      setInlineCatTarget(null);
+                      setIsAddModalOpen(true);
+                    }}
+                    style={{
+                      padding: '0.5rem 0.95rem',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontWeight: '800',
+                      fontSize: '0.8rem',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    + Add Product to {activeCat.tagEn || activeCat.nameEn}
+                  </button>
+                </div>
+              );
+            })()}
+
+            {/* Products Table with Direct Price & Option Controls */}
             <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '12px' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', textAlign: 'left' }}>
                 <thead>
@@ -2559,7 +2864,7 @@ export default function AdminDashboardPage() {
                     <th style={{ padding: '0.75rem 1rem' }}>Product Details</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Category</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Base Price</th>
-                    <th style={{ padding: '0.75rem 1rem' }}>Size Variants</th>
+                    <th style={{ padding: '0.75rem 1rem' }}>Options / Variants</th>
                     <th style={{ padding: '0.75rem 1rem' }}>Stock</th>
                     <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Actions</th>
                   </tr>
@@ -2567,6 +2872,7 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {filteredCatalog.map((item) => {
                     const isLow = (item.stock || 0) <= (item.threshold || 5);
+                    const itemCat = resolveCategoryForProduct(item, storeCategories);
                     return (
                       <tr
                         key={item.id}
@@ -2586,8 +2892,8 @@ export default function AdminDashboardPage() {
                               height: '44px',
                               borderRadius: '8px',
                               objectFit: 'cover',
-                              border: '1px solid #ebdada',
-                              backgroundColor: '#f8fafc'
+                              border: '1px solid var(--border-subtle)',
+                              backgroundColor: 'var(--bg-input)'
                             }}
                             onError={(e) => { e.target.src = '/products/polo-shirt-front.jpg'; }}
                           />
@@ -2598,10 +2904,10 @@ export default function AdminDashboardPage() {
                           <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                             {item.nameEn}
                           </div>
-                          <div style={{ fontSize: '0.78rem', color: '#64748b', direction: 'rtl', textAlign: 'left' }}>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', direction: 'rtl', textAlign: 'left' }}>
                             {item.nameAr}
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'monospace', marginTop: '2px' }}>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'monospace', marginTop: '2px' }}>
                             SKU: {item.sku}
                           </div>
                         </td>
@@ -2609,23 +2915,26 @@ export default function AdminDashboardPage() {
                         {/* Category Tag */}
                         <td style={{ padding: '0.75rem 1rem' }}>
                           <span style={{
-                            display: 'inline-block',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.3rem',
                             fontSize: '0.74rem',
                             fontWeight: '700',
-                            backgroundColor: '#fdf2f4',
-                            color: '#9E2A2B',
-                            padding: '0.22rem 0.6rem',
+                            backgroundColor: 'var(--accent-amber-subtle)',
+                            color: 'var(--accent-amber)',
+                            padding: '0.24rem 0.65rem',
                             borderRadius: '6px',
-                            border: '1px solid #f0d5db',
+                            border: '1px solid var(--border-subtle)',
                             whiteSpace: 'nowrap'
                           }}>
-                            {item.collectionEn || item.category}
+                            <span>{itemCat?.icon}</span>
+                            <span>{itemCat?.nameEn || item.collectionEn || item.category}</span>
                           </span>
                         </td>
 
                         {/* Price (OMR) */}
                         <td style={{ padding: '0.75rem 1rem' }}>
-                          <div style={{ fontWeight: '900', color: '#9E2A2B', fontSize: '0.98rem' }}>
+                          <div style={{ fontWeight: '900', color: 'var(--accent-amber)', fontSize: '0.98rem' }}>
                             OMR {typeof item.price === 'number' ? item.price.toFixed(3) : parseFloat(item.price || 0).toFixed(3)}
                           </div>
                           <button
@@ -2634,7 +2943,7 @@ export default function AdminDashboardPage() {
                             style={{
                               border: 'none',
                               background: 'none',
-                              color: '#9E2A2B',
+                              color: 'var(--accent-amber)',
                               fontSize: '0.72rem',
                               fontWeight: '700',
                               cursor: 'pointer',
@@ -2646,8 +2955,11 @@ export default function AdminDashboardPage() {
                           </button>
                         </td>
 
-                        {/* Size Variants */}
+                        {/* Options / Variants */}
                         <td style={{ padding: '0.75rem 1rem', maxWidth: '240px' }}>
+                          <div style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '3px' }}>
+                            {item.sizeLabel || itemCat?.optionLabelEn || 'Options'}:
+                          </div>
                           <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
                             {Array.isArray(item.sizes) && item.sizes.length > 0 ? (
                               item.sizes.map((sz, idx) => (
@@ -2656,18 +2968,18 @@ export default function AdminDashboardPage() {
                                   style={{
                                     fontSize: '0.7rem',
                                     fontWeight: '700',
-                                    backgroundColor: '#f1f5f9',
-                                    color: '#334155',
+                                    backgroundColor: 'var(--bg-surface-elevated)',
+                                    color: 'var(--text-primary)',
                                     padding: '0.15rem 0.45rem',
                                     borderRadius: '4px',
-                                    border: '1px solid #e2e8f0'
+                                    border: '1px solid var(--border-subtle)'
                                   }}
                                 >
                                   {sz}
                                 </span>
                               ))
                             ) : (
-                              <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Standard</span>
+                              <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>Standard</span>
                             )}
                           </div>
                           <button
@@ -2676,7 +2988,7 @@ export default function AdminDashboardPage() {
                             style={{
                               border: 'none',
                               background: 'none',
-                              color: '#9E2A2B',
+                              color: 'var(--accent-amber)',
                               fontSize: '0.72rem',
                               fontWeight: '700',
                               cursor: 'pointer',
@@ -2685,13 +2997,13 @@ export default function AdminDashboardPage() {
                               textDecoration: 'underline'
                             }}
                           >
-                            Edit Sizes
+                            Edit Options
                           </button>
                         </td>
 
                         {/* Current Stock */}
                         <td style={{ padding: '0.75rem 1rem' }}>
-                          <div style={{ fontWeight: '800', fontSize: '0.92rem', color: isLow ? '#dc2626' : '#111827' }}>
+                          <div style={{ fontWeight: '800', fontSize: '0.92rem', color: isLow ? '#ef4444' : 'var(--text-primary)' }}>
                             {item.stock} units
                           </div>
                           {isLow ? (
@@ -2701,8 +3013,8 @@ export default function AdminDashboardPage() {
                               gap: '0.25rem',
                               fontSize: '0.68rem',
                               fontWeight: '800',
-                              color: '#dc2626',
-                              backgroundColor: '#fee2e2',
+                              color: '#ef4444',
+                              backgroundColor: 'rgba(239, 68, 68, 0.15)',
                               padding: '0.15rem 0.45rem',
                               borderRadius: '4px'
                             }}>
@@ -2710,7 +3022,7 @@ export default function AdminDashboardPage() {
                               LOW STOCK
                             </span>
                           ) : (
-                            <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: '700' }}>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--accent-sage)', fontWeight: '700' }}>
                               In Stock
                             </span>
                           )}
@@ -2722,15 +3034,15 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(item)}
-                              title="Edit product price, sizes, category & details"
+                              title="Edit product price, options, category & details"
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '0.3rem',
                                 padding: '0.4rem 0.75rem',
-                                backgroundColor: '#fdf2f4',
-                                color: '#9E2A2B',
-                                border: '1px solid #f0d5db',
+                                backgroundColor: 'var(--bg-surface-elevated)',
+                                color: 'var(--accent-amber)',
+                                border: '1px solid var(--border-subtle)',
                                 borderRadius: '6px',
                                 cursor: 'pointer',
                                 fontSize: '0.78rem',
@@ -2808,117 +3120,218 @@ export default function AdminDashboardPage() {
             boxShadow: 'var(--card-shadow)',
             color: 'var(--text-primary)'
           }}>
-            <div style={{ marginBottom: '1.5rem', borderBottom: '1.5px solid var(--border-subtle)', paddingBottom: '1rem' }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Grid size={22} color="var(--accent-amber)" />
-                <span>All 11 Store Product Categories</span>
-              </h2>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-                Manage category permissions, monitor items per department, and inspect stock distributions.
-              </p>
+            {/* Header */}
+            <div style={{ marginBottom: '1.25rem', borderBottom: '1.5px solid var(--border-subtle)', paddingBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Grid size={22} color="var(--accent-amber)" />
+                  <span>Store Categories ({storeCategories.length})</span>
+                </h2>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0', maxWidth: '640px' }}>
+                  Each category holds many products. Choose a category when adding a product and its statement, option type and default options load automatically.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setCategoryForm({ ...emptyCategoryForm })}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.55rem 1rem', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', border: 'none', borderRadius: '8px', fontWeight: '800', fontSize: '0.84rem', cursor: 'pointer' }}
+                >
+                  <Plus size={15} />
+                  <span>Add Category</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetCategories}
+                  style={{ padding: '0.55rem 1rem', backgroundColor: 'var(--bg-surface-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', fontWeight: '700', fontSize: '0.8rem', cursor: 'pointer' }}
+                >
+                  Reset Defaults
+                </button>
+              </div>
             </div>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '1.25rem'
-            }}>
-              {OFFICIAL_CATEGORIES.map((cat) => {
-                const catProducts = catalogProducts.filter(p => p.category === cat.id || p.subCategory === cat.id);
-                const totalStock = catProducts.reduce((sum, p) => sum + (p.stock || 0), 0);
+            {/* Add / Edit Category Form */}
+            {categoryForm && (
+              <form
+                onSubmit={handleSaveCategory}
+                style={{
+                  backgroundColor: 'var(--bg-surface-elevated)',
+                  border: '1.5px solid var(--accent-amber)',
+                  borderRadius: '14px',
+                  padding: '1.1rem',
+                  marginBottom: '1.5rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.9rem'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <strong style={{ fontSize: '1rem', color: 'var(--text-primary)' }}>
+                    {categoryForm.id ? 'Edit Category' : 'New Store Category'}
+                  </strong>
+                  <button type="button" onClick={() => setCategoryForm(null)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                    <X size={18} />
+                  </button>
+                </div>
 
-                return (
-                  <div
-                    key={cat.id}
-                    style={{
-                      backgroundColor: '#faf9f6',
-                      border: '1.5px solid #ebdada',
-                      borderRadius: '12px',
-                      padding: '1.25rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.65rem' }}>
-                        <span style={{ fontSize: '1.8rem' }}>{cat.icon}</span>
-                        <span style={{
-                          fontSize: '0.72rem',
-                          fontWeight: '800',
-                          backgroundColor: '#fdf2f4',
-                          color: '#9E2A2B',
-                          padding: '0.2rem 0.55rem',
-                          borderRadius: '9999px',
-                          border: '1px solid #f0d5db'
-                        }}>
-                          {cat.tagEn}
-                        </span>
-                      </div>
+                <div className="admin-cat-form-grid">
+                  <div>
+                    <label className="admin-cat-label">Category Name (English) *</label>
+                    <input className="admin-cat-input" type="text" required placeholder="e.g. Perfumes & Oud" value={categoryForm.nameEn} onChange={(e) => setCategoryForm({ ...categoryForm, nameEn: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="admin-cat-label">اسم الفئة (العربية)</label>
+                    <input className="admin-cat-input" type="text" dir="rtl" placeholder="مثال: العطور والعود" value={categoryForm.nameAr} onChange={(e) => setCategoryForm({ ...categoryForm, nameAr: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="admin-cat-label">Store Section</label>
+                    <select className="admin-cat-input" value={categoryForm.group} onChange={(e) => setCategoryForm({ ...categoryForm, group: e.target.value })}>
+                      {CATEGORY_GROUPS.map(g => (
+                        <option key={g.id} value={g.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>{g.labelEn}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="admin-cat-label">Icon (emoji)</label>
+                    <input className="admin-cat-input" type="text" maxLength={4} value={categoryForm.icon} onChange={(e) => setCategoryForm({ ...categoryForm, icon: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="admin-cat-label">Product Option Type</label>
+                    <input className="admin-cat-input" type="text" placeholder="e.g. Bottle Size (ml), Shoe Size, Storage" value={categoryForm.optionLabelEn} onChange={(e) => setCategoryForm({ ...categoryForm, optionLabelEn: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="admin-cat-label">Default Options (comma-separated)</label>
+                    <input className="admin-cat-input" type="text" placeholder="e.g. 50ml, 100ml, 200ml" value={categoryForm.defaultOptions} onChange={(e) => setCategoryForm({ ...categoryForm, defaultOptions: e.target.value })} />
+                  </div>
+                </div>
 
-                      <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 2px' }}>
-                        {cat.nameEn}
-                      </h3>
-                      <p style={{ fontSize: '0.82rem', color: '#64748b', direction: 'rtl', textAlign: 'left', margin: '0 0 0.85rem' }}>
-                        {cat.nameAr}
-                      </p>
-                    </div>
+                <div>
+                  <label className="admin-cat-label">Category Statement (shown to the admin when adding a product here)</label>
+                  <textarea className="admin-cat-input" rows={2} placeholder="e.g. Perfumes, oud & skincare — specify bottle volume (ml)." value={categoryForm.statementEn} onChange={(e) => setCategoryForm({ ...categoryForm, statementEn: e.target.value })} />
+                </div>
 
-                    <div>
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        padding: '0.55rem 0.75rem',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        borderRadius: '8px',
-                        border: '1px solid var(--border-subtle)',
-                        fontSize: '0.8rem',
-                        marginBottom: '0.85rem'
-                      }}>
-                        <span style={{ color: 'var(--text-secondary)' }}>Active Products:</span>
-                        <strong style={{ color: 'var(--text-primary)' }}>{catProducts.length} items</strong>
-                      </div>
+                <div>
+                  <label className="admin-cat-label">Category Photo URL</label>
+                  <input className="admin-cat-input" type="text" placeholder="/products/healthcare-personal-care.jpg" value={categoryForm.image} onChange={(e) => setCategoryForm({ ...categoryForm, image: e.target.value })} />
+                </div>
 
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        padding: '0.55rem 0.75rem',
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        borderRadius: '8px',
-                        border: '1px solid var(--border-subtle)',
-                        fontSize: '0.8rem',
-                        marginBottom: '0.85rem'
-                      }}>
-                        <span style={{ color: 'var(--text-secondary)' }}>Total Stock:</span>
-                        <strong style={{ color: totalStock <= 15 ? '#ef4444' : 'var(--accent-sage)' }}>{totalStock} units</strong>
-                      </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <button type="button" onClick={() => setCategoryForm(null)} style={{ padding: '0.6rem 1.1rem', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', fontWeight: '700', fontSize: '0.84rem', cursor: 'pointer' }}>
+                    Cancel
+                  </button>
+                  <button type="submit" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.6rem 1.3rem', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', border: 'none', borderRadius: '8px', fontWeight: '800', fontSize: '0.86rem', cursor: 'pointer' }}>
+                    <Save size={15} />
+                    <span>{categoryForm.id ? 'Save Category' : 'Create Category'}</span>
+                  </button>
+                </div>
+              </form>
+            )}
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setInventoryFilter(cat.id);
-                          setActiveTab('inventory');
-                        }}
+            {/* Categories grouped by store section */}
+            {groupedCategories.map((group) => (
+              <div key={group.id} style={{ marginBottom: '1.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.85rem' }}>
+                  <span style={{ width: '5px', height: '20px', backgroundColor: 'var(--accent-amber)', borderRadius: '3px' }} />
+                  <h3 style={{ fontSize: '1.02rem', fontWeight: '900', margin: 0, color: 'var(--text-primary)' }}>{group.labelEn}</h3>
+                  <span style={{ fontSize: '0.74rem', fontWeight: '800', color: 'var(--accent-amber)', backgroundColor: 'var(--accent-amber-subtle)', padding: '0.15rem 0.55rem', borderRadius: '9999px' }}>
+                    {group.items.length}
+                  </span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))', gap: '1rem' }}>
+                  {group.items.map((cat) => {
+                    const catProducts = catalogProducts.filter(p => matchesProductCategory(p, cat.id, storeCategories));
+                    const totalStock = catProducts.reduce((sum, p) => sum + (p.stock || 0), 0);
+
+                    return (
+                      <div
+                        key={cat.id}
                         style={{
-                          width: '100%',
-                          padding: '0.55rem',
-                          backgroundColor: '#9E2A2B',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: '8px',
-                          fontWeight: '700',
-                          fontSize: '0.8rem',
-                          cursor: 'pointer'
+                          backgroundColor: 'var(--bg-surface-elevated)',
+                          border: '1.5px solid var(--border-subtle)',
+                          borderRadius: '14px',
+                          overflow: 'hidden',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          minWidth: 0
                         }}
                       >
-                        Manage Products in this Category →
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                        <div style={{ height: '110px', backgroundColor: 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid var(--border-subtle)', position: 'relative' }}>
+                          <img src={cat.image} alt={cat.nameEn} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', padding: '0.5rem' }} onError={(e) => { e.target.style.display = 'none'; }} />
+                          <span style={{ position: 'absolute', top: '8px', left: '8px', fontSize: '1.4rem' }}>{cat.icon}</span>
+                          {cat.isCustom && (
+                            <span style={{ position: 'absolute', top: '8px', right: '8px', fontSize: '0.66rem', fontWeight: '800', color: '#1C1B1A', backgroundColor: 'var(--accent-amber)', padding: '0.15rem 0.5rem', borderRadius: '9999px' }}>
+                              Custom
+                            </span>
+                          )}
+                        </div>
+
+                        <div style={{ padding: '0.95rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: 1 }}>
+                          <div>
+                            <h4 style={{ fontSize: '1rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>{cat.nameEn}</h4>
+                            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', direction: 'rtl', textAlign: 'left', margin: '2px 0 0' }}>{cat.nameAr}</p>
+                          </div>
+
+                          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>{cat.statementEn}</p>
+
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                            <strong style={{ color: 'var(--accent-amber)' }}>{cat.optionLabelEn}:</strong>{' '}
+                            {(cat.defaultOptions || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5).join(' · ')}
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '0.5rem', fontSize: '0.78rem' }}>
+                            <div style={{ flex: 1, padding: '0.45rem 0.6rem', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                              <div style={{ color: 'var(--text-secondary)' }}>Products</div>
+                              <strong style={{ color: 'var(--text-primary)' }}>{catProducts.length}</strong>
+                            </div>
+                            <div style={{ flex: 1, padding: '0.45rem 0.6rem', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                              <div style={{ color: 'var(--text-secondary)' }}>Stock</div>
+                              <strong style={{ color: totalStock <= 15 ? '#ef4444' : 'var(--accent-sage)' }}>{totalStock} units</strong>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '0.45rem', marginTop: 'auto', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              onClick={() => { setInventoryFilter(cat.id); setActiveTab('inventory'); }}
+                              style={{ flex: '1 1 120px', padding: '0.5rem', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', border: 'none', borderRadius: '8px', fontWeight: '800', fontSize: '0.78rem', cursor: 'pointer' }}
+                            >
+                              View Products →
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCategoryForm({
+                                id: cat.id,
+                                nameEn: cat.nameEn || '',
+                                nameAr: cat.nameAr || '',
+                                group: cat.group || 'CUSTOM',
+                                icon: cat.icon || '🛍️',
+                                statementEn: cat.statementEn || '',
+                                optionLabelEn: cat.optionLabelEn || '',
+                                defaultOptions: cat.defaultOptions || '',
+                                image: cat.image || ''
+                              })}
+                              title="Edit category"
+                              style={{ padding: '0.5rem 0.7rem', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCategory(cat)}
+                              title="Delete category"
+                              style={{ padding: '0.5rem 0.7rem', backgroundColor: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -4529,12 +4942,36 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
-                      Category *
-                    </label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', gap: '0.4rem' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)' }}>
+                        Store Category *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setInlineCatTarget(inlineCatTarget === 'edit' ? null : 'edit')}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--accent-amber)',
+                          fontSize: '0.74rem',
+                          fontWeight: '800',
+                          cursor: 'pointer',
+                          padding: 0
+                        }}
+                      >
+                        {inlineCatTarget === 'edit' ? '✕ Close' : '+ Add Category'}
+                      </button>
+                    </div>
                     <select
                       value={editingProduct.category}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                      onChange={(e) => {
+                        const nextCat = resolveCategoryForProduct(e.target.value, storeCategories);
+                        setEditingProduct({
+                          ...editingProduct,
+                          category: nextCat?.id || e.target.value,
+                          sizes: nextCat?.defaultOptions || editingProduct.sizes
+                        });
+                      }}
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
@@ -4547,22 +4984,67 @@ export default function AdminDashboardPage() {
                         color: 'var(--text-primary)'
                       }}
                     >
-                      {OFFICIAL_CATEGORIES.map(c => (
-                        <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
-                          {c.tagEn}: {c.nameEn}
-                        </option>
+                      {groupedCategories.map(g => (
+                        <optgroup key={g.id} label={g.labelEn} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                          {g.items.map(c => (
+                            <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                              {c.icon} {c.nameEn}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                {/* Row 2: Available Sizes */}
+                {/* Inline New Store Category Builder inside Edit Modal */}
+                {inlineCatTarget === 'edit' && (
+                  <div style={{
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    border: '1.5px solid var(--accent-amber)',
+                    borderRadius: '12px',
+                    padding: '0.95rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.7rem'
+                  }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
+                      + Create New Multi-Product Store Category
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                      <input className="admin-cat-input" type="text" placeholder="Category Name (e.g. Automotive & Tools) *" value={inlineCatForm.nameEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, nameEn: e.target.value })} />
+                      <input className="admin-cat-input" type="text" dir="rtl" placeholder="اسم الفئة بالعربية (اختياري)" value={inlineCatForm.nameAr} onChange={(e) => setInlineCatForm({ ...inlineCatForm, nameAr: e.target.value })} />
+                      <select className="admin-cat-input" value={inlineCatForm.group} onChange={(e) => setInlineCatForm({ ...inlineCatForm, group: e.target.value })}>
+                        {CATEGORY_GROUPS.map(g => (
+                          <option key={g.id} value={g.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>{g.labelEn}</option>
+                        ))}
+                      </select>
+                      <input className="admin-cat-input" type="text" maxLength={4} placeholder="Icon (e.g. 🛍️)" value={inlineCatForm.icon} onChange={(e) => setInlineCatForm({ ...inlineCatForm, icon: e.target.value })} />
+                      <input className="admin-cat-input" type="text" placeholder="Option Type (e.g. Size, Weight, Capacity)" value={inlineCatForm.optionLabelEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, optionLabelEn: e.target.value })} />
+                      <input className="admin-cat-input" type="text" placeholder="Default Options (e.g. Small, Medium, Large)" value={inlineCatForm.defaultOptions} onChange={(e) => setInlineCatForm({ ...inlineCatForm, defaultOptions: e.target.value })} />
+                    </div>
+                    <input className="admin-cat-input" type="text" placeholder="Category Statement (what products belong here & what options to select)" value={inlineCatForm.statementEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, statementEn: e.target.value })} />
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                      <button type="button" onClick={() => setInlineCatTarget(null)} style={{ padding: '0.45rem 0.85rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', fontWeight: '700', fontSize: '0.78rem', cursor: 'pointer' }}>Cancel</button>
+                      <button type="button" onClick={handleQuickCreateCategory} style={{ padding: '0.45rem 0.95rem', borderRadius: '6px', border: 'none', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', fontWeight: '800', fontSize: '0.78rem', cursor: 'pointer' }}>Create & Select Category</button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Category statement for the selected category */}
+                <CategoryStatementPanel
+                  category={resolveCategoryForProduct(editingProduct.category, storeCategories)}
+                  currentOptions={editingProduct.sizes}
+                  onPickOptions={(value) => setEditingProduct({ ...editingProduct, sizes: value })}
+                />
+
+                {/* Row 2: Available Options (label follows the selected category) */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.2rem' }}>
-                    Available Size Options (Comma-separated) *
+                    {(resolveCategoryForProduct(editingProduct.category, storeCategories)?.optionLabelEn) || 'Available Size Options'} (Comma-separated) *
                   </label>
                   <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
-                    Examples: <code>XS, S, M, L, XL, XXL</code> or <code>28, 30, 32, 34, 36</code> or <code>Standard (750ml), Large (1000ml)</code>
+                    Example: <code>{resolveCategoryForProduct(editingProduct.category, storeCategories)?.defaultOptions || 'Standard'}</code>
                   </p>
                   <input
                     type="text"
@@ -4723,17 +5205,10 @@ export default function AdminDashboardPage() {
                   />
                   {/* Image presets */}
                   <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Quick Photos:</span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Store Photo Templates:</span>
                     {[
-                      { label: 'Polo Shirt', url: '/products/polo-shirt-front.jpg' },
-                      { label: 'Trousers', url: '/products/boys-gray-trousers.jpg' },
-                      { label: 'Pleated Skirt', url: '/products/girls-gray-skirt.jpg' },
-                      { label: 'Shoes', url: '/products/boys-black-shoes.jpg' },
-                      { label: 'Backpack', url: '/products/school-bags-accessories.jpg' },
-                      { label: 'Book', url: '/products/cambridge-english-book.jpg' },
-                      { label: 'Lunch Box', url: '/products/lunch-boxes-drinkware.jpg' },
-                      { label: 'Tech', url: '/products/electronics-mobile-accessories.jpg' },
-                      { label: 'Sports', url: '/products/fitness-sports-equipment.jpg' }
+                      ...STORE_TEMPLATE_IMAGES.filter(t => t.category === editingProduct.category),
+                      ...STORE_TEMPLATE_IMAGES.filter(t => t.category !== editingProduct.category)
                     ].map((p, idx) => (
                       <button
                         key={idx}
@@ -4895,7 +5370,7 @@ export default function AdminDashboardPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Cambridge Science Lab Coat"
+                      placeholder={resolveCategoryForProduct(newProductForm.category, storeCategories)?.exampleNameEn || 'e.g. Premium Store Item'}
                       value={newProductForm.nameEn}
                       onChange={(e) => setNewProductForm({ ...newProductForm, nameEn: e.target.value })}
                       style={{
@@ -4918,7 +5393,7 @@ export default function AdminDashboardPage() {
                     <input
                       type="text"
                       dir="rtl"
-                      placeholder="مثال: معطف مختبر العلوم المعتمد"
+                      placeholder={resolveCategoryForProduct(newProductForm.category, storeCategories)?.exampleNameAr || 'مثال: منتج جديد'}
                       value={newProductForm.nameAr}
                       onChange={(e) => setNewProductForm({ ...newProductForm, nameAr: e.target.value })}
                       style={{
@@ -4938,12 +5413,29 @@ export default function AdminDashboardPage() {
                 {/* Row 2: Category & Price */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
-                      Category / Department *
-                    </label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', gap: '0.4rem' }}>
+                      <label style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)' }}>
+                        Store Category *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setInlineCatTarget(inlineCatTarget === 'add' ? null : 'add')}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--accent-amber)',
+                          fontSize: '0.74rem',
+                          fontWeight: '800',
+                          cursor: 'pointer',
+                          padding: 0
+                        }}
+                      >
+                        {inlineCatTarget === 'add' ? '✕ Close' : '+ Add Category'}
+                      </button>
+                    </div>
                     <select
                       value={newProductForm.category}
-                      onChange={(e) => setNewProductForm({ ...newProductForm, category: e.target.value })}
+                      onChange={(e) => handleNewProductCategoryChange(e.target.value)}
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.85rem',
@@ -4956,10 +5448,14 @@ export default function AdminDashboardPage() {
                         color: 'var(--text-primary)'
                       }}
                     >
-                      {OFFICIAL_CATEGORIES.map(c => (
-                        <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
-                          {c.tagEn}: {c.nameEn}
-                        </option>
+                      {groupedCategories.map(g => (
+                        <optgroup key={g.id} label={g.labelEn} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                          {g.items.map(c => (
+                            <option key={c.id} value={c.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                              {c.icon} {c.nameEn}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                   </div>
@@ -4990,13 +5486,54 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                {/* Row 3: Available Sizes */}
+                {/* Inline New Store Category Builder inside Add Product Modal */}
+                {inlineCatTarget === 'add' && (
+                  <div style={{
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    border: '1.5px solid var(--accent-amber)',
+                    borderRadius: '12px',
+                    padding: '0.95rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.7rem'
+                  }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
+                      + Create New Multi-Product Store Category
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                      <input className="admin-cat-input" type="text" placeholder="Category Name (e.g. Automotive & Tools) *" value={inlineCatForm.nameEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, nameEn: e.target.value })} />
+                      <input className="admin-cat-input" type="text" dir="rtl" placeholder="اسم الفئة بالعربية (اختياري)" value={inlineCatForm.nameAr} onChange={(e) => setInlineCatForm({ ...inlineCatForm, nameAr: e.target.value })} />
+                      <select className="admin-cat-input" value={inlineCatForm.group} onChange={(e) => setInlineCatForm({ ...inlineCatForm, group: e.target.value })}>
+                        {CATEGORY_GROUPS.map(g => (
+                          <option key={g.id} value={g.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>{g.labelEn}</option>
+                        ))}
+                      </select>
+                      <input className="admin-cat-input" type="text" maxLength={4} placeholder="Icon (e.g. 🛍️)" value={inlineCatForm.icon} onChange={(e) => setInlineCatForm({ ...inlineCatForm, icon: e.target.value })} />
+                      <input className="admin-cat-input" type="text" placeholder="Option Type (e.g. Size, Weight, Capacity)" value={inlineCatForm.optionLabelEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, optionLabelEn: e.target.value })} />
+                      <input className="admin-cat-input" type="text" placeholder="Default Options (e.g. Small, Medium, Large)" value={inlineCatForm.defaultOptions} onChange={(e) => setInlineCatForm({ ...inlineCatForm, defaultOptions: e.target.value })} />
+                    </div>
+                    <input className="admin-cat-input" type="text" placeholder="Category Statement (what products belong here & what options to select)" value={inlineCatForm.statementEn} onChange={(e) => setInlineCatForm({ ...inlineCatForm, statementEn: e.target.value })} />
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                      <button type="button" onClick={() => setInlineCatTarget(null)} style={{ padding: '0.45rem 0.85rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', fontWeight: '700', fontSize: '0.78rem', cursor: 'pointer' }}>Cancel</button>
+                      <button type="button" onClick={handleQuickCreateCategory} style={{ padding: '0.45rem 0.95rem', borderRadius: '6px', border: 'none', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', fontWeight: '800', fontSize: '0.78rem', cursor: 'pointer' }}>Create & Select Category</button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Category statement: what this category sells and which option type to enter */}
+                <CategoryStatementPanel
+                  category={resolveCategoryForProduct(newProductForm.category, storeCategories)}
+                  currentOptions={newProductForm.sizes}
+                  onPickOptions={(value) => setNewProductForm({ ...newProductForm, sizes: value })}
+                />
+
+                {/* Row 3: Available Options (label follows the selected category) */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-secondary)', marginBottom: '0.2rem' }}>
-                    Available Sizes (Comma-separated) *
+                    {(resolveCategoryForProduct(newProductForm.category, storeCategories)?.optionLabelEn) || 'Available Sizes'} (Comma-separated) *
                   </label>
                   <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
-                    Example sizes: <code>XS, S, M, L, XL</code> or <code>30, 32, 34, 36</code> or <code>Standard</code>
+                    Example: <code>{resolveCategoryForProduct(newProductForm.category, storeCategories)?.defaultOptions || 'Standard'}</code>
                   </p>
                   <input
                     type="text"
@@ -5089,18 +5626,10 @@ export default function AdminDashboardPage() {
                   />
                   {/* Preset Buttons */}
                   <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Select Template Image:</span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Store Photo Templates:</span>
                     {[
-                      { label: 'Polo Shirt', url: '/products/polo-shirt-front.jpg' },
-                      { label: 'Trousers', url: '/products/boys-gray-trousers.jpg' },
-                      { label: 'Pleated Skirt', url: '/products/girls-gray-skirt.jpg' },
-                      { label: 'Shoes', url: '/products/boys-black-shoes.jpg' },
-                      { label: 'Backpack', url: '/products/school-bags-accessories.jpg' },
-                      { label: 'Curriculum Book', url: '/products/cambridge-english-book.jpg' },
-                      { label: 'Lunch Box', url: '/products/lunch-boxes-drinkware.jpg' },
-                      { label: 'Tech / Gadget', url: '/products/electronics-mobile-accessories.jpg' },
-                      { label: 'Sports', url: '/products/fitness-sports-equipment.jpg' },
-                      { label: 'Luggage', url: '/products/travel-outdoor-accessories.jpg' }
+                      ...STORE_TEMPLATE_IMAGES.filter(t => t.category === newProductForm.category),
+                      ...STORE_TEMPLATE_IMAGES.filter(t => t.category !== newProductForm.category)
                     ].map((p, idx) => (
                       <button
                         key={idx}
