@@ -165,14 +165,16 @@ export default function LoginPage() {
 
     if (res.success) {
       handleSuccessfulAuth(res.user);
-    } else if (res.notConfigured) {
-      setShowConfigModal(true);
     } else {
       setError(
-        res.message ||
-          (isRTL
-            ? 'تعذر فتح نافذة تسجيل الدخول عبر Google. يرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.'
-            : 'Could not complete Google OAuth 2.0 sign-in. Please allow popups and try again.')
+        res.notConfigured
+          ? (isRTL
+            ? 'تسجيل الدخول عبر Google يتطلب إضافة VITE_GOOGLE_CLIENT_ID في إعدادات المشروع.'
+            : 'Google Sign-In requires VITE_GOOGLE_CLIENT_ID to be set in your Vercel / .env settings.')
+          : (res.message ||
+            (isRTL
+              ? 'تعذر فتح نافذة تسجيل الدخول عبر Google. يرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.'
+              : 'Could not complete Google OAuth 2.0 sign-in. Please allow popups and try again.'))
       );
     }
   };
