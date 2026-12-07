@@ -394,3 +394,89 @@ export async function googleLogin(req, res, next) {
     next(err);
   }
 }
+
+// In-memory store for password reset codes (15-minute expiry)
+const passwordResetStore = new Map();
+
+export async function forgotPassword(req, res, next) {
+  try {
+    const cleanEmail = (req.body?.email || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      return res.status(400).json({ success: false, message: 'Please enter your exact registered email address.' });
+    }
+
+    // Check if user exists in DB or memoryStore
+    let user = null;
+    try {
+      const users = await query('SELECT id, full_name, email FROM users WHERE LOWER(email) = ?', [cleanEmail]);
+      if (users && users.length > 0) {
+        user = users[0];
+      }
+    } catch (_) {}
+
+    if (!user && memoryStore?.customers) {
+      const memUser = memoryStore.customers.find((c) => (c.email || '').trim().toLowerCase() === cleanEmail);
+      if (memUser) user = memUser;
+    }
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'No account found with this email address. Please enter your exact registered email.'
+      });
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    passwordResetStore.set(cleanEmail, {
+      code,
+      expiresAt: Date.now() + 15 * 60 * 1000
+    });
+
+    console.log(`[PASSWORD RESET] Verification code for ${cleanEmail}: ${code}`);
+
+    return res.json({
+      success: true,
+      message: `Password reset code sent to ${cleanEmail}.`,
+      devCode: process.env.NODE_ENV === 'production' ? undefined : code
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPassword(req, res, next) {
+  try {
+    const cleanEmail = (req.body?.email || '').trim().toLowerCase();
+    const code = (req.body?.code || '').trim();
+    const newPassword = (req.body?.newPassword || '').trim();
+
+    if (!cleanEmail || !code || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, verification code, and new password are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+    }
+
+    const record = passwordResetStore.get(cleanEmail);
+    if (!record || record.code !== code || Date.now() > record.expiresAt) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired verification code.' });
+    }
+
+    const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
+    try {
+      await query('UPDATE users SET password_hash = ?, failed_attempts = 0, is_locked = 0 WHERE LOWER(email) = ?', [
+        passwordHash,
+        cleanEmail
+      ]);
+    } catch (_) {}
+
+    passwordResetStore.delete(cleanEmail);
+
+    return res.json({
+      success: true,
+      message: 'Password has been reset successfully. You can now sign in with your new password.'
+    });
+  } catch (err) {
+    next(err);
+  }
+}

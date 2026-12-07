@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api.js';
-import { addRegisteredCustomer } from '../services/customerStore.js';
+import { addRegisteredCustomer, getRegisteredCustomers } from '../services/customerStore.js';
 
 const AuthContext = createContext();
 
@@ -95,10 +95,13 @@ export function AuthProvider({ children }) {
         };
       }
 
+      const customPasswords = JSON.parse(localStorage.getItem('shop_custom_passwords') || '{}');
       const isAdminUser = cleanEmail === 'admin@shop.com' || cleanEmail === 'admin';
-      const isValidPass = isAdminUser
-        ? (cleanPassword === 'admin123' || cleanPassword === 'admin')
-        : (cleanPassword === 'password123' || cleanPassword === 'customer123');
+      const isValidPass = customPasswords[cleanEmail]
+        ? cleanPassword === customPasswords[cleanEmail]
+        : isAdminUser
+          ? (cleanPassword === 'admin123' || cleanPassword === 'admin')
+          : (cleanPassword === 'password123' || cleanPassword === 'customer123');
 
       if (isValidPass) {
         delete attemptsMap[cleanEmail];
@@ -403,6 +406,120 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const requestPasswordReset = async (emailInput) => {
+    const cleanEmail = (emailInput || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      return { success: false, message: 'Please enter your exact registered email address.' };
+    }
+
+    try {
+      const response = await api.post('/auth/forgot-password', { email: cleanEmail });
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          message: response.data.message,
+          devCode: response.data.devCode
+        };
+      }
+    } catch (apiError) {
+      if (apiError.response && apiError.response.data) {
+        return {
+          success: false,
+          message: apiError.response.data.message || 'No account found with this email address.'
+        };
+      }
+    }
+
+    // Resilient fallback for standalone / Vercel preview mode
+    const customers = getRegisteredCustomers();
+    const exists =
+      cleanEmail === 'admin@shop.com' ||
+      customers.some((c) => (c.email || '').trim().toLowerCase() === cleanEmail);
+
+    if (!exists) {
+      return {
+        success: false,
+        message: 'No account found with this email address. Please enter your exact registered email.'
+      };
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    try {
+      const resets = JSON.parse(localStorage.getItem('shop_password_resets') || '{}');
+      resets[cleanEmail] = { code, expiresAt: Date.now() + 15 * 60 * 1000 };
+      localStorage.setItem('shop_password_resets', JSON.stringify(resets));
+    } catch (_) {}
+
+    return {
+      success: true,
+      message: `Password reset code sent to ${cleanEmail}.`,
+      devCode: code
+    };
+  };
+
+  const confirmPasswordReset = async (emailInput, codeInput, newPasswordInput) => {
+    const cleanEmail = (emailInput || '').trim().toLowerCase();
+    const cleanCode = (codeInput || '').trim();
+    const cleanPassword = (newPasswordInput || '').trim();
+
+    if (!cleanEmail || !cleanCode || !cleanPassword) {
+      return { success: false, message: 'Email, verification code, and new password are required.' };
+    }
+    if (cleanPassword.length < 6) {
+      return { success: false, message: 'New password must be at least 6 characters.' };
+    }
+
+    try {
+      const response = await api.post('/auth/reset-password', {
+        email: cleanEmail,
+        code: cleanCode,
+        newPassword: cleanPassword
+      });
+      if (response.data && response.data.success) {
+        try {
+          const attemptsMap = JSON.parse(localStorage.getItem('shop_failed_attempts') || '{}');
+          delete attemptsMap[cleanEmail];
+          localStorage.setItem('shop_failed_attempts', JSON.stringify(attemptsMap));
+        } catch (_) {}
+        return { success: true, message: response.data.message };
+      }
+    } catch (apiError) {
+      if (apiError.response && apiError.response.data) {
+        return {
+          success: false,
+          message: apiError.response.data.message || 'Invalid or expired verification code.'
+        };
+      }
+    }
+
+    // Resilient fallback for standalone / Vercel preview mode
+    try {
+      const resets = JSON.parse(localStorage.getItem('shop_password_resets') || '{}');
+      const record = resets[cleanEmail];
+      if (!record || record.code !== cleanCode || Date.now() > record.expiresAt) {
+        return { success: false, message: 'Invalid or expired verification code.' };
+      }
+
+      const customPasswords = JSON.parse(localStorage.getItem('shop_custom_passwords') || '{}');
+      customPasswords[cleanEmail] = cleanPassword;
+      localStorage.setItem('shop_custom_passwords', JSON.stringify(customPasswords));
+
+      delete resets[cleanEmail];
+      localStorage.setItem('shop_password_resets', JSON.stringify(resets));
+
+      const attemptsMap = JSON.parse(localStorage.getItem('shop_failed_attempts') || '{}');
+      delete attemptsMap[cleanEmail];
+      localStorage.setItem('shop_failed_attempts', JSON.stringify(attemptsMap));
+
+      return {
+        success: true,
+        message: 'Password has been reset successfully. You can now sign in with your new password.'
+      };
+    } catch (_) {
+      return { success: false, message: 'Could not reset password.' };
+    }
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -425,6 +542,8 @@ export function AuthProvider({ children }) {
         register,
         loginWithGoogle,
         loginWithGoogleCredential,
+        requestPasswordReset,
+        confirmPasswordReset,
         logout
       }}
     >

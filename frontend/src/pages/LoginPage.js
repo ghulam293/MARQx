@@ -20,7 +20,7 @@ import { useLanguage } from '../context/LanguageContext.js';
 import { getGoogleClientId, saveGoogleClientId } from '../services/firebaseConfig.js';
 
 export default function LoginPage() {
-  const { login, loginWithGoogle, loginWithGoogleCredential, loading } = useAuth();
+  const { login, loginWithGoogle, loginWithGoogleCredential, requestPasswordReset, confirmPasswordReset, loading } = useAuth();
   const { isRTL } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,6 +40,18 @@ export default function LoginPage() {
   const [customGmail, setCustomGmail] = useState('');
   const [customName, setCustomName] = useState('');
   const [showCustomInput, setShowCustomInput] = useState(false);
+
+  // Forgot Password Modal State
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotStep, setForgotStep] = useState(1); // 1 = enter exact email, 2 = enter code + new password
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSuccess, setForgotSuccess] = useState('');
+  const [devResetCodeHint, setDevResetCodeHint] = useState('');
 
   const googleBtnContainerRef = useRef(null);
   const from = location.state?.from?.pathname || '/';
@@ -144,10 +156,88 @@ export default function LoginPage() {
     }
   };
 
-  // Trigger Google Login - Opens Direct Create Shop Account with Google Dialog
-  const handleGoogleClick = () => {
+  // Trigger Direct Google OAuth 2.0 Login (automatically fetches user's Google email & name)
+  const handleGoogleClick = async () => {
     setError('');
-    setShowAccountChooser(true);
+    setIsGoogleLoading(true);
+    const res = await loginWithGoogle();
+    setIsGoogleLoading(false);
+
+    if (res.success) {
+      handleSuccessfulAuth(res.user);
+    } else {
+      setError(
+        res.message ||
+          (isRTL
+            ? 'تعذر فتح نافذة تسجيل الدخول عبر Google. يرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.'
+            : 'Could not complete Google OAuth 2.0 sign-in. Please allow popups and try again.')
+      );
+    }
+  };
+
+  const handleOpenForgotPassword = () => {
+    setForgotError('');
+    setForgotSuccess('');
+    setDevResetCodeHint('');
+    setForgotStep(1);
+    setForgotEmail(email.trim());
+    setResetCode('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setShowForgotModal(true);
+  };
+
+  const handleSendResetEmail = async (e) => {
+    e.preventDefault();
+    setForgotError('');
+    setForgotSuccess('');
+    setDevResetCodeHint('');
+    setForgotLoading(true);
+    const res = await requestPasswordReset(forgotEmail);
+    setForgotLoading(false);
+
+    if (res.success) {
+      setForgotSuccess(
+        isRTL
+          ? `تم إرسال رمز إعادة تعيين كلمة المرور إلى ${forgotEmail.trim().toLowerCase()}`
+          : res.message
+      );
+      if (res.devCode) {
+        setDevResetCodeHint(res.devCode);
+      }
+      setForgotStep(2);
+    } else {
+      setForgotError(res.message || (isRTL ? 'لم يتم العثور على حساب بهذا البريد الإلكتروني.' : 'No account found with this email address.'));
+    }
+  };
+
+  const handleConfirmResetPassword = async (e) => {
+    e.preventDefault();
+    setForgotError('');
+    setForgotSuccess('');
+
+    if (newPassword.trim().length < 6) {
+      setForgotError(isRTL ? 'يجب أن تتكون كلمة المرور الجديدة من 6 أحرف على الأقل.' : 'New password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setForgotError(isRTL ? 'كلمتا المرور غير متطابقتين.' : 'Passwords do not match.');
+      return;
+    }
+
+    setForgotLoading(true);
+    const res = await confirmPasswordReset(forgotEmail, resetCode, newPassword);
+    setForgotLoading(false);
+
+    if (res.success) {
+      setEmail(forgotEmail.trim().toLowerCase());
+      setPassword('');
+      setShowForgotModal(false);
+      setError('');
+      setLockState(null);
+    } else {
+      setForgotError(res.message || (isRTL ? 'رمز التحقق غير صحيح أو منتهي الصلاحية.' : 'Invalid or expired verification code.'));
+    }
   };
 
   // Create & Sign In Shop Account with Google credentials
@@ -343,9 +433,26 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
-              {isRTL ? 'كلمة المرور' : 'Password'}
-            </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+              <label style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-primary)' }}>
+                {isRTL ? 'كلمة المرور' : 'Password'}
+              </label>
+              <button
+                type="button"
+                onClick={handleOpenForgotPassword}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  color: 'var(--accent-amber)',
+                  fontSize: '0.8rem',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {isRTL ? 'نسيت كلمة المرور؟' : 'Forgot Password?'}
+              </button>
+            </div>
             <div style={{ position: 'relative' }}>
               <Lock size={18} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)', pointerEvents: 'none' }} />
               <input
@@ -700,6 +807,307 @@ export default function LoginPage() {
                   ? 'تسجيل الدخول مشفر ومحمي وفق معايير أمان المتاجر المعتمدة.'
                   : 'Encrypted & protected with authentic store security standards.'}
               </div>
+            </div>
+          </div>
+        )}
+        {/* ── FORGOT PASSWORD / RESET PASSWORD MODAL ── */}
+        {showForgotModal && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            backdropFilter: 'blur(5px)',
+            WebkitBackdropFilter: 'blur(5px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            zIndex: 9999
+          }}>
+            <div style={{
+              width: '100%',
+              maxWidth: '410px',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: '20px',
+              padding: '1.75rem 1.5rem',
+              boxShadow: 'var(--card-shadow)',
+              position: 'relative',
+              border: '1.5px solid var(--border-subtle)',
+              maxHeight: '92vh',
+              overflowY: 'auto',
+              boxSizing: 'border-box'
+            }}>
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(false)}
+                aria-label="Close"
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  [isRTL ? 'left' : 'right']: '16px',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--text-secondary)'
+                }}
+              >
+                <X size={20} />
+              </button>
+
+              <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: 'var(--accent-amber-subtle)',
+                  border: '1.5px solid var(--accent-amber)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 0.75rem',
+                  color: 'var(--accent-amber)'
+                }}>
+                  <Mail size={22} />
+                </div>
+                <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.18rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  {forgotStep === 1
+                    ? (isRTL ? 'استعادة كلمة المرور' : 'Reset Your Password')
+                    : (isRTL ? 'تعيين كلمة مرور جديدة' : 'Enter Code & New Password')}
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
+                  {forgotStep === 1
+                    ? (isRTL
+                      ? 'أدخل بريدك الإلكتروني المسجل بالضبط لإرسال رمز التحقق.'
+                      : 'Enter your exact registered email address to receive a reset code.')
+                    : (isRTL
+                      ? 'أدخل الرمز المرسل إلى بريدك الإلكتروني ثم اختر كلمة مرور جديدة.'
+                      : 'Enter the 6-digit code sent to your email and set your new password.')}
+                </p>
+              </div>
+
+              {forgotError && (
+                <div style={{
+                  backgroundColor: '#fef2f2',
+                  border: '1px solid #fee2e2',
+                  borderRadius: '10px',
+                  padding: '0.7rem 0.9rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#dc2626',
+                  fontSize: '0.82rem',
+                  marginBottom: '1rem'
+                }}>
+                  <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                  <span>{forgotError}</span>
+                </div>
+              )}
+
+              {forgotSuccess && (
+                <div style={{
+                  backgroundColor: 'var(--accent-sage-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '10px',
+                  padding: '0.7rem 0.9rem',
+                  color: 'var(--accent-sage)',
+                  fontSize: '0.82rem',
+                  fontWeight: '700',
+                  marginBottom: '1rem'
+                }}>
+                  <div>{forgotSuccess}</div>
+                  {devResetCodeHint && (
+                    <div style={{ marginTop: '0.35rem', fontSize: '0.78rem', color: 'var(--accent-amber)' }}>
+                      {isRTL ? `رمز التحقق: ${devResetCodeHint}` : `Verification Code: ${devResetCodeHint}`}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {forgotStep === 1 ? (
+                <form onSubmit={handleSendResetEmail} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                      {isRTL ? 'البريد الإلكتروني المسجل' : 'Exact Registered Email'} <span style={{ color: '#ef4444' }}>*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="name@example.com"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem 0.95rem',
+                        borderRadius: '10px',
+                        border: '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.88rem',
+                        outline: 'none',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.65rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(false)}
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-secondary)',
+                        fontWeight: '700',
+                        fontSize: '0.84rem',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {isRTL ? 'إلغاء' : 'Cancel'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={forgotLoading || !forgotEmail.trim()}
+                      style={{
+                        flex: 2,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: 'none',
+                        backgroundColor: 'var(--accent-amber)',
+                        color: '#1C1B1A',
+                        fontWeight: '800',
+                        fontSize: '0.86rem',
+                        cursor: (forgotLoading || !forgotEmail.trim()) ? 'not-allowed' : 'pointer',
+                        opacity: (forgotLoading || !forgotEmail.trim()) ? 0.7 : 1
+                      }}
+                    >
+                      {forgotLoading
+                        ? (isRTL ? 'جارٍ الإرسال...' : 'Sending...')
+                        : (isRTL ? 'إرسال رمز التحقق' : 'Send Reset Email')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleConfirmResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                      {isRTL ? 'رمز التحقق (6 أرقام)' : '6-Digit Verification Code'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      placeholder="123456"
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem 0.95rem',
+                        borderRadius: '10px',
+                        border: '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.92rem',
+                        fontWeight: '700',
+                        letterSpacing: '0.12em',
+                        outline: 'none',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                      {isRTL ? 'كلمة المرور الجديدة' : 'New Password'}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="••••••••"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem 0.95rem',
+                        borderRadius: '10px',
+                        border: '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.88rem',
+                        outline: 'none',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                      {isRTL ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password'}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="••••••••"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem 0.95rem',
+                        borderRadius: '10px',
+                        border: '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.88rem',
+                        outline: 'none',
+                        boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.25rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setForgotStep(1)}
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-secondary)',
+                        fontWeight: '700',
+                        fontSize: '0.84rem',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {isRTL ? 'رجوع' : 'Back'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={forgotLoading}
+                      style={{
+                        flex: 2,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: 'none',
+                        backgroundColor: 'var(--accent-amber)',
+                        color: '#1C1B1A',
+                        fontWeight: '800',
+                        fontSize: '0.86rem',
+                        cursor: forgotLoading ? 'not-allowed' : 'pointer',
+                        opacity: forgotLoading ? 0.7 : 1
+                      }}
+                    >
+                      {forgotLoading
+                        ? (isRTL ? 'جارٍ الحفظ...' : 'Saving...')
+                        : (isRTL ? 'حفظ كلمة المرور الجديدة' : 'Save New Password')}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         )}
