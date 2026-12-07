@@ -5,14 +5,20 @@ import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messagi
 const FIREBASE_CONFIG_KEY = 'shop_firebase_settings';
 export const GOOGLE_CLIENT_ID_KEY = 'shop_google_client_id';
 
+export const DEFAULT_GOOGLE_CLIENT_ID = '239162872344-cv1pt99oei8ohph6ecsssd84iqc38di2.apps.googleusercontent.com';
+
 /**
  * Retrieve Google OAuth Client ID
  */
 export function getGoogleClientId() {
   try {
-    return localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) || '';
+    return (
+      localStorage.getItem(GOOGLE_CLIENT_ID_KEY) ||
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) ||
+      DEFAULT_GOOGLE_CLIENT_ID
+    );
   } catch (_) {
-    return '';
+    return DEFAULT_GOOGLE_CLIENT_ID;
   }
 }
 
