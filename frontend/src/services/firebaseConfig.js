@@ -5,7 +5,7 @@ import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messagi
 const FIREBASE_CONFIG_KEY = 'shop_firebase_settings';
 export const GOOGLE_CLIENT_ID_KEY = 'shop_google_client_id';
 
-export const DEFAULT_GOOGLE_CLIENT_ID = '239162872344-cv1pt99oei8ohph6ecsssd84iqc38di2.apps.googleusercontent.com';
+export const DEFAULT_GOOGLE_CLIENT_ID = '756559336811-jkqd16q7g4kqluidumdpra464meql0cu.apps.googleusercontent.com';
 
 /**
  * Retrieve Google OAuth Client ID
