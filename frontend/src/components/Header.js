@@ -145,36 +145,46 @@ export default function Header() {
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: '0.65rem' }}>
             <span style={{
-              fontSize: '1.35rem',
-              fontWeight: '900',
-              color: 'var(--accent-amber)',
-              letterSpacing: '0.12em',
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              overflow: 'hidden',
+              backgroundColor: '#0A0A0A',
+              border: '1.5px solid #D4AF37',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.6rem'
+              justifyContent: 'center',
+              flexShrink: 0,
+              boxShadow: '0 2px 10px rgba(212, 175, 55, 0.28)'
             }}>
+              <img
+                src="/marq-logo.jpg"
+                alt="MARQ"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 10%', transform: 'scale(1.55)' }}
+              />
+            </span>
+            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                overflow: 'hidden',
-                backgroundColor: '#000000',
-                border: '1.5px solid rgba(217, 119, 6, 0.5)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontSize: '1.35rem',
+                fontWeight: '700',
+                color: 'var(--text-primary)',
+                letterSpacing: '0.18em'
               }}>
-                <img
-                  src="/marq-logo.jpg"
-                  alt="MARQ"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 16%', transform: 'scale(1.35)' }}
-                />
+                MARQ
               </span>
-              <span style={{ color: 'var(--text-primary)' }}>MARQ</span>
+              <span style={{
+                fontSize: '0.55rem',
+                fontWeight: '800',
+                color: 'var(--accent-amber)',
+                letterSpacing: '0.22em',
+                marginTop: '3px',
+                textTransform: 'uppercase'
+              }}>
+                GCC STORE
+              </span>
             </span>
           </Link>
         </div>
