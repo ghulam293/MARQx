@@ -332,62 +332,8 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Security Lockout Alert */}
-        {lockState?.isLocked ? (
-          <div style={{
-            backgroundColor: '#fef2f2',
-            border: '1.5px solid #ef4444',
-            borderRadius: '12px',
-            padding: '1.25rem',
-            marginBottom: '1.5rem',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '50%',
-              backgroundColor: '#fee2e2',
-              color: '#dc2626',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 0.75rem'
-            }}>
-              <ShieldAlert size={26} />
-            </div>
-            <h4 style={{ margin: '0 0 0.35rem', color: '#991b1b', fontWeight: '800', fontSize: '0.98rem' }}>
-              {isRTL ? 'تم حظر الحساب لأسباب أمنية' : 'Account Blocked for Security'}
-            </h4>
-            <p style={{ margin: 0, color: '#b91c1c', fontSize: '0.85rem', lineHeight: '1.5' }}>
-              {isRTL
-                ? 'تم قفل هذا الحساب تلقائياً بسبب تسجيل 6 محاولات دخول خاطئة متتالية. يرجى التواصل مع إدارة المتجر لإلغاء القفل.'
-                : 'This account has been automatically blocked after 6 consecutive invalid login attempts. Please contact store administration to unblock.'}
-            </p>
-          </div>
-        ) : lockState?.attemptsRemaining !== undefined && lockState.attemptsRemaining > 0 ? (
-          <div style={{
-            backgroundColor: '#fffbeb',
-            border: '1.5px solid #f59e0b',
-            borderRadius: '10px',
-            padding: '0.85rem 1rem',
-            marginBottom: '1.25rem',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '0.65rem'
-          }}>
-            <AlertCircle size={20} color="#d97706" style={{ flexShrink: 0, marginTop: '2px' }} />
-            <div>
-              <div style={{ fontWeight: '800', color: '#92400e', fontSize: '0.86rem' }}>
-                {isRTL ? `محاولة خاطئة (${lockState.attempts} من 6)` : `Invalid Attempt (${lockState.attempts} of 6)`}
-              </div>
-              <div style={{ color: '#b45309', fontSize: '0.8rem', marginTop: '2px', lineHeight: '1.4' }}>
-                {isRTL
-                  ? `متبقي ${lockState.attemptsRemaining} محاولات قبل حظر الحساب نهائياً.`
-                  : `Account will be blocked after ${lockState.attemptsRemaining} more failed attempts.`}
-              </div>
-            </div>
-          </div>
-        ) : error ? (
+        {/* Error Alert */}
+        {error ? (
           <div style={{
             backgroundColor: '#fef2f2',
             border: '1px solid #fee2e2',
