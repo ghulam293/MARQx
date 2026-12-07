@@ -257,10 +257,11 @@ export function AuthProvider({ children }) {
             googleId: googleRes.user.uid
           };
         } catch (fbErr) {
-          console.warn('Firebase Google Auth note:', fbErr.message);
+          console.warn('Google OAuth note:', fbErr.message);
           setLoading(false);
           return {
             success: false,
+            notConfigured: fbErr.code === 'GOOGLE_OAUTH_NOT_CONFIGURED',
             needsPrompt: true,
             message: fbErr.message || 'Google Popup unavailable on this device.'
           };

@@ -222,9 +222,61 @@ export function showLocalPushNotification(title, body, options = {}) {
 }
 
 /**
- * Sign in with Google using Firebase Authentication
+ * Sign in with Google using direct Google OAuth 2.0 (GIS Token Client) or Firebase Auth
  */
 export async function signInWithGoogle() {
+  const googleClientId = getGoogleClientId();
+
+  // 1. Direct Google OAuth 2.0 via Google Identity Services (auto-fetches email & profile)
+  if (googleClientId && typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
+    return new Promise((resolve, reject) => {
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: googleClientId,
+          scope: 'openid email profile',
+          prompt: 'select_account',
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              reject(new Error(tokenResponse.error_description || 'Google OAuth 2.0 sign-in cancelled.'));
+              return;
+            }
+            try {
+              const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              if (!userInfoRes.ok) {
+                throw new Error('Failed to fetch Google account profile.');
+              }
+              const profile = await userInfoRes.json();
+              resolve({
+                success: true,
+                user: {
+                  email: profile.email,
+                  name: profile.name || profile.email.split('@')[0],
+                  photoUrl: profile.picture || null,
+                  uid: profile.sub || ('google_' + Date.now())
+                }
+              });
+            } catch (err) {
+              reject(err);
+            }
+          }
+        });
+        tokenClient.requestAccessToken();
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  // 2. Fallback to Firebase GoogleAuthProvider only if a real Firebase API key is configured
+  const cfg = getFirebaseProjectConfig();
+  if (!cfg?.apiKey || cfg.apiKey === DEFAULT_FIREBASE_CONFIG.apiKey) {
+    const err = new Error('Google OAuth 2.0 Client ID is not configured yet.');
+    err.code = 'GOOGLE_OAUTH_NOT_CONFIGURED';
+    throw err;
+  }
+
   const fApp = initFirebase();
   if (!fApp) {
     throw new Error('Firebase application is not initialized.');

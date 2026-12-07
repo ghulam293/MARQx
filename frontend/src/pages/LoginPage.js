@@ -165,6 +165,8 @@ export default function LoginPage() {
 
     if (res.success) {
       handleSuccessfulAuth(res.user);
+    } else if (res.notConfigured) {
+      setShowConfigModal(true);
     } else {
       setError(
         res.message ||
@@ -1108,6 +1110,135 @@ export default function LoginPage() {
                   </div>
                 </form>
               )}
+            </div>
+          </div>
+        )}
+        {/* ── GOOGLE OAUTH 2.0 CLIENT ID SETUP MODAL ── */}
+        {showConfigModal && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            backdropFilter: 'blur(5px)',
+            WebkitBackdropFilter: 'blur(5px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            zIndex: 9999
+          }}>
+            <div style={{
+              width: '100%',
+              maxWidth: '430px',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: '20px',
+              padding: '1.75rem 1.5rem',
+              boxShadow: 'var(--card-shadow)',
+              position: 'relative',
+              border: '1.5px solid var(--border-subtle)',
+              boxSizing: 'border-box'
+            }}>
+              <button
+                type="button"
+                onClick={() => setShowConfigModal(false)}
+                aria-label="Close"
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  [isRTL ? 'left' : 'right']: '16px',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--text-secondary)'
+                }}
+              >
+                <X size={20} />
+              </button>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.75rem' }}>
+                <Settings size={20} color="var(--accent-amber)" />
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  {isRTL ? 'إعداد Google OAuth 2.0' : 'Configure Google OAuth 2.0'}
+                </h3>
+              </div>
+
+              <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
+                {isRTL
+                  ? 'أدخل معرف عميل Google OAuth 2.0 (Client ID) لتفعيل تسجيل الدخول المباشر وجلب البريد الإلكتروني تلقائياً من حساب Google.'
+                  : 'Paste your Google Cloud OAuth 2.0 Client ID (.apps.googleusercontent.com) once to enable direct Google sign-in and automatic email/profile fetch.'}
+              </p>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const cleaned = googleClientIdInput.trim();
+                  if (!cleaned) return;
+                  saveGoogleClientId(cleaned);
+                  setActiveGoogleClientId(cleaned);
+                  setShowConfigModal(false);
+                  handleGoogleClick();
+                }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="1234567890-abcdefg.apps.googleusercontent.com"
+                  value={googleClientIdInput}
+                  onChange={(e) => setGoogleClientIdInput(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 0.95rem',
+                    borderRadius: '10px',
+                    border: '1.5px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.84rem',
+                    outline: 'none',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                <div style={{ display: 'flex', gap: '0.65rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfigModal(false)}
+                    style={{
+                      flex: 1,
+                      padding: '0.75rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-secondary)',
+                      fontWeight: '700',
+                      fontSize: '0.84rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {isRTL ? 'إلغاء' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!googleClientIdInput.trim()}
+                    style={{
+                      flex: 2,
+                      padding: '0.75rem',
+                      borderRadius: '10px',
+                      border: 'none',
+                      backgroundColor: 'var(--accent-amber)',
+                      color: '#1C1B1A',
+                      fontWeight: '800',
+                      fontSize: '0.86rem',
+                      cursor: !googleClientIdInput.trim() ? 'not-allowed' : 'pointer',
+                      opacity: !googleClientIdInput.trim() ? 0.7 : 1
+                    }}
+                  >
+                    {isRTL ? 'حفظ والمتابعة مع Google' : 'Save & Continue with Google'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}
