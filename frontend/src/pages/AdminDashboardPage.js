@@ -1981,12 +1981,12 @@ export default function AdminDashboardPage() {
                         </td>
                         <td style={{ padding: '0.85rem' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                            <div style={{ fontWeight: '700', fontSize: '0.8rem', color: '#111827', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                              <Truck size={13} color="#800020" />
+                            <div style={{ fontWeight: '700', fontSize: '0.8rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <Truck size={13} color="var(--accent-amber)" />
                               <span>{o.courierName || 'Oman Express Courier'}</span>
                             </div>
-                            <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>
-                              Track: <strong style={{ color: '#800020' }}>{o.trackingCode || `OMN-EXP-${o.orderNumber?.replace(/[^0-9]/g, '').slice(-5) || '1001'}`}</strong>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                              Track: <strong style={{ color: 'var(--accent-amber)' }}>{o.trackingCode || `OMN-EXP-${o.orderNumber?.replace(/[^0-9]/g, '').slice(-5) || '1001'}`}</strong>
                             </div>
                             <button
                               type="button"
@@ -2000,7 +2000,7 @@ export default function AdminDashboardPage() {
                                 marginTop: '2px',
                                 background: 'none',
                                 border: 'none',
-                                color: '#800020',
+                                color: 'var(--accent-amber)',
                                 fontSize: '0.72rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
@@ -2012,7 +2012,7 @@ export default function AdminDashboardPage() {
                             </button>
                           </div>
                         </td>
-                        <td style={{ padding: '0.85rem', fontWeight: '900', color: '#800020' }}>
+                        <td style={{ padding: '0.85rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
                           OMR {o.totalAmount}
                         </td>
                         <td style={{ padding: '0.85rem', textAlign: 'right' }}>
