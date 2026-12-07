@@ -147,19 +147,33 @@ export default function Header() {
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
             <span style={{
-              fontSize: '1.45rem',
+              fontSize: '1.35rem',
               fontWeight: '900',
               color: 'var(--accent-amber)',
-              letterSpacing: '0.06em',
+              letterSpacing: '0.12em',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem'
+              gap: '0.6rem'
             }}>
-              <img
-                src="/marq-logo.jpg"
-                alt="MARQ"
-                style={{ width: '34px', height: '34px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(217, 119, 6, 0.35)' }}
-              />
+              <span style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                overflow: 'hidden',
+                backgroundColor: '#000000',
+                border: '1.5px solid rgba(217, 119, 6, 0.5)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+              }}>
+                <img
+                  src="/marq-logo.jpg"
+                  alt="MARQ"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 16%', transform: 'scale(1.35)' }}
+                />
+              </span>
               <span style={{ color: 'var(--text-primary)' }}>MARQ</span>
             </span>
           </Link>
