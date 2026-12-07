@@ -12,6 +12,7 @@ import RegisterPage from './pages/RegisterPage.js';
 import AdminDashboardPage from './pages/AdminDashboardPage.js';
 import MyOrdersPage from './pages/MyOrdersPage.js';
 import TrackOrderPage from './pages/TrackOrderPage.js';
+import ContactPage from './pages/ContactPage.js';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 import { CartProvider } from './context/CartContext.js';
 import { NotificationProvider } from './context/NotificationContext.js';
@@ -68,6 +69,7 @@ export default function App() {
                   />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
                   <Route path="/admin" element={<AdminDashboardPage />} />
                   <Route
                     path="/my-orders"

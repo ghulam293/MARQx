@@ -79,6 +79,7 @@ export default function Footer() {
               <Link to="/my-orders" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'تتبع الطلبات' : 'Order Tracking'}</Link>
               <Link to="/cart" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'سلة التسوق' : 'Shopping Cart'}</Link>
               <Link to="/login" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'تسجيل الدخول' : 'Account Login'}</Link>
+              <Link to="/contact" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'اتصل بنا والاستفسارات' : 'Contact & Queries'}</Link>
               <span>• {isRTL ? 'سياسة استبدال المقاسات خلال ٧ أيام' : '7-Day Size Exchange Policy'}</span>
               <span>• {isRTL ? 'دفع آمن بالبطاقة أو نقداً' : 'Secure Card & Cash on Delivery'}</span>
             </div>
