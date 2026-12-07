@@ -13,8 +13,10 @@ import {
   MapPin,
   Calendar,
   User,
-  Phone
+  Phone,
+  Globe
 } from 'lucide-react';
+import { GCC_COUNTRIES, getGccCountry, formatGccPrice } from '../services/gccConfig.js';
 import { useCart } from '../context/CartContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
@@ -32,6 +34,10 @@ export default function CartPage() {
 
   const [orderPlaced, setOrderPlaced] = useState(null);
   
+  // GCC Country Selection (SA, OM, AE, QA, BH, KW)
+  const [selectedCountry, setSelectedCountry] = useState('SA');
+  const activeGcc = getGccCountry(selectedCountry);
+
   // Payment Method: 'DEBIT_CARD' or 'CASH_ON_DELIVERY'
   const [paymentMethod, setPaymentMethod] = useState('DEBIT_CARD');
   const [cardBrand, setCardBrand] = useState('OMANNET'); // 'OMANNET', 'VISA', 'MASTERCARD'
@@ -128,7 +134,11 @@ export default function CartPage() {
         deliveryFee: shippingFee,
         totalAmount: total,
         paymentMethod: paymentMethod === 'DEBIT_CARD' ? cardBrand : 'CASH_ON_DELIVERY',
-        deliveryAddress: deliveryAddress || 'Express Home Delivery'
+        countryCode: activeGcc.code,
+        countryName: activeGcc.nameEn,
+        currency: activeGcc.currency,
+        timezone: activeGcc.timezone,
+        deliveryAddress: deliveryAddress ? `${deliveryAddress}, ${activeGcc.nameEn}` : `${activeGcc.nameEn} Express Delivery`
       });
 
       if (paymentMethod === 'DEBIT_CARD') {
@@ -620,7 +630,53 @@ export default function CartPage() {
                 paddingTop: '0.85rem'
               }}>
                 <span>{isRTL ? 'المبلغ النهائي:' : 'Total Amount:'}</span>
-                <span>OMR {total}</span>
+                <span>{formatGccPrice(total, selectedCountry)}</span>
+              </div>
+              {activeGcc.code !== 'OM' && (
+                <div style={{ textAlign: 'right', fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                  ≈ OMR {total} • {isRTL ? 'شامل الشحن لدول الخليج' : `GCC Delivery to ${activeGcc.nameEn}`}
+                </div>
+              )}
+            </div>
+
+            {/* GCC DELIVERY COUNTRY SELECTOR (6 GCC COUNTRIES) */}
+            <div style={{ marginBottom: '1.35rem' }}>
+              <label style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontSize: '0.86rem',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+                marginBottom: '0.5rem'
+              }}>
+                <Globe size={16} color="var(--accent-amber)" />
+                <span>{isRTL ? 'اختر دولة التوصيل (دول مجلس التعاون الخليجي):' : 'Select Delivery Country (GCC):'}</span>
+              </label>
+              <select
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 0.9rem',
+                  borderRadius: '10px',
+                  border: '1.5px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-input)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.9rem',
+                  fontWeight: '700',
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                {GCC_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                    {isRTL ? `${c.nameAr} (${c.currency})` : `${c.nameEn} (${c.currency})`}
+                  </option>
+                ))}
+              </select>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
+                {isRTL ? 'طرق الدفع المتاحة:' : 'Supported methods:'} {activeGcc.paymentMethods.join(' · ')}
               </div>
             </div>
 
