@@ -147,16 +147,20 @@ export default function Header() {
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
             <span style={{
-              fontSize: '1.55rem',
+              fontSize: '1.45rem',
               fontWeight: '900',
               color: 'var(--accent-amber)',
-              letterSpacing: '-0.03em',
+              letterSpacing: '0.06em',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.45rem'
+              gap: '0.5rem'
             }}>
-              <ShoppingCart size={26} color="var(--accent-amber)" />
-              <span style={{ color: 'var(--text-primary)' }}>{isRTL ? 'المتجر' : 'Shop'}</span>
+              <img
+                src="/marq-logo.jpg"
+                alt="MARQ"
+                style={{ width: '34px', height: '34px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(217, 119, 6, 0.35)' }}
+              />
+              <span style={{ color: 'var(--text-primary)' }}>MARQ</span>
             </span>
           </Link>
         </div>

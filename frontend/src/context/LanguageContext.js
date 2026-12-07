@@ -4,11 +4,11 @@ const LanguageContext = createContext();
 
 export const translations = {
   en: {
-    companyName: "Shop",
-    companyNameAr: "المتجر",
-    schoolName: "Shop",
-    schoolNameAr: "المتجر",
-    schoolShop: "Shop",
+    companyName: "MARQ",
+    companyNameAr: "MARQ",
+    schoolName: "MARQ",
+    schoolNameAr: "MARQ",
+    schoolShop: "MARQ",
     shopTagline: "Premier destination for quality apparel, footwear, books, bags and accessories",
     home: "Home",
     departments: "Categories",
@@ -29,7 +29,7 @@ export const translations = {
     myAccount: "My Account",
     logout: "Logout",
     shopNow: "Shop Now",
-    heroTitle: "Shop",
+    heroTitle: "MARQ",
     heroSubtitle: "Your premier destination for official uniforms, shoes, books, and educational essentials",
     trustUniforms: "Official Uniforms",
     trustUniformsSub: "Approved Quality Standards",
