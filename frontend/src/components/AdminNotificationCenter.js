@@ -596,12 +596,12 @@ export default function AdminNotificationCenter() {
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '0.85rem 1rem', fontWeight: '700', color: '#1e293b' }}>
+                  <tr key={log.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                    <td style={{ padding: '0.85rem 1rem', fontWeight: '700', color: 'var(--text-primary)' }}>
                       <div>{log.titleEn}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{log.titleAr}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{log.titleAr}</div>
                     </td>
-                    <td style={{ padding: '0.85rem 1rem', color: '#475569', maxWidth: '300px' }}>
+                    <td style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', maxWidth: '300px' }}>
                       <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {log.bodyEn}
                       </div>
@@ -610,10 +610,10 @@ export default function AdminNotificationCenter() {
                       <span style={{
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        backgroundColor: '#f1f5f9',
+                        backgroundColor: 'var(--bg-surface-elevated)',
                         fontSize: '0.74rem',
                         fontWeight: '700',
-                        color: '#334155'
+                        color: 'var(--text-primary)'
                       }}>
                         {log.target}
                       </span>

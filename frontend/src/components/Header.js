@@ -793,7 +793,7 @@ export default function Header() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#334155',
+              color: 'var(--text-primary)',
               textDecoration: 'none'
             }}
           >
