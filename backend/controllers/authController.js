@@ -328,7 +328,29 @@ export async function getMe(req, res, next) {
 
 export async function googleLogin(req, res, next) {
   try {
-    const { email, name, photoUrl, googleId } = req.body;
+    const { credential } = req.body;
+    let { email, name, photoUrl, googleId } = req.body;
+
+    // Server-side Google ID Token verification (never trust unverified client claims when credential is provided)
+    if (credential) {
+      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      if (!verifyRes.ok) {
+        return res.status(401).json({ success: false, message: 'Invalid or expired Google ID token.' });
+      }
+      const tokenInfo = await verifyRes.json();
+      const expectedClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
+      if (expectedClientId && tokenInfo.aud && tokenInfo.aud !== expectedClientId) {
+        return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+      }
+      if (tokenInfo.email_verified !== 'true' && tokenInfo.email_verified !== true) {
+        return res.status(401).json({ success: false, message: 'Google email is not verified.' });
+      }
+      email = tokenInfo.email;
+      name = tokenInfo.name || email.split('@')[0];
+      photoUrl = tokenInfo.picture || null;
+      googleId = tokenInfo.sub;
+    }
+
     if (!email) {
       return res.status(400).json({ success: false, message: 'Google account email is required.' });
     }

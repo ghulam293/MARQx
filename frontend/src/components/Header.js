@@ -842,7 +842,16 @@ export default function Header() {
                   transition: 'all 0.2s ease'
                 }}
               >
-                <User size={15} color={isAdmin ? '#1C1B1A' : (userMenuOpen ? 'var(--accent-amber)' : 'var(--accent-amber)')} />
+                {user?.photoUrl ? (
+                  <img
+                    src={user.photoUrl}
+                    alt={user.fullName || 'User'}
+                    referrerPolicy="no-referrer"
+                    style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                  />
+                ) : (
+                  <User size={15} color={isAdmin ? '#1C1B1A' : 'var(--accent-amber)'} />
+                )}
                 <span style={{ maxWidth: '75px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {user.fullName ? user.fullName.split(' ')[0] : 'Account'}
                 </span>
