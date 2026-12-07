@@ -624,7 +624,7 @@ export default function ProductDetailPage() {
                 fontWeight: '700'
               }}>
                 <CheckCircle size={15} />
-                <span>{isRTL ? 'متوفر بالمخزون (صلالة)' : 'In Stock (Salalah)'}</span>
+                <span>{isRTL ? 'متوفر بالمخزون (الخليج)' : 'In Stock (GCC)'}</span>
               </span>
             </div>
 

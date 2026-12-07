@@ -40,7 +40,7 @@ export default function CartPage() {
 
   // Payment Method: 'DEBIT_CARD' or 'CASH_ON_DELIVERY'
   const [paymentMethod, setPaymentMethod] = useState('DEBIT_CARD');
-  const [cardBrand, setCardBrand] = useState('OMANNET'); // 'OMANNET', 'VISA', 'MASTERCARD'
+  const [cardBrand, setCardBrand] = useState('MADA'); // 'MADA', 'VISA', 'MASTERCARD'
   const [gatewayModal, setGatewayModal] = useState(null);
   const [gatewayOtp, setGatewayOtp] = useState('');
   const [isVerifyingGateway, setIsVerifyingGateway] = useState(false);
@@ -148,8 +148,8 @@ export default function CartPage() {
           transactionId: initResult.transactionId,
           orderNumber,
           amount: total,
-          gatewayName: cardBrand === 'OMANNET' ? 'OmanNet National Switch (CBO)' : 'Visa / Mastercard 3D-Secure',
-          cardBrand: cardBrand === 'OMANNET' ? 'OmanNet' : cardBrand === 'VISA' ? 'Visa' : 'Mastercard',
+          gatewayName: cardBrand === 'MADA' ? 'GCC Payment Gateway (mada / Debit)' : 'Visa / Mastercard 3D-Secure',
+          cardBrand: cardBrand === 'MADA' ? 'GCC Debit / mada' : cardBrand === 'VISA' ? 'Visa' : 'Mastercard',
           cardLast4: cleanCard.slice(-4)
         });
       } else {
@@ -227,7 +227,7 @@ export default function CartPage() {
         customerName: user?.fullName || 'Customer',
         customerEmail: user?.email || 'customer@shop.com',
         customerPhone: deliveryPhone || user?.phone || user?.phoneNumber || '+968 91 234567',
-        customerAddress: deliveryAddress || 'Store Pickup (Salalah)',
+        customerAddress: deliveryAddress || `Store Pickup (${activeGcc.nameEn})`,
         courierName: 'Oman Express Courier',
         trackingCode: `OMN-EXP-${gatewayModal.orderNumber.replace('ORD-', '')}`,
         date: new Date().toLocaleDateString('en-GB')
@@ -722,7 +722,7 @@ export default function CartPage() {
                     {isRTL ? 'بطاقة بنكية (خصم / ائتمان)' : 'Debit / Credit Card'}
                   </div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    {isRTL ? 'دفع إلكتروني آمن وفوري' : 'Visa, Mastercard, OmanNet'}
+                    {isRTL ? 'دفع إلكتروني آمن وفوري' : 'Visa, Mastercard, mada & GCC Debit'}
                   </div>
                 </div>
               </div>
@@ -777,10 +777,10 @@ export default function CartPage() {
                     </span>
                   </div>
 
-                  {/* Card Network Selector: OmanNet, Visa, Mastercard */}
+                  {/* Card Network Selector: GCC Debit / mada, Visa, Mastercard */}
                   <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.85rem' }}>
                     {[
-                      { id: 'OMANNET', label: 'OmanNet (خصم مباشر)' },
+                      { id: 'MADA', label: isRTL ? 'بطاقة مدى / الخليج' : 'mada / GCC Debit' },
                       { id: 'VISA', label: 'Visa' },
                       { id: 'MASTERCARD', label: 'Mastercard' }
                     ].map(b => (

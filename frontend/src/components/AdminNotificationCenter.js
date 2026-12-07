@@ -292,7 +292,7 @@ export default function AdminNotificationCenter() {
           <div style={{ fontSize: '1.2rem', fontWeight: '900', color: 'var(--text-primary)', marginTop: '0.25rem' }}>
             Sultanate of Oman
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Salalah & Muscat Hubs</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>GCC Regional Hubs</div>
         </div>
       </div>
 
@@ -510,15 +510,15 @@ export default function AdminNotificationCenter() {
                 label: 'Catalog Restock Alert'
               },
               {
-                id: 'preset-omannet',
+                id: 'preset-gcc-pay',
                 icon: Bell,
-                titleEn: 'Instant OmanNet & Card Payments Active 💳',
-                titleAr: 'بوابة الدفع الإلكتروني عمان نت مفعلة 💳',
-                bodyEn: 'Secure instant checkout via OmanNet debit cards, Visa and Mastercard.',
-                bodyAr: 'الدفع الإلكتروني الفوري والآمن متاح عبر بطاقات الخصم المباشر وفيزا.',
+                titleEn: 'Instant GCC Card & mada Payments Active 💳',
+                titleAr: 'بوابة الدفع الإلكتروني الخليجية مفعلة 💳',
+                bodyEn: 'Secure instant checkout via mada, GCC debit cards, Visa and Mastercard.',
+                bodyAr: 'الدفع الإلكتروني الفوري والآمن متاح عبر مدى وبطاقات الخصم المباشر وفيزا.',
                 url: '/cart',
                 type: 'SYSTEM',
-                label: 'OmanNet Payment Announcement'
+                label: 'GCC Payment Announcement'
               }
             ].map((p) => {
               const PIcon = p.icon;
