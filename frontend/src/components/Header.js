@@ -145,41 +145,41 @@ export default function Header() {
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: '0.65rem' }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: '0.75rem' }}>
             <span style={{
-              width: '40px',
-              height: '40px',
+              width: '48px',
+              height: '48px',
               borderRadius: '50%',
               overflow: 'hidden',
-              backgroundColor: '#0A0A0A',
-              border: '1.5px solid #D4AF37',
+              backgroundColor: isWarmDark ? '#141312' : '#26221E',
+              border: '2px solid var(--accent-amber)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 2px 10px rgba(212, 175, 55, 0.28)'
+              boxShadow: '0 3px 12px rgba(217, 119, 6, 0.25)'
             }}>
               <img
                 src="/marq-logo.jpg"
                 alt="MARQ"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 10%', transform: 'scale(1.55)' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 10%', transform: 'scale(1.6)' }}
               />
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: '1.35rem',
-                fontWeight: '700',
-                color: 'var(--text-primary)',
+                fontSize: '1.6rem',
+                fontWeight: '800',
+                color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
                 letterSpacing: '0.18em'
               }}>
                 MARQ
               </span>
               <span style={{
-                fontSize: '0.55rem',
+                fontSize: '0.6rem',
                 fontWeight: '800',
                 color: 'var(--accent-amber)',
-                letterSpacing: '0.22em',
+                letterSpacing: '0.24em',
                 marginTop: '3px',
                 textTransform: 'uppercase'
               }}>
