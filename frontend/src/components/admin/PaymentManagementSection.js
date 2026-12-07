@@ -383,7 +383,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             }}
           >
             <Download size={15} />
-            <span>Export CSV</span>
+            <span>Download Report</span>
           </button>
         </div>
       </div>
