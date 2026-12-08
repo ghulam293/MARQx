@@ -135,23 +135,23 @@ export default function Header() {
 
   return (
     <header className="header-wrapper" style={{ backgroundColor: 'var(--header-bg)', borderBottom: '1px solid var(--border-subtle)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', transition: 'background-color 0.25s ease, border-color 0.25s ease' }}>
-      <div className="header-container" style={{ maxWidth: '1440px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '0.6rem 0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+      <div className="header-container" style={{ maxWidth: '1440px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: isMobile ? '0.45rem 0.55rem' : '0.6rem 0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: isMobile ? '0.25rem' : '0.5rem' }}>
         
         {/* Left: Hamburger & Clean Shop Brand */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.35rem' : '0.75rem', flexShrink: 0 }}>
           <button
             className="mobile-menu-toggle"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation"
-            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)' }}
+            style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', padding: isMobile ? '2px' : undefined }}
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X size={isMobile ? 20 : 24} /> : <Menu size={isMobile ? 20 : 24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.45rem' : '0.75rem' }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.75rem' }}>
             <span style={{
-              width: isMobile ? '34px' : '48px',
-              height: isMobile ? '34px' : '48px',
+              width: isMobile ? '30px' : '48px',
+              height: isMobile ? '30px' : '48px',
               borderRadius: '50%',
               overflow: 'hidden',
               backgroundColor: isWarmDark ? '#141312' : '#26221E',
@@ -171,18 +171,18 @@ export default function Header() {
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: isMobile ? '1.15rem' : '1.6rem',
+                fontSize: isMobile ? '1.02rem' : '1.6rem',
                 fontWeight: '800',
                 color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
-                letterSpacing: isMobile ? '0.12em' : '0.18em'
+                letterSpacing: isMobile ? '0.09em' : '0.18em'
               }}>
                 MARQ
               </span>
               <span style={{
-                fontSize: isMobile ? '0.48rem' : '0.6rem',
+                fontSize: isMobile ? '0.44rem' : '0.6rem',
                 fontWeight: '800',
                 color: 'var(--accent-amber)',
-                letterSpacing: isMobile ? '0.16em' : '0.24em',
+                letterSpacing: isMobile ? '0.12em' : '0.24em',
                 marginTop: '2px',
                 textTransform: 'uppercase'
               }}>
@@ -341,12 +341,12 @@ export default function Header() {
             value={countryCode}
             onChange={(e) => changeCountry(e.target.value)}
             style={{
-              padding: '0.3rem 0.45rem',
+              padding: isMobile ? '0.22rem 0.3rem' : '0.3rem 0.45rem',
               borderRadius: '9999px',
               border: '1.5px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface-elevated)',
               color: 'var(--accent-amber)',
-              fontSize: '0.74rem',
+              fontSize: isMobile ? '0.68rem' : '0.74rem',
               fontWeight: '800',
               cursor: 'pointer',
               outline: 'none'
@@ -383,9 +383,9 @@ export default function Header() {
               className="icon-btn-round"
               title="Notifications"
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              style={{ width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', position: 'relative', color: 'var(--text-primary)' }}
+              style={{ width: isMobile ? '30px' : '36px', height: isMobile ? '30px' : '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', position: 'relative', color: 'var(--text-primary)' }}
             >
-              <Bell size={18} />
+              <Bell size={isMobile ? 16 : 18} />
               {unreadCount > 0 && (
                 <span style={{
                   position: 'absolute',
@@ -842,8 +842,8 @@ export default function Header() {
             title={t('cart')}
             style={{
               position: 'relative',
-              width: '36px',
-              height: '36px',
+              width: isMobile ? '30px' : '36px',
+              height: isMobile ? '30px' : '36px',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -852,7 +852,7 @@ export default function Header() {
               textDecoration: 'none'
             }}
           >
-            <ShoppingCart size={18} />
+            <ShoppingCart size={isMobile ? 16 : 18} />
             {itemCount > 0 && (
               <span style={{
                 position: 'absolute',
@@ -882,11 +882,14 @@ export default function Header() {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.35rem',
+                  justifyContent: 'center',
+                  gap: isMobile ? '0' : '0.35rem',
                   backgroundColor: userMenuOpen ? 'var(--accent-amber-subtle)' : (isAdmin ? 'var(--accent-amber)' : 'var(--bg-surface-elevated)'),
                   color: isAdmin ? '#1C1B1A' : (userMenuOpen ? 'var(--accent-amber)' : 'var(--text-primary)'),
                   border: userMenuOpen ? '1.5px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
-                  padding: '0.4rem 0.65rem',
+                  padding: isMobile ? '0' : '0.4rem 0.65rem',
+                  width: isMobile ? '32px' : undefined,
+                  height: isMobile ? '32px' : undefined,
                   borderRadius: '9999px',
                   fontWeight: '800',
                   fontSize: '0.82rem',
@@ -910,11 +913,11 @@ export default function Header() {
                 <span className="hide-mobile" style={{ maxWidth: '75px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {user.fullName ? user.fullName.split(' ')[0] : 'Account'}
                 </span>
-                {userMenuOpen ? (
+                {!isMobile && (userMenuOpen ? (
                   <ChevronUp size={15} color="var(--accent-amber)" style={{ flexShrink: 0, strokeWidth: 2.5 }} />
                 ) : (
                   <ChevronDown size={15} color="var(--text-secondary)" style={{ flexShrink: 0, strokeWidth: 2.5 }} />
-                )}
+                ))}
               </button>
             ) : (
               <Link
