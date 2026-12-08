@@ -106,11 +106,28 @@ export const GCC_COUNTRIES = [
   }
 ];
 
+const GCC_STORAGE_KEY = 'marq_gcc_country';
+
+export function getSelectedGccCode() {
+  try {
+    const saved = localStorage.getItem(GCC_STORAGE_KEY);
+    if (saved && GCC_COUNTRIES.some((c) => c.code === saved)) return saved;
+  } catch (_) {}
+  return 'SA'; // Default standard currency: SAR (Saudi Arabia)
+}
+
+export function setSelectedGccCode(code) {
+  try {
+    localStorage.setItem(GCC_STORAGE_KEY, code);
+    window.dispatchEvent(new CustomEvent('marq-currency-updated', { detail: code }));
+  } catch (_) {}
+}
+
 export function getGccCountry(code = 'SA') {
   return GCC_COUNTRIES.find((c) => c.code === code) || GCC_COUNTRIES[0];
 }
 
-export function formatGccPrice(amountInOMR, countryCode = 'OM') {
+export function formatGccPrice(amountInOMR, countryCode = getSelectedGccCode()) {
   const c = getGccCountry(countryCode);
   const converted = (Number(amountInOMR) || 0) * c.rateFromOMR;
   return `${c.currency} ${converted.toFixed(c.decimals)}`;

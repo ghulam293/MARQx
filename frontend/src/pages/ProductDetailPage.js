@@ -16,6 +16,8 @@ import { useCart } from '../context/CartContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { getCatalogProducts } from '../services/productStore.js';
+import useGccCurrency from '../hooks/useGccCurrency.js';
+import { formatGccPrice } from '../services/gccConfig.js';
 
 // All store catalog products with genuine size matrices
 export const officialProductsList = [
@@ -423,6 +425,7 @@ export default function ProductDetailPage() {
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const { t, isRTL } = useLanguage();
   const { isAuthenticated, login } = useAuth();
+  const { countryCode } = useGccCurrency();
   const navigate = useNavigate();
 
   const [productsList, setProductsList] = useState(() => getCatalogProducts());
@@ -609,7 +612,7 @@ export default function ProductDetailPage() {
             {/* Price & Stock Badge */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '1.5rem' }}>
               <span style={{ fontSize: 'clamp(1.75rem, 2.5vw, 2.15rem)', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                OMR {product.price.toFixed(3)}
+                {formatGccPrice(product.price, countryCode)}
               </span>
               <span style={{
                 display: 'inline-flex',
@@ -787,7 +790,7 @@ export default function ProductDetailPage() {
                 </Link>
 
                 <div style={{ fontSize: '0.98rem', fontWeight: '900', color: 'var(--accent-amber)', marginBottom: '0.75rem' }}>
-                  OMR {rec.price.toFixed(3)}
+                  {formatGccPrice(rec.price, countryCode)}
                 </div>
 
                 <button

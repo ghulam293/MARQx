@@ -6,6 +6,8 @@ import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { getCatalogProducts, matchesProductCategory, resolveCategoryForProduct } from '../services/productStore.js';
 import useStoreCategories from '../hooks/useStoreCategories.js';
+import useGccCurrency from '../hooks/useGccCurrency.js';
+import { formatGccPrice } from '../services/gccConfig.js';
 
 export default function UniformsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,6 +15,7 @@ export default function UniformsPage() {
   const { t, isRTL } = useLanguage();
   const { isAuthenticated } = useAuth();
   const { categories: storeCategories } = useStoreCategories();
+  const { countryCode } = useGccCurrency();
   const navigate = useNavigate();
 
   const [addedItem, setAddedItem] = useState(null);
@@ -455,7 +458,7 @@ export default function UniformsPage() {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.55rem', marginTop: '0.35rem' }}>
                     <div>
                       <span className="product-card-price" style={{ fontSize: '1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                        OMR {prod.price.toFixed(3)}
+                        {formatGccPrice(prod.price, countryCode)}
                       </span>
                     </div>
 

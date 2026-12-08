@@ -22,12 +22,15 @@ import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { getCatalogProducts, matchesProductCategory } from '../services/productStore.js';
 import useStoreCategories from '../hooks/useStoreCategories.js';
+import useGccCurrency from '../hooks/useGccCurrency.js';
+import { formatGccPrice } from '../services/gccConfig.js';
 import CategoryCards from '../components/CategoryCards.js';
 import '../styles/home.css';
 
 export default function HomePage() {
   const { t, isRTL } = useLanguage();
   const { categories: storeCategories } = useStoreCategories();
+  const { countryCode } = useGccCurrency();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -593,7 +596,7 @@ export default function HomePage() {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.45rem', marginTop: '0.25rem' }}>
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="product-card-price" style={{ fontSize: '0.98rem', fontWeight: '900', color: 'var(--accent-amber)', lineHeight: '1.2' }}>
-                          OMR {prod.price.toFixed(3)}
+                          {formatGccPrice(prod.price, countryCode)}
                         </span>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: '600' }}>
                           45.4K+ {isRTL ? 'تم البيع' : 'sold'}

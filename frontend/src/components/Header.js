@@ -27,10 +27,13 @@ import { useCart } from '../context/CartContext.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { useTheme } from '../context/ThemeContext.js';
 import useStoreCategories from '../hooks/useStoreCategories.js';
+import useGccCurrency from '../hooks/useGccCurrency.js';
+import { GCC_COUNTRIES } from '../services/gccConfig.js';
 
 export default function Header() {
   const { toggleLanguage, t, isRTL } = useLanguage();
   const { categories: storeCategories } = useStoreCategories();
+  const { countryCode, changeCountry } = useGccCurrency();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, cartAlert } = useCart();
   const { theme, toggleTheme, isWarmDark } = useTheme();
@@ -329,8 +332,32 @@ export default function Header() {
           )}
         </nav>
 
-        {/* Right Controls: Search, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+        {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
+
+          {/* GCC 6-Country Currency Selector */}
+          <select
+            aria-label="Select GCC Currency"
+            value={countryCode}
+            onChange={(e) => changeCountry(e.target.value)}
+            style={{
+              padding: '0.35rem 0.55rem',
+              borderRadius: '9999px',
+              border: '1.5px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface-elevated)',
+              color: 'var(--accent-amber)',
+              fontSize: '0.78rem',
+              fontWeight: '800',
+              cursor: 'pointer',
+              outline: 'none'
+            }}
+          >
+            {GCC_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                {c.currency} ({c.code})
+              </option>
+            ))}
+          </select>
           
           {/* Search Input Pill */}
           <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative' }}>

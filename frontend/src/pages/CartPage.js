@@ -17,6 +17,7 @@ import {
   Globe
 } from 'lucide-react';
 import { GCC_COUNTRIES, getGccCountry, formatGccPrice } from '../services/gccConfig.js';
+import useGccCurrency from '../hooks/useGccCurrency.js';
 import { useCart } from '../context/CartContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
@@ -34,8 +35,8 @@ export default function CartPage() {
 
   const [orderPlaced, setOrderPlaced] = useState(null);
   
-  // GCC Country Selection (SA, OM, AE, QA, BH, KW)
-  const [selectedCountry, setSelectedCountry] = useState('SA');
+  // GCC Country Selection (SA, OM, AE, QA, BH, KW) — synced with navbar currency selector
+  const { countryCode: selectedCountry, changeCountry: setSelectedCountry } = useGccCurrency();
   const activeGcc = getGccCountry(selectedCountry);
 
   // Payment Method: 'DEBIT_CARD' or 'CASH_ON_DELIVERY'
