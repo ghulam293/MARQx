@@ -907,7 +907,7 @@ export default function Header() {
                 ) : (
                   <User size={15} color={isAdmin ? '#1C1B1A' : 'var(--accent-amber)'} />
                 )}
-                <span style={{ maxWidth: '75px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span className="hide-mobile" style={{ maxWidth: '75px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {user.fullName ? user.fullName.split(' ')[0] : 'Account'}
                 </span>
                 {userMenuOpen ? (
