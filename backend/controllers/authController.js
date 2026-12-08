@@ -1,6 +1,7 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
-import { query } from '../config/db.js';
+import { query, memoryStore } from '../config/db.js';
+import { sendPasswordResetOtpEmail } from '../services/emailService.js';
 
 // In-memory tracking of consecutive failed login attempts per account/email
 // Structure: Map<email, { count: number, lastAttemptAt: number, isBlocked: boolean }>
@@ -451,15 +452,48 @@ export async function forgotPassword(req, res, next) {
     const code = String(Math.floor(100000 + Math.random() * 900000));
     passwordResetStore.set(cleanEmail, {
       code,
+      verified: false,
       expiresAt: Date.now() + 15 * 60 * 1000
     });
 
-    console.log(`[PASSWORD RESET] Verification code for ${cleanEmail}: ${code}`);
+    const emailResult = await sendPasswordResetOtpEmail(cleanEmail, code, user.full_name || user.fullName || 'Customer');
+    if (!emailResult.sent) {
+      return res.status(503).json({
+        success: false,
+        code: 'SMTP_NOT_CONFIGURED',
+        message: 'Email service (SMTP) is not configured yet on the server. Please configure SMTP_USER and SMTP_PASS in backend/.env.'
+      });
+    }
 
     return res.json({
       success: true,
-      message: `Password reset code sent to ${cleanEmail}.`,
-      devCode: process.env.NODE_ENV === 'production' ? undefined : code
+      message: `A 6-digit OTP code has been sent to ${cleanEmail}. Please check your inbox (and spam folder).`
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyResetOtp(req, res, next) {
+  try {
+    const cleanEmail = (req.body?.email || '').trim().toLowerCase();
+    const code = (req.body?.code || '').trim();
+
+    if (!cleanEmail || !code) {
+      return res.status(400).json({ success: false, message: 'Email and 6-digit OTP code are required.' });
+    }
+
+    const record = passwordResetStore.get(cleanEmail);
+    if (!record || record.code !== code || Date.now() > record.expiresAt) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired 6-digit OTP code.' });
+    }
+
+    record.verified = true;
+    passwordResetStore.set(cleanEmail, record);
+
+    return res.json({
+      success: true,
+      message: 'OTP verified. You can now set your new password.'
     });
   } catch (err) {
     next(err);

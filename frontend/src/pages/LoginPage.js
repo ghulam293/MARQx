@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
 import { getGoogleClientId, saveGoogleClientId } from '../services/firebaseConfig.js';
+import api from '../services/api.js';
 
 export default function LoginPage() {
   const { login, loginWithGoogle, loginWithGoogleCredential, requestPasswordReset, confirmPasswordReset, loading } = useAuth();
@@ -203,15 +204,40 @@ export default function LoginPage() {
     if (res.success) {
       setForgotSuccess(
         isRTL
-          ? `تم إرسال رمز إعادة تعيين كلمة المرور إلى ${forgotEmail.trim().toLowerCase()}`
+          ? `تم إرسال رمز التحقق إلى بريدك الإلكتروني ${forgotEmail.trim().toLowerCase()}`
           : res.message
       );
-      if (res.devCode) {
-        setDevResetCodeHint(res.devCode);
-      }
       setForgotStep(2);
     } else {
       setForgotError(res.message || (isRTL ? 'لم يتم العثور على حساب بهذا البريد الإلكتروني.' : 'No account found with this email address.'));
+    }
+  };
+
+  const handleVerifyResetOtp = async (e) => {
+    e.preventDefault();
+    setForgotError('');
+    setForgotSuccess('');
+    if (!resetCode.trim() || resetCode.trim().length !== 6) {
+      setForgotError(isRTL ? 'يرجى إدخال رمز التحقق المكون من 6 أرقام.' : 'Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+
+    setForgotLoading(true);
+    try {
+      const { data } = await api.post('/auth/verify-reset-otp', {
+        email: forgotEmail.trim().toLowerCase(),
+        code: resetCode.trim()
+      });
+      if (data?.success) {
+        setForgotSuccess(isRTL ? 'تم التحقق من الرمز! أدخل كلمة المرور الجديدة.' : 'OTP verified! Now enter your new password.');
+        setForgotStep(3);
+      } else {
+        setForgotError(data?.message || (isRTL ? 'رمز التحقق غير صحيح أو منتهي الصلاحية.' : 'Invalid or expired OTP code.'));
+      }
+    } catch (err) {
+      setForgotError(err?.response?.data?.message || (isRTL ? 'رمز التحقق غير صحيح أو منتهي الصلاحية.' : 'Invalid or expired OTP code.'));
+    } finally {
+      setForgotLoading(false);
     }
   };
 
@@ -791,11 +817,15 @@ export default function LoginPage() {
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
                   {forgotStep === 1
                     ? (isRTL
-                      ? 'أدخل بريدك الإلكتروني المسجل بالضبط لإرسال رمز التحقق.'
-                      : 'Enter your exact registered email address to receive a reset code.')
-                    : (isRTL
-                      ? 'أدخل الرمز المرسل إلى بريدك الإلكتروني ثم اختر كلمة مرور جديدة.'
-                      : 'Enter the 6-digit code sent to your email and set your new password.')}
+                      ? 'أدخل بريدك الإلكتروني المسجل بالضبط لإرسال رمز التحقق (OTP).'
+                      : 'Enter your registered email address to receive a 6-digit OTP.')
+                    : forgotStep === 2
+                      ? (isRTL
+                        ? 'أدخل رمز التحقق (OTP) المرسل إلى بريدك الإلكتروني.'
+                        : 'Enter the 6-digit OTP code sent to your email inbox.')
+                      : (isRTL
+                        ? 'أدخل كلمة المرور الجديدة وتأكيدها.'
+                        : 'Enter and confirm your new password.')}
                 </p>
               </div>
 
@@ -829,11 +859,6 @@ export default function LoginPage() {
                   marginBottom: '1rem'
                 }}>
                   <div>{forgotSuccess}</div>
-                  {devResetCodeHint && (
-                    <div style={{ marginTop: '0.35rem', fontSize: '0.78rem', color: 'var(--accent-amber)' }}>
-                      {isRTL ? `رمز التحقق: ${devResetCodeHint}` : `Verification Code: ${devResetCodeHint}`}
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -902,11 +927,11 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </form>
-              ) : (
-                <form onSubmit={handleConfirmResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              ) : forgotStep === 2 ? (
+                <form onSubmit={handleVerifyResetOtp} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                      {isRTL ? 'رمز التحقق (6 أرقام)' : '6-Digit Verification Code'}
+                      {isRTL ? 'رمز التحقق (6 أرقام)' : '6-Digit Email OTP Code'}
                     </label>
                     <input
                       type="text"
@@ -922,14 +947,57 @@ export default function LoginPage() {
                         border: '1.5px solid var(--border-subtle)',
                         backgroundColor: 'var(--bg-input)',
                         color: 'var(--text-primary)',
-                        fontSize: '0.92rem',
-                        fontWeight: '700',
-                        letterSpacing: '0.12em',
+                        fontSize: '1rem',
+                        fontWeight: '800',
+                        letterSpacing: '0.2em',
+                        textAlign: 'center',
                         outline: 'none',
                         boxSizing: 'border-box'
                       }}
                     />
                   </div>
+                  <div style={{ display: 'flex', gap: '0.65rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setForgotStep(1)}
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-input)',
+                        color: 'var(--text-secondary)',
+                        fontWeight: '700',
+                        fontSize: '0.84rem',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {isRTL ? 'رجوع' : 'Back'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={forgotLoading || resetCode.trim().length < 6}
+                      style={{
+                        flex: 2,
+                        padding: '0.75rem',
+                        borderRadius: '10px',
+                        border: 'none',
+                        backgroundColor: 'var(--accent-amber)',
+                        color: '#1C1B1A',
+                        fontWeight: '800',
+                        fontSize: '0.86rem',
+                        cursor: (forgotLoading || resetCode.trim().length < 6) ? 'not-allowed' : 'pointer',
+                        opacity: (forgotLoading || resetCode.trim().length < 6) ? 0.7 : 1
+                      }}
+                    >
+                      {forgotLoading
+                        ? (isRTL ? 'جارٍ التحقق...' : 'Verifying...')
+                        : (isRTL ? 'التحقق من الرمز' : 'Verify OTP')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleConfirmResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
                       {isRTL ? 'كلمة المرور الجديدة' : 'New Password'}
