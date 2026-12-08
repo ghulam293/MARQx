@@ -45,17 +45,21 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
+  'https://localhost',
+  'capacitor://localhost',
   'https://shop-kprm.vercel.app',
+  'https://shop-virid-one-45.vercel.app',
+  'https://shop-ghulam293.vercel.app',
   process.env.CLIENT_URL
 ].filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow non-browser agents (Postman, curl, server-to-server) or whitelisted domains
+    // Allow non-browser agents (curl, health checks, server-to-server) or whitelisted domains
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(null, true); // Allow during testing, but standard headers applied
+      callback(new Error(`CORS policy: Origin ${origin} is not allowed`));
     }
   },
   credentials: true,

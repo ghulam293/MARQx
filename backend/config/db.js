@@ -16,9 +16,9 @@ try {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'shop',
     waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    connectTimeout: 2000,
+    connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT, 10) || 50,
+    queueLimit: parseInt(process.env.DB_QUEUE_LIMIT, 10) || 100,
+    connectTimeout: 5000,
     enableKeepAlive: true,
     decimalNumbers: true
   });
