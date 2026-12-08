@@ -333,7 +333,7 @@ export default function Header() {
         </nav>
 
         {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.2rem' : '0.4rem', flexShrink: 0 }}>
 
           {/* GCC 6-Country Currency Selector */}
           <select
