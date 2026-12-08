@@ -148,10 +148,10 @@ export default function Header() {
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: '0.75rem' }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.45rem' : '0.75rem' }}>
             <span style={{
-              width: '48px',
-              height: '48px',
+              width: isMobile ? '34px' : '48px',
+              height: isMobile ? '34px' : '48px',
               borderRadius: '50%',
               overflow: 'hidden',
               backgroundColor: isWarmDark ? '#141312' : '#26221E',
@@ -171,19 +171,19 @@ export default function Header() {
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: '1.6rem',
+                fontSize: isMobile ? '1.15rem' : '1.6rem',
                 fontWeight: '800',
                 color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
-                letterSpacing: '0.18em'
+                letterSpacing: isMobile ? '0.12em' : '0.18em'
               }}>
                 MARQ
               </span>
               <span style={{
-                fontSize: '0.6rem',
+                fontSize: isMobile ? '0.48rem' : '0.6rem',
                 fontWeight: '800',
                 color: 'var(--accent-amber)',
-                letterSpacing: '0.24em',
-                marginTop: '3px',
+                letterSpacing: isMobile ? '0.16em' : '0.24em',
+                marginTop: '2px',
                 textTransform: 'uppercase'
               }}>
                 GCC STORE
@@ -354,7 +354,7 @@ export default function Header() {
           >
             {GCC_COUNTRIES.map((c) => (
               <option key={c.code} value={c.code} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
-                {c.currency} ({c.code})
+                {isMobile ? c.currency : `${c.currency} (${c.code})`}
               </option>
             ))}
           </select>
