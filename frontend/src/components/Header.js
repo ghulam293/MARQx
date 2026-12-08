@@ -333,7 +333,7 @@ export default function Header() {
         </nav>
 
         {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
 
           {/* GCC 6-Country Currency Selector */}
           <select
@@ -341,12 +341,12 @@ export default function Header() {
             value={countryCode}
             onChange={(e) => changeCountry(e.target.value)}
             style={{
-              padding: '0.35rem 0.55rem',
+              padding: '0.3rem 0.45rem',
               borderRadius: '9999px',
               border: '1.5px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface-elevated)',
               color: 'var(--accent-amber)',
-              fontSize: '0.78rem',
+              fontSize: '0.74rem',
               fontWeight: '800',
               cursor: 'pointer',
               outline: 'none'
