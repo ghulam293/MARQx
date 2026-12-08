@@ -167,7 +167,7 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 9999px;
   font-size: clamp(0.8rem, 0.84vw, 0.88rem);
-  width: clamp(130px, 13vw, 180px);
+  width: clamp(110px, 10vw, 155px);
   transition: all 0.2s ease;
   background-color: var(--bg-input) !important;
   color: var(--text-primary) !important;

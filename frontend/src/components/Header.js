@@ -135,7 +135,7 @@ export default function Header() {
 
   return (
     <header className="header-wrapper" style={{ backgroundColor: 'var(--header-bg)', borderBottom: '1px solid var(--border-subtle)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', transition: 'background-color 0.25s ease, border-color 0.25s ease' }}>
-      <div className="header-container" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0.65rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+      <div className="header-container" style={{ maxWidth: '1440px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '0.6rem 0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
         
         {/* Left: Hamburger & Clean Shop Brand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
@@ -193,7 +193,7 @@ export default function Header() {
         </div>
 
         {/* Center: Clean, Fluid Navigation (No Overflow on Laptops) */}
-        <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'nowrap' }}>
+        <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexWrap: 'nowrap', minWidth: 0 }}>
           {/* Point 1: Home */}
           <Link
             to="/"
