@@ -244,7 +244,7 @@ export default function CartPage() {
       addNotification({
         titleEn: `Order #${newOrder.orderNumber} Confirmed & Paid! 💳`,
         titleAr: `تم تأكيد ودفع طلبك #${newOrder.orderNumber} بنجاح! 💳`,
-        messageEn: `Payment of ${formattedTotal} OMR authorized via ${cardBrand}. Live tracking is active.`,
+        messageEn: `Payment of ${formatGccPrice(gatewayModal.amount, selectedCountry)} authorized via ${cardBrand}. Live tracking is active.`,
         messageAr: `تم خصم مبلغ ${formattedTotal} ر.ع بنجاح عبر ${cardBrand}. التتبع المباشر متاح الآن.`,
         url: `/track-order?order=${newOrder.orderNumber}`,
         type: 'ORDER'
@@ -335,7 +335,7 @@ export default function CartPage() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.65rem' }}>
               <span style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)' }}>{isRTL ? 'إجمالي المبلغ:' : 'Total Amount:'}</span>
-              <span style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)' }}>OMR {orderPlaced.total}</span>
+              <span style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)' }}>{formatGccPrice(orderPlaced.total, selectedCountry)}</span>
             </div>
           </div>
 
@@ -575,7 +575,7 @@ export default function CartPage() {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                       <span style={{ fontSize: '1.15rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                        OMR {(item.price * item.quantity).toFixed(3)}
+                        {formatGccPrice(item.price * item.quantity, selectedCountry)}
                       </span>
                       <button
                         onClick={() => removeFromCart(item.id)}
@@ -615,7 +615,7 @@ export default function CartPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>{isRTL ? 'إجمالي المنتجات:' : 'Subtotal:'}</span>
-                <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>OMR {subtotal}</span>
+                <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{formatGccPrice(subtotal, selectedCountry)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>{isRTL ? 'رسوم التوصيل:' : 'Delivery Fee:'}</span>
@@ -1000,8 +1000,8 @@ export default function CartPage() {
                   <CreditCard size={18} />
                   <span>
                     {paymentMethod === 'DEBIT_CARD'
-                      ? (isRTL ? `دفع OMR ${total} بالبطاقة` : `Pay OMR ${total} via Debit Card`)
-                      : (isRTL ? `تأكيد الطلب نقداً (OMR ${total})` : `Confirm Order with Cash (OMR ${total})`)}
+                      ? (isRTL ? `دفع ${formatGccPrice(total, selectedCountry)} بالبطاقة` : `Pay ${formatGccPrice(total, selectedCountry)} via Debit Card`)
+                      : (isRTL ? `تأكيد الطلب نقداً (${formatGccPrice(total, selectedCountry)})` : `Confirm Order with Cash (${formatGccPrice(total, selectedCountry)})`)}
                   </span>
                 </>
               ) : (
@@ -1107,7 +1107,7 @@ export default function CartPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
                 <span style={{ fontWeight: '800', color: 'var(--text-primary)' }}>Total Amount:</span>
                 <strong style={{ fontSize: '1.15rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                  OMR {Number(gatewayModal.amount).toFixed(3)}
+                  {formatGccPrice(gatewayModal.amount, selectedCountry)}
                 </strong>
               </div>
             </div>
@@ -1157,7 +1157,7 @@ export default function CartPage() {
                   boxShadow: '0 4px 12px rgba(217, 119, 6, 0.35)'
                 }}
               >
-                {isVerifyingGateway ? 'Verifying Gateway...' : `Authorize & Pay OMR ${Number(gatewayModal.amount).toFixed(3)}`}
+                {isVerifyingGateway ? 'Verifying Gateway...' : `Authorize & Pay ${formatGccPrice(gatewayModal.amount, selectedCountry)}`}
               </button>
 
               <button
