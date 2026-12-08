@@ -1103,31 +1103,36 @@ export default function Header() {
             title={isWarmDark ? 'Switch to Soft Paper mode' : 'Switch to Warm Dark mode'}
             aria-label="Toggle Eye Comfort Theme"
             style={{
-              padding: '0.35rem 0.75rem',
-              borderRadius: '16px',
-              border: '1px solid var(--border-subtle)',
+              padding: isMobile ? '0' : '0.35rem 0.75rem',
+              width: isMobile ? '32px' : undefined,
+              height: isMobile ? '32px' : undefined,
+              borderRadius: isMobile ? '50%' : '16px',
+              border: '1.5px solid var(--border-subtle)',
               fontSize: '0.8rem',
               fontWeight: '700',
               color: isWarmDark ? '#D97706' : '#292524',
-              backgroundColor: 'var(--bg-surface)',
+              backgroundColor: isMobile ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.4rem',
+              justifyContent: 'center',
+              gap: isMobile ? '0' : '0.4rem',
               transition: 'all 0.2s ease',
               boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
               flexShrink: 0
             }}
           >
-            <span style={{ fontSize: '0.95rem' }}>{isWarmDark ? '🌙' : '📜'}</span>
-            <span>{isWarmDark ? (isRTL ? 'داكن دافئ' : 'Warm Dark') : (isRTL ? 'ورق ناعم' : 'Soft Paper')}</span>
+            <span style={{ fontSize: isMobile ? '0.9rem' : '0.95rem', lineHeight: 1 }}>{isWarmDark ? '🌙' : '☀️'}</span>
+            {!isMobile && (
+              <span>{isWarmDark ? (isRTL ? 'داكن دافئ' : 'Warm Dark') : (isRTL ? 'ورق ناعم' : 'Soft Paper')}</span>
+            )}
           </button>
 
           {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
-            className="btn-lang-toggle"
+            className="btn-lang-toggle hide-mobile"
             title="Switch Language"
             style={{
               padding: '0.35rem 0.65rem',
