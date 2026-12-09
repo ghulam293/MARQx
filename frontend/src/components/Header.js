@@ -363,13 +363,13 @@ export default function Header() {
           >
             {GCC_COUNTRIES.map((c) => (
               <option key={c.code} value={c.code} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
-                {isMobile ? c.currency : `${c.currency} (${c.code})`}
+                {c.currency}
               </option>
             ))}
           </select>
           
           {/* Search Input Pill */}
-          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative', maxWidth: '145px' }}>
+          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative', maxWidth: '130px' }}>
             <button
               type="submit"
               title="Search"
@@ -1112,30 +1112,26 @@ export default function Header() {
             title={isWarmDark ? 'Switch to Soft Paper mode' : 'Switch to Warm Dark mode'}
             aria-label="Toggle Eye Comfort Theme"
             style={{
-              padding: isMobile ? '0' : '0.35rem 0.75rem',
-              width: isMobile ? '32px' : undefined,
-              height: isMobile ? '32px' : undefined,
-              borderRadius: isMobile ? '50%' : '16px',
+              padding: '0',
+              width: isMobile ? '32px' : '34px',
+              height: isMobile ? '32px' : '34px',
+              borderRadius: '50%',
               border: '1.5px solid var(--border-subtle)',
-              fontSize: '0.8rem',
+              fontSize: '0.9rem',
               fontWeight: '700',
               color: isWarmDark ? '#D97706' : '#292524',
-              backgroundColor: isMobile ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
+              backgroundColor: 'var(--bg-surface-elevated)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: isMobile ? '0' : '0.4rem',
               transition: 'all 0.2s ease',
               boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
               flexShrink: 0
             }}
           >
             <span style={{ fontSize: isMobile ? '0.9rem' : '0.95rem', lineHeight: 1 }}>{isWarmDark ? '🌙' : '☀️'}</span>
-            {!isMobile && (
-              <span>{isWarmDark ? (isRTL ? 'داكن دافئ' : 'Warm Dark') : (isRTL ? 'ورق ناعم' : 'Soft Paper')}</span>
-            )}
           </button>
 
           {/* Language Switcher */}

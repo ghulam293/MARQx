@@ -9,13 +9,13 @@ export async function initiatePayment(orderPayload) {
     return res.data;
   } catch (error) {
     // If backend offline, fallback locally to prevent checkout blocking
-    const fallbackTxnId = `TXN-OMR-${Date.now().toString().slice(-8)}`;
+    const fallbackTxnId = `TXN-SAR-${Date.now().toString().slice(-8)}`;
     return {
       success: true,
       transactionId: fallbackTxnId,
       orderNumber: orderPayload.orderNumber,
       amount: orderPayload.totalAmount,
-      currency: 'OMR',
+      currency: 'SAR',
       paymentMethod: orderPayload.paymentMethod,
       gatewayName: orderPayload.paymentMethod === 'CASH_ON_DELIVERY' ? 'CashOnDelivery' : 'OmanNet',
       paymentStatus: orderPayload.paymentMethod === 'CASH_ON_DELIVERY' ? 'Pending' : 'Pending',
