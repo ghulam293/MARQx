@@ -209,28 +209,6 @@ export default function HomePage() {
             );
           })}
         </div>
-
-        {/* Free Shipping & Quality Guarantee Trust Banner (Temu Green Style) */}
-        <div className="mobile-trust-strip" style={{
-          backgroundColor: 'var(--accent-sage-subtle)',
-          borderBottom: '1px solid var(--border-subtle)',
-          padding: '0.42rem 0.85rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          fontSize: '0.74rem',
-          fontWeight: '700',
-          color: 'var(--accent-sage)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <span style={{ fontWeight: '900' }}>✔</span>
-            <span>{isRTL ? 'توصيل مجاني لكافة الطلبات' : 'Free shipping'}</span>
-            <span style={{ opacity: 0.5, margin: '0 0.15rem' }}>|</span>
-            <span style={{ fontWeight: '900' }}>✔</span>
-            <span>{isRTL ? 'ضمان استرجاع وجودة 30 يوماً' : 'Price adjustment within 30 days'}</span>
-          </div>
-          <span style={{ fontSize: '0.85rem', fontWeight: '900' }}>&gt;</span>
-        </div>
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════
@@ -308,13 +286,13 @@ export default function HomePage() {
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.72rem', fontWeight: '900', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.95 }}>
               <Flame size={14} />
-              <span>{isRTL ? 'عروض مميزة' : 'Mega Deals'}</span>
+              <span>{isRTL ? 'عروض MARQ' : 'MARQ Deals'}</span>
             </div>
-            <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.5rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
-              {isRTL ? 'تسوق كل الفئات بأفضل الأسعار' : 'Shop every category at the best prices'}
+            <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.45rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
+              {isRTL ? 'جودة فاخرة بأفضل الأسعار' : 'Premium Quality. Best Prices.'}
             </div>
             <div style={{ fontSize: '0.78rem', opacity: 0.92, marginTop: '2px' }}>
-              {isRTL ? 'توصيل مجاني • دفع عند الاستلام' : 'Free shipping • Cash on delivery'}
+              {isRTL ? 'توصيل سريع للخليج • بطاقة وعند الاستلام' : 'Fast GCC Delivery • Card & COD'}
             </div>
           </div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', backgroundColor: '#fff', color: '#B45309', fontWeight: '900', fontSize: '0.8rem', padding: '0.5rem 0.9rem', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
