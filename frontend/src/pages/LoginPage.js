@@ -91,7 +91,9 @@ export default function LoginPage() {
             cancel_on_tap_outside: true
           });
 
-          // Render official Google button
+          // Render official Google button with responsive width matching container
+          const containerWidth = googleBtnContainerRef.current.offsetWidth || 300;
+          const responsiveWidth = Math.max(220, Math.min(380, Math.floor(containerWidth)));
           googleBtnContainerRef.current.innerHTML = '';
           window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
             type: 'standard',
@@ -100,7 +102,7 @@ export default function LoginPage() {
             text: 'continue_with',
             shape: 'rectangular',
             logo_alignment: 'left',
-            width: 380
+            width: responsiveWidth
           });
         } catch (e) {
           console.warn('Google Identity Services setup note:', e);
