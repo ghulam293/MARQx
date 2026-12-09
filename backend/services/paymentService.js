@@ -66,7 +66,7 @@ const DEFAULT_TRANSACTIONS = [
     gateway_name: 'OmanNet',
     gateway_reference: 'OMN-REF-7892182',
     amount: 27.500,
-    currency: 'OMR',
+    currency: 'SAR',
     payment_status: 'Paid',
     gateway_response_reference: 'AUTH_SUCCESS_OMANNET_APPROVED_9921',
     card_brand: 'OmanNet',
@@ -88,7 +88,7 @@ const DEFAULT_TRANSACTIONS = [
     gateway_name: 'CashOnDelivery',
     gateway_reference: 'COD-COLL-92811',
     amount: 14.200,
-    currency: 'OMR',
+    currency: 'SAR',
     payment_status: 'Paid',
     gateway_response_reference: 'COD_CASH_COLLECTED_SALALAH_COURIER',
     card_brand: 'Cash',
@@ -110,7 +110,7 @@ const DEFAULT_TRANSACTIONS = [
     gateway_name: 'CyberSource',
     gateway_reference: 'CYB-AUTH-554190',
     amount: 18.000,
-    currency: 'OMR',
+    currency: 'SAR',
     payment_status: 'Paid',
     gateway_response_reference: 'VISA_3DS2_AUTHENTICATED_SETTLED',
     card_brand: 'Visa',
@@ -150,11 +150,11 @@ if (!memoryStore.payment_audit_logs) {
 }
 if (!memoryStore.payment_settings) {
   memoryStore.payment_settings = {
-    currency: 'OMR',
-    currency_symbol: 'ر.ع.',
+    currency: 'SAR',
+    currency_symbol: 'ر.س.',
     decimal_places: 3,
     auto_settlement: true,
-    invoice_prefix: 'INV-OMR-',
+    invoice_prefix: 'INV-SAR-',
     min_order_amount: 1.000,
     max_order_amount: 5000.000,
     default_gateway: 'omannet',
@@ -168,7 +168,7 @@ if (!memoryStore.payment_settings) {
 export function generateTransactionId() {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  return `TXN-OMR-${dateStr}-${randomSuffix}`;
+  return `TXN-SAR-${dateStr}-${randomSuffix}`;
 }
 
 export function generateOrderNumber() {
@@ -299,7 +299,7 @@ export async function initiatePayment({
     gateway_name: gatewayName,
     gateway_reference: `${gatewayName.toUpperCase()}-INIT-${Math.floor(100000 + Math.random() * 900000)}`,
     amount: Number(totalAmount || 0),
-    currency: 'OMR',
+    currency: 'SAR',
     payment_status: initialStatus,
     gateway_response_reference: null,
     card_brand: cardBrand,
@@ -380,7 +380,7 @@ export async function initiatePayment({
     transactionId: newTxn.transaction_id,
     orderNumber: actualOrderNumber,
     amount: newTxn.amount,
-    currency: 'OMR',
+    currency: 'SAR',
     paymentMethod: formattedMethod,
     gatewayName,
     paymentStatus: initialStatus,
@@ -539,7 +539,7 @@ export async function processRefund({ transactionId, refundAmount, reason, admin
     throw new Error(`Refund amount (OMR ${amountToRefund.toFixed(3)}) cannot exceed total transaction amount (OMR ${txn.amount.toFixed(3)}).`);
   }
 
-  const refundId = `REF-OMR-${Date.now().toString().slice(-8)}`;
+  const refundId = `REF-SAR-${Date.now().toString().slice(-8)}`;
   const gatewayRefundRef = `${txn.gateway_name.toUpperCase()}-REFUND-${Math.floor(100000 + Math.random() * 900000)}`;
   const isFullRefund = amountToRefund >= txn.amount;
   const newStatus = isFullRefund ? 'Refunded' : 'Partially Refunded';
@@ -551,7 +551,7 @@ export async function processRefund({ transactionId, refundAmount, reason, admin
     order_id: txn.order_id,
     order_number: txn.order_number,
     refund_amount: amountToRefund,
-    currency: 'OMR',
+    currency: 'SAR',
     refund_status: 'Completed',
     reason: reason || 'Customer requested return / refund',
     gateway_reference: gatewayRefundRef,
@@ -915,7 +915,7 @@ export async function generatePaymentReports() {
   });
 
   return {
-    currency: 'OMR',
+    currency: 'SAR',
     dailyReport,
     methodBreakdown: Object.entries(methodMap).map(([name, data]) => ({
       method: name,
