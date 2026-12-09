@@ -455,7 +455,7 @@ export default function AdminDashboardPage() {
       descAr: editingProduct.descAr
     });
     setEditingProduct(null);
-    showFeedback(`Product "${updated.nameEn}" updated! Price set to OMR ${updated.price.toFixed(3)}.`);
+    showFeedback(`Product "${updated.nameEn}" updated! Price set to SAR ${updated.price.toFixed(3)}.`);
   };
 
   const handleDelete = (prod) => {
@@ -753,7 +753,7 @@ export default function AdminDashboardPage() {
     bankName: 'Bank Muscat (Corporate Branch)',
     accountName: 'Salalah Uniform Store LLC',
     iban: 'OM92BMSO000000000042388914412001',
-    swift: 'BMSOOMRX',
+    swift: 'BMSOSARX',
     cardHolderName: 'Store Owner',
     cardLast4: '4821',
     cardBrand: 'OmanNet',
@@ -794,7 +794,7 @@ export default function AdminDashboardPage() {
   };
 
   const handleMarkCodAsPaid = async (order) => {
-    if (window.confirm(`Confirm cash collected for COD Order #${order.orderNumber}? (Amount: OMR ${order.totalAmount}).`)) {
+    if (window.confirm(`Confirm cash collected for COD Order #${order.orderNumber}? (Amount: SAR ${order.totalAmount}).`)) {
       await confirmCodCollection(order.orderNumber);
       const updated = updateOrderInStore(order.id, {
         paymentStatus: 'Paid',
@@ -836,7 +836,7 @@ export default function AdminDashboardPage() {
         holdTargetOrder.totalAmount
       );
       setTreasuryState(updated);
-      showFeedback(`Funds for ${holdTargetOrder.orderNumber} (OMR ${holdTargetOrder.totalAmount}) placed on hold.`);
+      showFeedback(`Funds for ${holdTargetOrder.orderNumber} (SAR ${holdTargetOrder.totalAmount}) placed on hold.`);
     } else {
       // Master store account hold
       const updated = setMasterAccountHold(true, holdReasonInput.trim());
@@ -849,10 +849,10 @@ export default function AdminDashboardPage() {
   };
 
   const handleReleaseOrderFunds = (order) => {
-    if (window.confirm(`Release hold on ${order.orderNumber} (OMR ${order.totalAmount})? Money will be transferred to Cleared Balance.`)) {
+    if (window.confirm(`Release hold on ${order.orderNumber} (SAR ${order.totalAmount})? Money will be transferred to Cleared Balance.`)) {
       const updated = setOrderFundsHold(order.orderNumber, false, 'Hold released by Admin', order.totalAmount);
       setTreasuryState(updated);
-      showFeedback(`Hold released on ${order.orderNumber}. OMR ${order.totalAmount} added to Cleared Balance.`);
+      showFeedback(`Hold released on ${order.orderNumber}. SAR ${order.totalAmount} added to Cleared Balance.`);
     }
   };
 
@@ -864,13 +864,13 @@ export default function AdminDashboardPage() {
       return;
     }
     if (amt > parseFloat(treasuryMetrics.availableForWithdrawal)) {
-      alert(`Withdrawal exceeds available cleared funds (OMR ${treasuryMetrics.availableForWithdrawal}).`);
+      alert(`Withdrawal exceeds available cleared funds (SAR ${treasuryMetrics.availableForWithdrawal}).`);
       return;
     }
     try {
       const updated = executeStorePayout(amt, payoutNoteInput);
       setTreasuryState(updated);
-      showFeedback(`Successfully transferred OMR ${amt.toFixed(3)} to Bank Muscat merchant account!`);
+      showFeedback(`Successfully transferred SAR ${amt.toFixed(3)} to Bank Muscat merchant account!`);
       setShowPayoutModal(false);
       setPayoutAmountInput('');
       setPayoutNoteInput('');
@@ -905,7 +905,7 @@ export default function AdminDashboardPage() {
 
   const handleExport = () => {
     try {
-      const csvHeader = "Order Number,Customer Name,Customer Email,Customer Phone,Payment Method,Payment Status,Order Status,Total (OMR),Date\n";
+      const csvHeader = "Order Number,Customer Name,Customer Email,Customer Phone,Payment Method,Payment Status,Order Status,Total (SAR),Date\n";
       const csvRows = orders.map(o => 
         `"${o.orderNumber || ''}","${o.customerName || ''}","${o.customerEmail || ''}","${o.customerPhone || ''}","${o.paymentMethod || ''}","${o.paymentStatus || ''}","${o.status || ''}","${o.totalAmount || o.total || ''}","${o.createdAt || o.date || ''}"`
       ).join("\n");
@@ -1274,12 +1274,12 @@ export default function AdminDashboardPage() {
                   { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
                   { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
                   { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
-                  { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
+                  { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'SAR' },
                   {
                     id: 'finance',
                     label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
                     icon: Wallet,
-                    badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
+                    badge: treasuryMetrics.masterHold ? 'HOLD' : `SAR ${treasuryMetrics.availableForWithdrawal}`
                   },
                   { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
                   { id: 'categories', label: `Category Controls (${storeCategories.length})`, icon: Grid },
@@ -1371,12 +1371,12 @@ export default function AdminDashboardPage() {
               { id: 'overview', label: 'Dashboard Overview', icon: TrendingUp },
               { id: 'orders', label: `Manage Orders (${orders.length})`, icon: ShoppingCart },
               { id: 'payment_payout_settings', label: 'Payment & Payout Settings', icon: CreditCard, badge: 'Unified' },
-              { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'OMR' },
+              { id: 'payments', label: 'Payments & Gateways', icon: Landmark, badge: 'SAR' },
               {
                 id: 'finance',
                 label: treasuryMetrics.masterHold ? 'Store Money & Hold (FROZEN)' : 'Store Money & Hold',
                 icon: Wallet,
-                badge: treasuryMetrics.masterHold ? 'HOLD' : `OMR ${treasuryMetrics.availableForWithdrawal}`
+                badge: treasuryMetrics.masterHold ? 'HOLD' : `SAR ${treasuryMetrics.availableForWithdrawal}`
               },
               { id: 'inventory', label: `Products & Catalog (${catalogProducts.length})`, icon: Package },
               { id: 'categories', label: `Category Controls (${storeCategories.length})`, icon: Grid },
@@ -1502,7 +1502,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.4rem 0 0.2rem' }}>
-                  OMR {totalRevenue}
+                  SAR {totalRevenue}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.76rem', color: 'var(--accent-sage)', fontWeight: '700' }}>
                   <ArrowUpRight size={15} />
@@ -1607,9 +1607,9 @@ export default function AdminDashboardPage() {
                     <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                       Daily Revenue Performance
                     </h3>
-                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: '2px 0 0' }}>Last 7 Days (OMR)</p>
+                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: '2px 0 0' }}>Last 7 Days (SAR)</p>
                   </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-amber)', fontWeight: '700' }}>Average: OMR 82.500 / day</span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-amber)', fontWeight: '700' }}>Average: SAR 82.500 / day</span>
                 </div>
 
                 {/* Pure CSS Bar Chart */}
@@ -1644,7 +1644,7 @@ export default function AdminDashboardPage() {
                           borderRadius: '6px 6px 0 0',
                           transition: 'height 0.3s ease'
                         }}
-                        title={`OMR ${bar.amt}`}
+                        title={`SAR ${bar.amt}`}
                       />
                       <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '6px', fontWeight: '600' }}>
                         {bar.day}
@@ -1751,7 +1751,7 @@ export default function AdminDashboardPage() {
                           </span>
                         </td>
                         <td style={{ padding: '0.85rem 1rem', fontWeight: '800', color: '#800020' }}>
-                          OMR {o.totalAmount}
+                          SAR {o.totalAmount}
                         </td>
                         <td style={{ padding: '0.85rem 1rem' }}>
                           <span style={{
@@ -2013,7 +2013,7 @@ export default function AdminDashboardPage() {
                           </div>
                         </td>
                         <td style={{ padding: '0.85rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                          OMR {o.totalAmount}
+                          SAR {o.totalAmount}
                         </td>
                         <td style={{ padding: '0.85rem', textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -2258,7 +2258,7 @@ export default function AdminDashboardPage() {
                   {/* Optional COD Handling Fee */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: '#374151', marginBottom: '0.35rem' }}>
-                      Optional COD Extra Handling Fee (OMR)
+                      Optional COD Extra Handling Fee (SAR)
                     </label>
                     <input
                       type="number"
@@ -2359,7 +2359,7 @@ export default function AdminDashboardPage() {
                     Total Earnings
                   </div>
                   <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.35rem 0 0.15rem' }}>
-                    OMR {treasuryMetrics.grossSales}
+                    SAR {treasuryMetrics.grossSales}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                     Gross sales revenue from card & cash
@@ -2377,7 +2377,7 @@ export default function AdminDashboardPage() {
                     Pending COD
                   </div>
                   <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.35rem 0 0.15rem' }}>
-                    OMR {treasuryMetrics.pendingCODFunds}
+                    SAR {treasuryMetrics.pendingCODFunds}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#92400e' }}>
                     Uncollected courier cash on delivery
@@ -2395,7 +2395,7 @@ export default function AdminDashboardPage() {
                     Available for Payout
                   </div>
                   <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-sage)', margin: '0.35rem 0 0.15rem' }}>
-                    OMR {treasuryMetrics.availableForWithdrawal}
+                    SAR {treasuryMetrics.availableForWithdrawal}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: '700' }}>
                     Ready for immediate bank/card transfer
@@ -2413,7 +2413,7 @@ export default function AdminDashboardPage() {
                     Settled / Withdrawn
                   </div>
                   <div style={{ fontSize: '1.75rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.35rem 0 0.15rem' }}>
-                    OMR {treasuryMetrics.totalWithdrawn}
+                    SAR {treasuryMetrics.totalWithdrawn}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#9E2A2B' }}>
                     {treasuryMetrics.payouts?.length || 0} successful payouts transferred
@@ -2527,7 +2527,7 @@ export default function AdminDashboardPage() {
                           type="text"
                           value={payoutAccountForm.swift || ''}
                           onChange={(e) => setPayoutAccountForm({ ...payoutAccountForm, swift: e.target.value })}
-                          placeholder="e.g. BMUSOMRX"
+                          placeholder="e.g. BMUSSARX"
                           style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '7px', border: '1px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box' }}
                         />
                       </div>
@@ -2932,10 +2932,10 @@ export default function AdminDashboardPage() {
                           </span>
                         </td>
 
-                        {/* Price (OMR) */}
+                        {/* Price (SAR) */}
                         <td style={{ padding: '0.75rem 1rem' }}>
                           <div style={{ fontWeight: '900', color: 'var(--accent-amber)', fontSize: '0.98rem' }}>
-                            OMR {typeof item.price === 'number' ? item.price.toFixed(3) : parseFloat(item.price || 0).toFixed(3)}
+                            SAR {typeof item.price === 'number' ? item.price.toFixed(3) : parseFloat(item.price || 0).toFixed(3)}
                           </div>
                           <button
                             type="button"
@@ -3437,7 +3437,7 @@ export default function AdminDashboardPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
                         <div style={{ textAlign: isRTL ? 'left' : 'right' }}>
                           <span style={{ fontSize: '0.75rem', color: '#6b7280', display: 'block' }}>{isRTL ? 'إجمالي السلة' : 'Cart Subtotal'}</span>
-                          <span style={{ fontSize: '1.1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>OMR {cart.subtotal}</span>
+                          <span style={{ fontSize: '1.1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>SAR {cart.subtotal}</span>
                         </div>
                         <span style={{ backgroundColor: 'var(--accent-sage-subtle)', color: 'var(--accent-sage)', fontSize: '0.76rem', fontWeight: '800', padding: '0.25rem 0.65rem', borderRadius: '6px' }}>
                           {cart.itemCount} {isRTL ? 'منتج' : 'Items'}
@@ -3473,10 +3473,10 @@ export default function AdminDashboardPage() {
                                 × {it.quantity}
                               </td>
                               <td style={{ padding: '0.5rem', color: '#4b5563' }}>
-                                OMR {parseFloat(it.price).toFixed(3)}
+                                SAR {parseFloat(it.price).toFixed(3)}
                               </td>
                               <td style={{ padding: '0.5rem', fontWeight: '800', color: '#15803d' }}>
-                                OMR {(parseFloat(it.price) * it.quantity).toFixed(3)}
+                                SAR {(parseFloat(it.price) * it.quantity).toFixed(3)}
                               </td>
                             </tr>
                           ))}
@@ -3972,7 +3972,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--accent-amber)', margin: '0.4rem 0 0.2rem' }}>
-                  OMR {treasuryMetrics.grossSales}
+                  SAR {treasuryMetrics.grossSales}
                 </div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   Total sales from shop selling items ({orders.length} orders)
@@ -3994,7 +3994,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div style={{ fontSize: '1.9rem', fontWeight: '900', color: '#ef4444', margin: '0.4rem 0 0.2rem' }}>
-                  OMR {treasuryMetrics.heldFunds}
+                  SAR {treasuryMetrics.heldFunds}
                 </div>
                 <span style={{ fontSize: '0.78rem', color: '#f87171' }}>
                   {treasuryMetrics.masterHold ? 'Entire store revenue frozen' : 'Held under Admin review policy'}
@@ -4016,7 +4016,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--accent-sage)', margin: '0.4rem 0 0.2rem' }}>
-                  OMR {treasuryMetrics.availableForWithdrawal}
+                  SAR {treasuryMetrics.availableForWithdrawal}
                 </div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--accent-sage)' }}>
                   Cleared and ready for bank withdrawal
@@ -4038,7 +4038,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div style={{ fontSize: '1.9rem', fontWeight: '900', color: 'var(--text-primary)', margin: '0.4rem 0 0.2rem' }}>
-                  OMR {treasuryMetrics.totalWithdrawn}
+                  SAR {treasuryMetrics.totalWithdrawn}
                 </div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   {treasuryMetrics.payouts.length} successful payouts transferred
@@ -4224,7 +4224,7 @@ export default function AdminDashboardPage() {
                             <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{ord.itemsCount} item(s)</div>
                           </td>
                           <td style={{ padding: '0.85rem 1rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                            OMR {ord.totalAmount}
+                            SAR {ord.totalAmount}
                           </td>
                           <td style={{ padding: '0.85rem 1rem' }}>
                             <span style={{
@@ -4380,7 +4380,7 @@ export default function AdminDashboardPage() {
                     }}>
                       <div>
                         <div style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.84rem' }}>
-                          OMR {p.amount} <span style={{ fontSize: '0.74rem', color: 'var(--accent-sage)', fontWeight: '700' }}>• COMPLETED</span>
+                          SAR {p.amount} <span style={{ fontSize: '0.74rem', color: 'var(--accent-sage)', fontWeight: '700' }}>• COMPLETED</span>
                         </div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                           Ref: {p.reference} • {p.date}
@@ -4424,7 +4424,7 @@ export default function AdminDashboardPage() {
                       </div>
                       <div style={{ color: 'var(--text-primary)' }}>{log.note}</div>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', marginTop: '2px' }}>
-                        Admin: {log.admin} {log.amount ? `• OMR ${log.amount}` : ''}
+                        Admin: {log.admin} {log.amount ? `• SAR ${log.amount}` : ''}
                       </div>
                     </div>
                   ))}
@@ -4482,7 +4482,7 @@ export default function AdminDashboardPage() {
               </div>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '1.25rem' }}>
                 {holdTargetOrder
-                  ? `Holding OMR ${holdTargetOrder.totalAmount} from order ${holdTargetOrder.orderNumber}. The customer has already paid, but these funds will be held in reserve and prevented from withdrawal.`
+                  ? `Holding SAR ${holdTargetOrder.totalAmount} from order ${holdTargetOrder.orderNumber}. The customer has already paid, but these funds will be held in reserve and prevented from withdrawal.`
                   : 'Holding the entire Store Account will freeze all sales revenue and disable automated and manual bank withdrawals until released.'}
               </p>
 
@@ -4601,13 +4601,13 @@ export default function AdminDashboardPage() {
               }}>
                 <div><strong>Destination:</strong> {treasuryMetrics.bankAccount.bankName}</div>
                 <div><strong>Account:</strong> {treasuryMetrics.bankAccount.accountNumber}</div>
-                <div><strong>Max Available:</strong> <span style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>OMR {treasuryMetrics.availableForWithdrawal}</span></div>
+                <div><strong>Max Available:</strong> <span style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>SAR {treasuryMetrics.availableForWithdrawal}</span></div>
               </div>
 
               <form onSubmit={handleExecutePayout}>
                 <div style={{ marginBottom: '1rem' }}>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
-                    Withdrawal Amount (OMR) *
+                    Withdrawal Amount (SAR) *
                   </label>
                   <input
                     type="number"
@@ -4914,11 +4914,11 @@ export default function AdminDashboardPage() {
               {/* Form Body */}
               <form onSubmit={handleSaveEdit} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
                 
-                {/* Row 1: Price (OMR) & Category */}
+                {/* Row 1: Price (SAR) & Category */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--accent-amber)', marginBottom: '0.35rem' }}>
-                      Price (OMR) *
+                      Price (SAR) *
                     </label>
                     <input
                       type="number"
@@ -5462,7 +5462,7 @@ export default function AdminDashboardPage() {
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '800', color: 'var(--accent-amber)', marginBottom: '0.35rem' }}>
-                      Price (OMR) *
+                      Price (SAR) *
                     </label>
                     <input
                       type="number"

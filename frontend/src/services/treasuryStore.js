@@ -20,7 +20,7 @@ const DEFAULT_TREASURY = {
     accountName: 'Shop Executive Merchant Account',
     accountNumber: '0423-8891-4412-001',
     iban: 'OM92BMSO000000000042388914412001',
-    swift: 'BMSOOMRX',
+    swift: 'BMSOSARX',
     branch: 'Salalah Central Branch, Dhofar'
   },
   payouts: [
@@ -186,7 +186,7 @@ export function executeStorePayout(amount, note = '') {
         timestamp: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         action: 'PAYOUT_TRANSFERRED',
         amount: numAmount.toFixed(3),
-        note: `Transferred OMR ${numAmount.toFixed(3)} to ${current.bankAccount.bankName}. Ref: ${newPayout.reference}`,
+        note: `Transferred SAR ${numAmount.toFixed(3)} to ${current.bankAccount.bankName}. Ref: ${newPayout.reference}`,
         admin: 'admin@shop.com'
       },
       ...current.auditLogs
@@ -263,7 +263,7 @@ export function calculateTreasuryMetrics(orders = [], treasuryState = null) {
       bankName: state.bankAccount?.bankName || 'Bank Muscat',
       accountName: state.bankAccount?.accountName || 'Shop Merchant Account',
       iban: state.bankAccount?.iban || 'OM92BMSO000000000042388914412001',
-      swift: state.bankAccount?.swift || 'BMSOOMRX',
+      swift: state.bankAccount?.swift || 'BMSOSARX',
       cardHolderName: 'Store Owner',
       cardLast4: '4821',
       cardBrand: 'OmanNet',

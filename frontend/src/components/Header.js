@@ -324,7 +324,15 @@ export default function Header() {
             <Link
               to="/admin"
               className={`nav-link ${isActive('/admin') ? 'active-pill' : ''}`}
-              style={{ color: 'var(--accent-amber)', fontWeight: '800', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+              style={{
+                color: isActive('/admin') ? '#1C1B1A' : 'var(--accent-amber)',
+                fontWeight: '800',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
+              }}
             >
               <ShieldAlert size={15} />
               <span>{isRTL ? 'لوحة التحكم' : 'Admin'}</span>
@@ -333,7 +341,7 @@ export default function Header() {
         </nav>
 
         {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.2rem' : '0.4rem', flexShrink: 0 }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.2rem' : '0.45rem', flexShrink: 0, marginLeft: isMobile ? 0 : '0.5rem' }}>
 
           {/* GCC 6-Country Currency Selector */}
           <select
@@ -341,7 +349,7 @@ export default function Header() {
             value={countryCode}
             onChange={(e) => changeCountry(e.target.value)}
             style={{
-              padding: isMobile ? '0.22rem 0.3rem' : '0.3rem 0.45rem',
+              padding: isMobile ? '0.22rem 0.3rem' : '0.32rem 0.5rem',
               borderRadius: '9999px',
               border: '1.5px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface-elevated)',
@@ -349,7 +357,8 @@ export default function Header() {
               fontSize: isMobile ? '0.68rem' : '0.74rem',
               fontWeight: '800',
               cursor: 'pointer',
-              outline: 'none'
+              outline: 'none',
+              flexShrink: 0
             }}
           >
             {GCC_COUNTRIES.map((c) => (
@@ -360,7 +369,7 @@ export default function Header() {
           </select>
           
           {/* Search Input Pill */}
-          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative' }}>
+          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative', maxWidth: '145px' }}>
             <button
               type="submit"
               title="Search"
