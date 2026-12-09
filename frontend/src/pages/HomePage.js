@@ -286,7 +286,7 @@ export default function HomePage() {
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.72rem', fontWeight: '900', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.95 }}>
               <Flame size={14} />
-              <span>{isRTL ? 'عروض MARQ' : 'MARQ Deals'}</span>
+              <span>{isRTL ? 'عروض MARQX' : 'MARQX Deals'}</span>
             </div>
             <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.45rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
               {isRTL ? 'جودة فاخرة بأفضل الأسعار' : 'Premium Quality. Best Prices.'}

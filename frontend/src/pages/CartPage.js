@@ -1090,7 +1090,7 @@ export default function CartPage() {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Merchant:</span>
-                <strong style={{ color: 'var(--text-primary)' }}>MARQ GCC Official Store</strong>
+                <strong style={{ color: 'var(--text-primary)' }}>MARQX Official E-Store</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Order Reference:</span>

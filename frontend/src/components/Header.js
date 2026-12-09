@@ -176,7 +176,7 @@ export default function Header() {
                 color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
                 letterSpacing: isMobile ? '0.09em' : '0.18em'
               }}>
-                MARQ
+                MARQX
               </span>
               <span style={{
                 fontSize: isMobile ? '0.44rem' : '0.6rem',
@@ -186,7 +186,7 @@ export default function Header() {
                 marginTop: '2px',
                 textTransform: 'uppercase'
               }}>
-                GCC STORE
+                SMART E-STORE
               </span>
             </span>
           </Link>

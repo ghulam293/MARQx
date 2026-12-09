@@ -127,7 +127,7 @@ function BackButtonHandler() {
         whiteSpace: 'nowrap'
       }}
     >
-      Press back again to exit MARQ
+      Press back again to exit MARQX
     </div>
   );
 }
@@ -145,7 +145,7 @@ export default function App() {
 
               {/* Router Content */}
               <main style={{ flex: 1 }}>
-                <Suspense fallback={<div style={{ padding: '4rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 700 }}>Loading MARQ...</div>}>
+                <Suspense fallback={<div style={{ padding: '4rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 700 }}>Loading MARQX...</div>}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/home" element={<Navigate to="/" replace />} />
