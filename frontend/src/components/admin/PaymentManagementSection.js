@@ -59,7 +59,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
     failedPayments: { count: 0, amount: 0.000 },
     codPayments: { count: 1, amount: 14.200, paidCount: 1, pendingCount: 0 },
     refundedAmount: 0.000,
-    currency: 'OMR'
+    currency: 'SAR'
   });
   const [metricsLoading, setMetricsLoading] = useState(false);
 
@@ -84,11 +84,11 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
 
   // Settings State
   const [settings, setSettings] = useState({
-    currency: 'OMR',
+    currency: 'SAR',
     currency_symbol: 'ر.ع.',
     decimal_places: 3,
     auto_settlement: true,
-    invoice_prefix: 'INV-OMR-',
+    invoice_prefix: 'INV-SAR-',
     min_order_amount: 1.000,
     max_order_amount: 5000.000,
     default_gateway: 'omannet',
@@ -179,7 +179,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
     if (!refundModal) return;
     const amount = Number(refundAmount);
     if (!amount || amount <= 0 || amount > refundModal.amount) {
-      showToast('Please enter a valid refund amount up to OMR ' + refundModal.amount.toFixed(3), 'error');
+      showToast('Please enter a valid refund amount up to SAR ' + refundModal.amount.toFixed(3), 'error');
       return;
     }
 
@@ -187,7 +187,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
     try {
       const res = await processRefund(refundModal.transaction_id, amount, refundReason);
       if (res && res.success) {
-        showToast(`Refund of OMR ${amount.toFixed(3)} processed successfully!`);
+        showToast(`Refund of SAR ${amount.toFixed(3)} processed successfully!`);
         setRefundModal(null);
         setRefundAmount('');
         setRefundReason('');
@@ -334,7 +334,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 padding: '0.2rem 0.6rem',
                 borderRadius: '6px'
               }}>
-                OMR Active
+                SAR Active
               </span>
             </div>
             <p style={{ fontSize: '0.82rem', color: '#6b7280', margin: '3px 0 0' }}>
@@ -554,7 +554,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 </span>
               </div>
               <div style={{ fontSize: '1.65rem', fontWeight: '800', color: '#15803d' }}>
-                OMR {Number(metrics.totalRevenue || 0).toFixed(3)}
+                SAR {Number(metrics.totalRevenue || 0).toFixed(3)}
               </div>
               <p style={{ fontSize: '0.75rem', color: '#15803d', margin: '4px 0 0' }}>
                 Collected & Settled Revenue
@@ -581,7 +581,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 {metrics.successfulPayments?.count || 0}
               </div>
               <p style={{ fontSize: '0.75rem', color: '#059669', margin: '4px 0 0' }}>
-                OMR {Number(metrics.successfulPayments?.amount || 0).toFixed(3)} verified
+                SAR {Number(metrics.successfulPayments?.amount || 0).toFixed(3)} verified
               </p>
             </div>
 
@@ -605,7 +605,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 {metrics.pendingPayments?.count || 0}
               </div>
               <p style={{ fontSize: '0.75rem', color: '#b45309', margin: '4px 0 0' }}>
-                OMR {Number(metrics.pendingPayments?.amount || 0).toFixed(3)} awaiting
+                SAR {Number(metrics.pendingPayments?.amount || 0).toFixed(3)} awaiting
               </p>
             </div>
 
@@ -653,7 +653,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 {metrics.codPayments?.count || 0}
               </div>
               <p style={{ fontSize: '0.75rem', color: '#92400e', margin: '4px 0 0' }}>
-                OMR {Number(metrics.codPayments?.amount || 0).toFixed(3)} ({metrics.codPayments?.paidCount || 0} Collected)
+                SAR {Number(metrics.codPayments?.amount || 0).toFixed(3)} ({metrics.codPayments?.paidCount || 0} Collected)
               </p>
             </div>
 
@@ -674,7 +674,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 </span>
               </div>
               <div style={{ fontSize: '1.65rem', fontWeight: '800', color: '#b91c1c' }}>
-                OMR {Number(metrics.refundedAmount || 0).toFixed(3)}
+                SAR {Number(metrics.refundedAmount || 0).toFixed(3)}
               </div>
               <p style={{ fontSize: '0.75rem', color: '#b91c1c', margin: '4px 0 0' }}>
                 {metrics.refundCount || 0} processed refunds
@@ -691,7 +691,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             marginBottom: '1.5rem'
           }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1rem' }}>
-              Active Gateway Channels (Sultanate of Oman)
+              Active Gateway Channels (GCC — SAR Settlement)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
               {accounts.map(acc => (
@@ -892,7 +892,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                           )}
                         </td>
                         <td style={{ padding: '0.85rem', fontWeight: '800', color: '#111827' }}>
-                          OMR {Number(t.amount || 0).toFixed(3)}
+                          SAR {Number(t.amount || 0).toFixed(3)}
                         </td>
                         <td style={{ padding: '0.85rem', fontSize: '0.78rem', color: '#4b5563' }}>
                           <code>{t.gateway_reference || 'N/A'}</code>
@@ -958,7 +958,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                             {t.payment_method === 'CASH_ON_DELIVERY' && t.payment_status === 'Pending' && (
                               <button
                                 onClick={async () => {
-                                  if (window.confirm(`Confirm cash collection of OMR ${Number(t.amount).toFixed(3)} for Order #${t.order_number}?`)) {
+                                  if (window.confirm(`Confirm cash collection of SAR ${Number(t.amount).toFixed(3)} for Order #${t.order_number}?`)) {
                                     await confirmCodCollection(t.order_number);
                                     showToast(`Cash collected and paid for #${t.order_number}!`);
                                     loadMetrics();
@@ -1232,7 +1232,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                       <td style={{ padding: '0.85rem', fontWeight: '800', color: '#dc2626' }}>{r.refund_id}</td>
                       <td style={{ padding: '0.85rem', fontWeight: '700', color: '#800020' }}>{r.transaction_id}</td>
                       <td style={{ padding: '0.85rem', fontWeight: '700', color: '#2563eb' }}>{r.order_number}</td>
-                      <td style={{ padding: '0.85rem', fontWeight: '800', color: '#111827' }}>OMR {Number(r.refund_amount).toFixed(3)}</td>
+                      <td style={{ padding: '0.85rem', fontWeight: '800', color: '#111827' }}>SAR {Number(r.refund_amount).toFixed(3)}</td>
                       <td style={{ padding: '0.85rem', fontSize: '0.78rem' }}><code>{r.gateway_reference || 'N/A'}</code></td>
                       <td style={{ padding: '0.85rem', color: '#4b5563' }}>{r.reason}</td>
                       <td style={{ padding: '0.85rem' }}>
@@ -1281,7 +1281,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                       </span>
                     </div>
                     <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#800020' }}>
-                      OMR {Number(m.revenue || 0).toFixed(3)}
+                      SAR {Number(m.revenue || 0).toFixed(3)}
                     </div>
                   </div>
                 ))}
@@ -1301,13 +1301,13 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.6rem 0', borderBottom: '1px solid #f3f4f6' }}>
                   <span style={{ color: '#15803d', fontWeight: '700' }}>Total Cash Collected:</span>
                   <strong style={{ color: '#15803d', fontSize: '1.05rem' }}>
-                    OMR {Number(reports?.codSummary?.totalCodRevenue || 0).toFixed(3)}
+                    SAR {Number(reports?.codSummary?.totalCodRevenue || 0).toFixed(3)}
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.6rem 0', borderBottom: '1px solid #f3f4f6' }}>
                   <span style={{ color: '#b45309', fontWeight: '700' }}>Awaiting Courier Handover:</span>
                   <strong style={{ color: '#b45309' }}>
-                    OMR {Number(reports?.codSummary?.pendingCodCollection || 0).toFixed(3)}
+                    SAR {Number(reports?.codSummary?.pendingCodCollection || 0).toFixed(3)}
                   </strong>
                 </div>
               </div>
@@ -1335,10 +1335,10 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   <tr key={d.date} style={{ borderBottom: '1px solid #f3f4f6' }}>
                     <td style={{ padding: '0.85rem', fontWeight: '700', color: '#111827' }}>{d.date}</td>
                     <td style={{ padding: '0.85rem' }}>{d.totalOrders}</td>
-                    <td style={{ padding: '0.85rem', fontWeight: '800', color: '#15803d' }}>OMR {Number(d.revenue).toFixed(3)}</td>
+                    <td style={{ padding: '0.85rem', fontWeight: '800', color: '#15803d' }}>SAR {Number(d.revenue).toFixed(3)}</td>
                     <td style={{ padding: '0.85rem', color: '#15803d' }}>{d.successful}</td>
                     <td style={{ padding: '0.85rem', color: '#d97706' }}>{d.pending}</td>
-                    <td style={{ padding: '0.85rem', color: '#92400e' }}>OMR {Number(d.cod).toFixed(3)}</td>
+                    <td style={{ padding: '0.85rem', color: '#92400e' }}>SAR {Number(d.cod).toFixed(3)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1383,7 +1383,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 </label>
                 <input
                   type="text"
-                  value={settings.invoice_prefix || 'INV-OMR-'}
+                  value={settings.invoice_prefix || 'INV-SAR-'}
                   onChange={(e) => setSettings({ ...settings, invoice_prefix: e.target.value })}
                   style={{ width: '100%', padding: '0.55rem', borderRadius: '7px', border: '1px solid var(--border-subtle)' }}
                 />
@@ -1392,7 +1392,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#374151', marginBottom: '0.4rem' }}>
-                    Minimum Order Amount (OMR)
+                    Minimum Order Amount (SAR)
                   </label>
                   <input
                     type="number"
@@ -1404,7 +1404,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#374151', marginBottom: '0.4rem' }}>
-                    Maximum Order Amount (OMR)
+                    Maximum Order Amount (SAR)
                   </label>
                   <input
                     type="number"
@@ -1513,7 +1513,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.4rem' }}>
                 <span style={{ color: '#6b7280' }}>Amount:</span>
-                <strong style={{ color: '#15803d', fontSize: '1rem' }}>OMR {Number(viewTxModal.amount).toFixed(3)}</strong>
+                <strong style={{ color: '#15803d', fontSize: '1rem' }}>SAR {Number(viewTxModal.amount).toFixed(3)}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f3f4f6', paddingBottom: '0.4rem' }}>
                 <span style={{ color: '#6b7280' }}>Payment Channel:</span>
@@ -1618,7 +1618,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: '#374151', marginBottom: '0.35rem' }}>
-                    Refund Amount (OMR) - Max: OMR {Number(refundModal.amount).toFixed(3)}
+                    Refund Amount (SAR) - Max: SAR {Number(refundModal.amount).toFixed(3)}
                   </label>
                   <input
                     type="number"
@@ -1844,7 +1844,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                   OFFICIAL TAX INVOICE
                 </h2>
                 <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '2px' }}>
-                  School Uniform & Educational Store (Salalah, Sultanate of Oman)
+                  School Uniform & Educational Store (Salalah, GCC — SAR Settlement)
                 </div>
               </div>
               <button onClick={() => setInvoiceModal(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#9ca3af' }}>
@@ -1860,7 +1860,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 <div>{invoiceModal.customer_email}</div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div><strong>Invoice #:</strong> INV-OMR-{invoiceModal.order_number}</div>
+                <div><strong>Invoice #:</strong> INV-SAR-{invoiceModal.order_number}</div>
                 <div><strong>Txn Ref:</strong> {invoiceModal.transaction_id}</div>
                 <div><strong>Date:</strong> {new Date(invoiceModal.created_at).toLocaleDateString('en-GB')}</div>
                 <div><strong>Gateway:</strong> {invoiceModal.gateway_name}</div>
@@ -1871,7 +1871,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface-elevated)', borderBottom: '1px solid #e5e7eb', textAlign: 'left' }}>
                   <th style={{ padding: '0.5rem' }}>Description</th>
-                  <th style={{ padding: '0.5rem', textAlign: 'right' }}>Amount (OMR)</th>
+                  <th style={{ padding: '0.5rem', textAlign: 'right' }}>Amount (SAR)</th>
                 </tr>
               </thead>
               <tbody>
@@ -1880,7 +1880,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                     Store Order Fulfillment #{invoiceModal.order_number} ({invoiceModal.payment_method})
                   </td>
                   <td style={{ padding: '0.65rem 0.5rem', textAlign: 'right', fontWeight: '800' }}>
-                    OMR {Number(invoiceModal.amount).toFixed(3)}
+                    SAR {Number(invoiceModal.amount).toFixed(3)}
                   </td>
                 </tr>
               </tbody>
@@ -1888,7 +1888,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
                 <tr>
                   <td style={{ padding: '0.75rem 0.5rem', fontWeight: '800', textAlign: 'right' }}>Total Paid:</td>
                   <td style={{ padding: '0.75rem 0.5rem', fontWeight: '900', color: '#800020', textAlign: 'right', fontSize: '1.1rem' }}>
-                    OMR {Number(invoiceModal.amount).toFixed(3)}
+                    SAR {Number(invoiceModal.amount).toFixed(3)}
                   </td>
                 </tr>
               </tfoot>
