@@ -596,17 +596,17 @@ export default function ProductDetailPage() {
                         transition: 'border-color 0.15s'
                       }}
                     >
-                      <svg viewBox="0 0 64 64" width="48" height="48" aria-label={variant.name}>
-                        <path
-                          d="M20 12 L26 16 L38 16 L44 12 L56 22 L49 32 L44 28 L44 54 L20 54 L20 28 L15 32 L8 22 Z"
-                          fill={variant.hex}
-                          stroke="#D6D3D1"
-                          strokeWidth="1.5"
-                          strokeLinejoin="round"
-                        />
-                        <path d="M26 16 L32 23 L38 16" fill="none" stroke="#E7E5E4" strokeWidth="1.8" strokeLinecap="round" />
-                        <line x1="32" y1="23" x2="32" y2="30" stroke="#E7E5E4" strokeWidth="1.5" strokeLinecap="round" />
-                      </svg>
+                      <img
+                        src={product.images[0]}
+                        alt={variant.name}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'contain',
+                          filter: variant.filter,
+                          transition: 'filter 0.2s ease'
+                        }}
+                      />
                     </button>
                   ))
                 ) : (
@@ -655,31 +655,17 @@ export default function ProductDetailPage() {
               position: 'relative',
               boxShadow: 'var(--card-shadow)'
             }}>
-              {isShirtProduct ? (
-                <svg
-                  viewBox="0 0 220 220"
-                  style={{ width: '88%', height: '88%', filter: 'drop-shadow(0 10px 22px rgba(0,0,0,0.28))', transition: 'all 0.25s ease' }}
-                  aria-label={`${product.nameEn} - ${SHIRT_COLOR_VARIANTS[selectedColorIdx]?.name}`}
-                >
-                  <path
-                    d="M68 32 L90 46 L130 46 L152 32 L198 72 L174 108 L154 94 L154 192 L66 192 L66 94 L46 108 L22 72 Z"
-                    fill={SHIRT_COLOR_VARIANTS[selectedColorIdx]?.hex || '#7F1D1D'}
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="2.5"
-                    strokeLinejoin="round"
-                  />
-                  <path d="M84 36 L110 66 L136 36" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  <line x1="110" y1="66" x2="110" y2="96" stroke="rgba(255,255,255,0.4)" strokeWidth="3" strokeLinecap="round" />
-                  <circle cx="110" cy="76" r="2.5" fill="rgba(255,255,255,0.75)" />
-                  <circle cx="110" cy="88" r="2.5" fill="rgba(255,255,255,0.75)" />
-                </svg>
-              ) : (
-                <img
-                  src={product.images[activeThumb] || product.images[0]}
-                  alt={product.nameEn}
-                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
-                />
-              )}
+              <img
+                src={isShirtProduct ? product.images[0] : (product.images[activeThumb] || product.images[0])}
+                alt={isShirtProduct ? `${product.nameEn} - ${SHIRT_COLOR_VARIANTS[selectedColorIdx]?.name}` : product.nameEn}
+                style={{
+                  maxHeight: '100%',
+                  maxWidth: '100%',
+                  objectFit: 'contain',
+                  filter: isShirtProduct ? (SHIRT_COLOR_VARIANTS[selectedColorIdx]?.filter || 'none') : 'none',
+                  transition: 'filter 0.25s ease'
+                }}
+              />
               {isShirtProduct && (
                 <span style={{
                   position: 'absolute',
