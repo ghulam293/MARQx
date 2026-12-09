@@ -1225,41 +1225,41 @@ export default function Header() {
             </form>
 
             <div className="mobile-drawer-links" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-              <Link to="/" className={`mobile-nav-link ${isActive('/') ? 'active' : ''}`}>
+              <Link to="/" className={`mobile-nav-link ${isActive('/') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                 🏠 {t('home')} (All Categories)
               </Link>
-              <Link to="/uniforms" className={`mobile-nav-link ${isActive('/uniforms') ? 'active' : ''}`}>
+              <Link to="/uniforms" className={`mobile-nav-link ${isActive('/uniforms') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                 🛍️ {isRTL ? 'المتجر والمنتجات' : 'Shop All Products'}
               </Link>
               {isAuthenticated && (
                 <>
-                  <Link to="/track-order" className={`mobile-nav-link ${isActive('/track-order') ? 'active' : ''}`}>
+                  <Link to="/track-order" className={`mobile-nav-link ${isActive('/track-order') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                     🚚 {isRTL ? 'تتبع الطلب المباشر' : 'Track Order Live'}
                   </Link>
-                  <Link to="/my-orders" className={`mobile-nav-link ${isActive('/my-orders') ? 'active' : ''}`}>
+                  <Link to="/my-orders" className={`mobile-nav-link ${isActive('/my-orders') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                     📦 {t('myOrders')}
                   </Link>
                 </>
               )}
               {isAdmin && (
-                <Link to="/admin" className="mobile-nav-link" style={{ color: '#9E2A2B', fontWeight: '700' }}>
+                <Link to="/admin" className="mobile-nav-link" style={{ color: 'var(--accent-amber)', fontWeight: '700' }}>
                   🛡️ {isRTL ? 'لوحة التحكم للمسؤول' : 'Admin Dashboard'}
                 </Link>
               )}
 
-              <div style={{ padding: '0.65rem 1rem 0.35rem', fontSize: '0.75rem', fontWeight: '800', color: '#9E2A2B', textTransform: 'uppercase' }}>
+              <div style={{ padding: '0.75rem 1rem 0.4rem', fontSize: '0.76rem', fontWeight: '800', color: 'var(--accent-amber)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 {isRTL ? 'فئات المنتجات:' : 'Product Categories:'}
               </div>
 
               {allCategoryPoints.map((item) => (
-                <Link key={item.id} to={item.link} className="mobile-nav-link" style={{ paddingInlineStart: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>{item.icon} {isRTL ? item.nameAr : item.nameEn}</span>
-                  <span style={{ fontSize: '0.7rem', color: '#9E2A2B', fontWeight: '700' }}>{item.badge}</span>
+                <Link key={item.id} to={item.link} className="mobile-nav-link" style={{ paddingInlineStart: '1.35rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-primary)', fontWeight: '600' }}>
+                  <span style={{ color: 'var(--text-primary)' }}>{item.icon} {isRTL ? item.nameAr : item.nameEn}</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--accent-amber)', fontWeight: '700' }}>{item.badge}</span>
                 </Link>
               ))}
             </div>
 
-            <div className="mobile-drawer-footer" style={{ padding: '1rem', borderTop: '1px solid #e2e8f0' }}>
+            <div className="mobile-drawer-footer" style={{ padding: '1rem', borderTop: '1px solid var(--border-subtle)' }}>
               {isAuthenticated ? (
                 <button
                   onClick={() => {
@@ -1268,7 +1268,7 @@ export default function Header() {
                     navigate('/');
                   }}
                   className="btn-primary"
-                  style={{ width: '100%', backgroundColor: '#dc2626' }}
+                  style={{ width: '100%', backgroundColor: '#dc2626', color: '#ffffff' }}
                 >
                   <LogOut size={16} />
                   <span>{t('logout')}</span>
@@ -1277,7 +1277,7 @@ export default function Header() {
                 <Link
                   to="/login"
                   className="btn-primary"
-                  style={{ width: '100%', textDecoration: 'none', backgroundColor: '#9E2A2B' }}
+                  style={{ width: '100%', textDecoration: 'none', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', fontWeight: '800' }}
                 >
                   <User size={16} />
                   <span>{isRTL ? 'تسجيل الدخول' : 'Login'}</span>
