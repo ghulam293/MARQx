@@ -821,7 +821,7 @@ export default function ProductDetailPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                 <ShieldCheck size={18} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
-                <span>School Approved Uniform</span>
+                <span>Quality Verified Product</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                 <CheckCircle size={18} style={{ color: 'var(--accent-sage)', flexShrink: 0 }} />
