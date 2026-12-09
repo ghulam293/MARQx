@@ -420,6 +420,13 @@ export const officialProductsList = [
   }
 ];
 
+const SHIRT_COLOR_VARIANTS = [
+  { name: 'Maroon', hex: '#7F1D1D', filter: 'none' },
+  { name: 'Royal Navy', hex: '#1E3A8A', filter: 'hue-rotate(215deg) saturate(1.15) brightness(0.92)' },
+  { name: 'Forest Green', hex: '#14532D', filter: 'hue-rotate(125deg) saturate(1.05) brightness(0.9)' },
+  { name: 'Charcoal Black', hex: '#27272A', filter: 'grayscale(1) brightness(0.68) contrast(1.15)' }
+];
+
 export default function ProductDetailPage() {
   const { id } = useParams();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
@@ -447,12 +454,26 @@ export default function ProductDetailPage() {
   const [selectedSize, setSelectedSize] = useState(product?.defaultSize || (product?.sizes && product.sizes[0]) || 'Standard');
   const [quantity, setQuantity] = useState(1);
   const [activeThumb, setActiveThumb] = useState(0);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isShirtProduct = useMemo(() => {
+    const title = (product?.nameEn || '').toLowerCase();
+    return title.includes('polo') || title.includes('shirt') || product?.id === 1;
+  }, [product]);
 
   // Update selected size and reset thumbnail when navigating between products
   useEffect(() => {
     if (product) {
       setSelectedSize(product.defaultSize || (product.sizes && product.sizes[0]) || 'Standard');
       setActiveThumb(0);
+      setSelectedColorIdx(0);
       setQuantity(1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -531,41 +552,95 @@ export default function ProductDetailPage() {
         {/* Main Product Showcase */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', marginBottom: '4rem', alignItems: 'start' }}>
           
-          {/* Left: Thumbnail Column + Large Image */}
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {/* Left: Thumbnail Column (Desktop) / Horizontal Row (Mobile) + Large Image */}
+          <div style={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column-reverse' : 'row',
+            gap: '1rem',
+            alignItems: isMobile ? 'center' : 'flex-start',
+            justifyContent: 'center'
+          }}>
             
-            {/* Thumbnails (if multiple images exist) */}
-            {product.images.length > 1 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveThumb(idx)}
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '10px',
-                      border: activeThumb === idx ? '2px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-surface)',
-                      padding: '4px',
-                      cursor: 'pointer',
-                      overflow: 'hidden',
-                      transition: 'border-color 0.15s'
-                    }}
-                  >
-                    <img
-                      src={img}
-                      alt="thumbnail"
-                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                    />
-                  </button>
-                ))}
+            {/* Thumbnails / Shirt Color Variants: Horizontal on Mobile, Vertical on Laptop */}
+            {(isShirtProduct || product.images.length > 1) && (
+              <div style={{
+                display: 'flex',
+                flexDirection: isMobile ? 'row' : 'column',
+                flexWrap: isMobile ? 'wrap' : 'nowrap',
+                justifyContent: 'center',
+                gap: isMobile ? '0.6rem' : '0.75rem',
+                width: isMobile ? '100%' : 'auto'
+              }}>
+                {isShirtProduct ? (
+                  SHIRT_COLOR_VARIANTS.map((variant, idx) => (
+                    <button
+                      key={variant.name}
+                      onClick={() => {
+                        setSelectedColorIdx(idx);
+                        setActiveThumb(0);
+                      }}
+                      title={variant.name}
+                      style={{
+                        width: isMobile ? '62px' : '64px',
+                        height: isMobile ? '62px' : '64px',
+                        borderRadius: '10px',
+                        border: selectedColorIdx === idx ? '2.5px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-surface)',
+                        padding: '4px',
+                        cursor: 'pointer',
+                        overflow: 'hidden',
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'border-color 0.15s'
+                      }}
+                    >
+                      <svg viewBox="0 0 64 64" width="48" height="48" aria-label={variant.name}>
+                        <path
+                          d="M20 12 L26 16 L38 16 L44 12 L56 22 L49 32 L44 28 L44 54 L20 54 L20 28 L15 32 L8 22 Z"
+                          fill={variant.hex}
+                          stroke="#D6D3D1"
+                          strokeWidth="1.5"
+                          strokeLinejoin="round"
+                        />
+                        <path d="M26 16 L32 23 L38 16" fill="none" stroke="#E7E5E4" strokeWidth="1.8" strokeLinecap="round" />
+                        <line x1="32" y1="23" x2="32" y2="30" stroke="#E7E5E4" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                  ))
+                ) : (
+                  product.images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveThumb(idx)}
+                      style={{
+                        width: isMobile ? '62px' : '64px',
+                        height: isMobile ? '62px' : '64px',
+                        borderRadius: '10px',
+                        border: activeThumb === idx ? '2px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-surface)',
+                        padding: '4px',
+                        cursor: 'pointer',
+                        overflow: 'hidden',
+                        transition: 'border-color 0.15s'
+                      }}
+                    >
+                      <img
+                        src={img}
+                        alt="thumbnail"
+                        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      />
+                    </button>
+                  ))
+                )}
               </div>
             )}
 
             {/* Main Large Image Container */}
             <div style={{
               flex: 1,
+              width: isMobile ? '100%' : undefined,
               minWidth: '280px',
               maxWidth: '480px',
               aspectRatio: '1 / 1',
@@ -573,17 +648,54 @@ export default function ProductDetailPage() {
               border: '1.5px solid var(--border-subtle)',
               borderRadius: '16px',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '2rem',
+              padding: isMobile ? '1.25rem' : '2rem',
               position: 'relative',
               boxShadow: 'var(--card-shadow)'
             }}>
-              <img
-                src={product.images[activeThumb] || product.images[0]}
-                alt={product.nameEn}
-                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
-              />
+              {isShirtProduct ? (
+                <svg
+                  viewBox="0 0 220 220"
+                  style={{ width: '88%', height: '88%', filter: 'drop-shadow(0 10px 22px rgba(0,0,0,0.28))', transition: 'all 0.25s ease' }}
+                  aria-label={`${product.nameEn} - ${SHIRT_COLOR_VARIANTS[selectedColorIdx]?.name}`}
+                >
+                  <path
+                    d="M68 32 L90 46 L130 46 L152 32 L198 72 L174 108 L154 94 L154 192 L66 192 L66 94 L46 108 L22 72 Z"
+                    fill={SHIRT_COLOR_VARIANTS[selectedColorIdx]?.hex || '#7F1D1D'}
+                    stroke="rgba(255,255,255,0.2)"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M84 36 L110 66 L136 36" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                  <line x1="110" y1="66" x2="110" y2="96" stroke="rgba(255,255,255,0.4)" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="110" cy="76" r="2.5" fill="rgba(255,255,255,0.75)" />
+                  <circle cx="110" cy="88" r="2.5" fill="rgba(255,255,255,0.75)" />
+                </svg>
+              ) : (
+                <img
+                  src={product.images[activeThumb] || product.images[0]}
+                  alt={product.nameEn}
+                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                />
+              )}
+              {isShirtProduct && (
+                <span style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  right: '14px',
+                  padding: '0.28rem 0.7rem',
+                  borderRadius: '9999px',
+                  backgroundColor: 'var(--bg-surface-elevated)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '0.74rem',
+                  fontWeight: '800',
+                  color: 'var(--accent-amber)'
+                }}>
+                  {SHIRT_COLOR_VARIANTS[selectedColorIdx]?.name}
+                </span>
+              )}
             </div>
 
           </div>
