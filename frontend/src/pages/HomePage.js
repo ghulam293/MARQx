@@ -292,7 +292,7 @@ export default function HomePage() {
               {isRTL ? 'جودة فاخرة بأفضل الأسعار' : 'Premium Quality. Best Prices.'}
             </div>
             <div style={{ fontSize: '0.78rem', opacity: 0.92, marginTop: '2px' }}>
-              {isRTL ? 'توصيل سريع للخليج • بطاقة وعند الاستلام' : 'Fast GCC Delivery • Card & COD'}
+              {isRTL ? 'توصيل سريع • بطاقة وعند الاستلام' : 'Fast Express Delivery • Card & COD'}
             </div>
           </div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', backgroundColor: '#fff', color: '#B45309', fontWeight: '900', fontSize: '0.8rem', padding: '0.5rem 0.9rem', borderRadius: '9999px', whiteSpace: 'nowrap' }}>

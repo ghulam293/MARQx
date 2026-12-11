@@ -20,21 +20,14 @@ import { authenticate, requireRole, optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Admin Authentication Middleware (Strict JWT if provided, otherwise checks admin authorization)
-const adminAuth = (req, res, next) => {
-  if (req.headers.authorization) {
-    return authenticate(req, res, () => {
-      requireRole(['ADMIN', 'STORE_MANAGER'])(req, res, next);
-    });
-  }
-  next();
-};
+// Strict Admin Authentication Middleware: requires valid JWT + ADMIN/SUPER_ADMIN/STORE_MANAGER role
+const adminAuth = [authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER'])];
 
 // ------------------------------------------------------------------------------
-// CUSTOMER & GATEWAY ROUTES (Public / Customer Authenticated)
+// CUSTOMER & GATEWAY ROUTES (Authenticated Customer + Signed Webhook)
 // ------------------------------------------------------------------------------
-router.post('/initiate', optionalAuth, initiatePaymentController);
-router.post('/verify', optionalAuth, verifyPaymentController);
+router.post('/initiate', authenticate, initiatePaymentController);
+router.post('/verify', authenticate, verifyPaymentController);
 router.post('/webhook/:gateway', webhookController);
 
 // ------------------------------------------------------------------------------

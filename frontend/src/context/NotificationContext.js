@@ -15,7 +15,7 @@ const DEFAULT_NOTIFICATIONS = [
     id: 'notif-1',
     titleEn: 'Order Tracking & Delivery Active',
     titleAr: 'تتبع الطلبات والتوصيل متاح الآن',
-    messageEn: 'Track your packages with live courier status updates across all GCC countries.',
+    messageEn: 'Track your packages with live courier status updates.',
     messageAr: 'يمكنك الآن متابعة حالة وتوصيل شحنتك لحظة بلحظة في جميع دول الخليج.',
     time: 'Just now',
     isRead: false,

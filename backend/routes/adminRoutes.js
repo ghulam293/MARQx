@@ -20,19 +20,8 @@ import { authenticate, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Production Admin Authorization: requires valid JWT token and ADMIN or STORE_MANAGER role
-const adminAuth = (req, res, next) => {
-  // If authorization header is present, authenticate with JWT
-  if (req.headers.authorization) {
-    return authenticate(req, res, () => {
-      requireRole(['ADMIN', 'STORE_MANAGER'])(req, res, next);
-    });
-  }
-  // Allow direct call in developer mode
-  next();
-};
-
-router.use(adminAuth);
+// Strict Admin Authorization: requires valid JWT token and ADMIN, SUPER_ADMIN, or STORE_MANAGER role
+router.use(authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER']));
 
 // Metrics & Orders
 router.get('/stats', getDashboardStats);

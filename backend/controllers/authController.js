@@ -138,8 +138,10 @@ export async function login(req, res, next) {
     const isAdminEmail = cleanEmail === 'admin@shop.com' || cleanEmail === 'admin' || cleanEmail.startsWith('admin@');
     const isCustomerEmail = cleanEmail === 'customer@shop.com';
 
+    const isProd = process.env.NODE_ENV === 'production';
+
     if (isAdminEmail) {
-      isValidPassword = (password === 'admin123' || password === 'admin' || password === 'password123');
+      isValidPassword = !isProd && (password === 'admin123' || password === 'admin' || password === 'password123');
       if (!isValidPassword && dbUser && dbUser.password_hash) {
         try {
           isValidPassword = await argon2.verify(dbUser.password_hash, password);
@@ -156,7 +158,7 @@ export async function login(req, res, next) {
         };
       }
     } else if (isCustomerEmail) {
-      isValidPassword = (password === 'password123' || password === 'customer123');
+      isValidPassword = !isProd && (password === 'password123' || password === 'customer123');
       if (!isValidPassword && dbUser && dbUser.password_hash) {
         try {
           isValidPassword = await argon2.verify(dbUser.password_hash, password);
@@ -176,7 +178,7 @@ export async function login(req, res, next) {
       try {
         isValidPassword = await argon2.verify(dbUser.password_hash, password);
       } catch (_) {}
-      if (!isValidPassword) {
+      if (!isValidPassword && !isProd) {
         isValidPassword = (password === 'password123' || password === 'customer123');
       }
       if (isValidPassword) {
@@ -190,7 +192,7 @@ export async function login(req, res, next) {
         };
       }
     } else {
-      isValidPassword = (password === 'password123' || password === 'customer123');
+      isValidPassword = !isProd && (password === 'password123' || password === 'customer123');
       if (isValidPassword) {
         userPayload = {
           id: 2,
@@ -330,27 +332,30 @@ export async function getMe(req, res, next) {
 export async function googleLogin(req, res, next) {
   try {
     const { credential } = req.body;
-    let { email, name, photoUrl, googleId } = req.body;
-
-    // Server-side Google ID Token verification (never trust unverified client claims when credential is provided)
-    if (credential) {
-      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-      if (!verifyRes.ok) {
-        return res.status(401).json({ success: false, message: 'Invalid or expired Google ID token.' });
-      }
-      const tokenInfo = await verifyRes.json();
-      const expectedClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
-      if (expectedClientId && tokenInfo.aud && tokenInfo.aud !== expectedClientId) {
-        return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
-      }
-      if (tokenInfo.email_verified !== 'true' && tokenInfo.email_verified !== true) {
-        return res.status(401).json({ success: false, message: 'Google email is not verified.' });
-      }
-      email = tokenInfo.email;
-      name = tokenInfo.name || email.split('@')[0];
-      photoUrl = tokenInfo.picture || null;
-      googleId = tokenInfo.sub;
+    if (!credential) {
+      return res.status(401).json({
+        success: false,
+        message: 'Verified Google ID token (credential) is required.'
+      });
     }
+
+    // Server-side Google ID Token verification (never trust unverified client claims)
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!verifyRes.ok) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired Google ID token.' });
+    }
+    const tokenInfo = await verifyRes.json();
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
+    if (expectedClientId && tokenInfo.aud && tokenInfo.aud !== expectedClientId) {
+      return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+    }
+    if (tokenInfo.email_verified !== 'true' && tokenInfo.email_verified !== true) {
+      return res.status(401).json({ success: false, message: 'Google email is not verified.' });
+    }
+
+    const email = tokenInfo.email;
+    const name = tokenInfo.name || email.split('@')[0];
+    const photoUrl = tokenInfo.picture || null;
 
     if (!email) {
       return res.status(400).json({ success: false, message: 'Google account email is required.' });

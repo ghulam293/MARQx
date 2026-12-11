@@ -691,7 +691,7 @@ export default function PaymentManagementSection({ onNavigateToOrder }) {
             marginBottom: '1.5rem'
           }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#111827', margin: '0 0 1rem' }}>
-              Active Gateway Channels (GCC — SAR Settlement)
+              Active Gateway Channels (SAR Settlement)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
               {accounts.map(acc => (
