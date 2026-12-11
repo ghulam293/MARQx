@@ -573,44 +573,18 @@ export default function HomePage() {
                           {[...Array(5)].map((_, i) => (
                             <Star key={i} size={11} fill="var(--accent-amber)" color="var(--accent-amber)" />
                           ))}
-                          <span style={{ fontSize: '0.72rem', fontWeight: '800', color: 'var(--text-primary)', marginInlineStart: '3px' }}>
-                            2,420
+                          <span style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginInlineStart: '4px' }}>
+                            (5.0)
                           </span>
                         </div>
-                        <span style={{ fontSize: '0.66rem', color: 'var(--accent-sage)', fontWeight: '800', backgroundColor: 'var(--accent-sage-subtle)', padding: '1px 5px', borderRadius: '4px' }}>
-                          {isRTL ? 'ممتاز' : 'Good'}
-                        </span>
-                      </div>
-
-                      {/* Orange Discount Savings Tag with Timer (Temu Style) */}
-                      <div style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.25rem',
-                        backgroundColor: 'var(--accent-amber-subtle)',
-                        border: '1px solid rgba(217, 119, 6, 0.25)',
-                        color: 'var(--accent-amber)',
-                        fontSize: '0.66rem',
-                        fontWeight: '800',
-                        padding: '2px 5px',
-                        borderRadius: '4px',
-                        marginBottom: '0.35rem'
-                      }}>
-                        <Clock size={10} />
-                        <span>{isRTL ? 'وفر إضافي OMR 1.500' : 'Saved extra 11:59:53'}</span>
                       </div>
                     </div>
 
-                    {/* Price, Sold Count & Circular Cart Button (Temu Style) */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.45rem', marginTop: '0.25rem' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="product-card-price" style={{ fontSize: '0.98rem', fontWeight: '900', color: 'var(--accent-amber)', lineHeight: '1.2' }}>
-                          {formatGccPrice(prod.price, countryCode)}
-                        </span>
-                        <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: '600' }}>
-                          45.4K+ {isRTL ? 'تم البيع' : 'sold'}
-                        </span>
-                      </div>
+                    {/* Price & Luxury Circular Cart Button */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.5rem', marginTop: '0.35rem' }}>
+                      <span className="product-card-price" style={{ fontSize: '1.02rem', fontWeight: '900', color: 'var(--accent-amber)', lineHeight: '1.2', letterSpacing: '0.01em' }}>
+                        {formatGccPrice(prod.price, countryCode)}
+                      </span>
 
                       {/* Add to Cart Circular Button with Icon */}
                       <button
