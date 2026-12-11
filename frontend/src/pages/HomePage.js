@@ -286,17 +286,17 @@ export default function HomePage() {
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.72rem', fontWeight: '900', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.95 }}>
               <Flame size={14} />
-              <span>{isRTL ? 'عروض MARQX' : 'MARQX Deals'}</span>
+              <span>{isRTL ? 'عروض MARQX الحصرية' : 'MARQX EXCLUSIVE OFFERS'}</span>
             </div>
             <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.45rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
-              {isRTL ? 'جودة فاخرة بأفضل الأسعار' : 'Premium Quality. Best Prices.'}
+              {isRTL ? 'جودة فاخرة. أسعار حصرية.' : 'Premium Quality. Exclusive Prices.'}
             </div>
             <div style={{ fontSize: '0.78rem', opacity: 0.92, marginTop: '2px' }}>
-              {isRTL ? 'توصيل سريع • بطاقة وعند الاستلام' : 'Fast Express Delivery • Card & COD'}
+              {isRTL ? 'اكتشف منتجات استثنائية وعروض تسوق حصرية.' : 'Discover exceptional products and exclusive shopping offers.'}
             </div>
           </div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', backgroundColor: '#fff', color: '#B45309', fontWeight: '900', fontSize: '0.8rem', padding: '0.5rem 0.9rem', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
-            <span>{isRTL ? 'تسوق الآن' : 'Shop Now'}</span>
+            <span>{isRTL ? 'استكشف العروض' : 'Explore Offers'}</span>
             <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
           </span>
         </Link>
