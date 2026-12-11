@@ -265,7 +265,7 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════
           VIEW SWITCHER & STATUS BAR
          ══════════════════════════════════════════════════════════════════ */}
-      {/* Marketplace hero: promo banner + circular category icons (Daraz / Temu style) */}
+      {/* Marketplace hero: classical luxury MARQX banner + category icons */}
       <div style={{ maxWidth: '1360px', margin: '0.75rem auto 0', padding: '0 0.85rem' }}>
         <Link
           to="/uniforms"
@@ -273,29 +273,60 @@ export default function HomePage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.75rem',
+            flexWrap: 'wrap',
+            gap: '0.85rem',
             textDecoration: 'none',
-            background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
-            color: '#fff',
-            borderRadius: '14px',
-            padding: '0.95rem 1.15rem',
-            marginBottom: '0.85rem',
-            boxShadow: '0 4px 14px rgba(217, 119, 6, 0.3)'
+            background: 'linear-gradient(135deg, #1C1917 0%, #292524 62%, #451A03 100%)',
+            color: '#F5F5F4',
+            border: '1.5px solid rgba(217, 119, 6, 0.55)',
+            borderRadius: '16px',
+            padding: '1.15rem 1.25rem',
+            marginBottom: '0.95rem',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.22)'
           }}
         >
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.72rem', fontWeight: '900', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.95 }}>
-              <Flame size={14} />
+          <div style={{ flex: '1 1 240px' }}>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              fontSize: '0.68rem',
+              fontWeight: '800',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: '#F59E0B',
+              whiteSpace: 'nowrap'
+            }}>
+              <Flame size={13} color="#F59E0B" />
               <span>{isRTL ? 'عروض MARQX الحصرية' : 'MARQX EXCLUSIVE OFFERS'}</span>
             </div>
-            <div style={{ fontSize: 'clamp(1.05rem, 3vw, 1.45rem)', fontWeight: '900', lineHeight: 1.2, marginTop: '2px' }}>
+            <div style={{
+              fontFamily: "Georgia, 'Times New Roman', serif",
+              fontSize: 'clamp(1.15rem, 3.2vw, 1.55rem)',
+              fontWeight: '800',
+              lineHeight: 1.22,
+              marginTop: '4px',
+              color: '#FAF8F5'
+            }}>
               {isRTL ? 'جودة فاخرة. أسعار حصرية.' : 'Premium Quality. Exclusive Prices.'}
             </div>
-            <div style={{ fontSize: '0.78rem', opacity: 0.92, marginTop: '2px' }}>
+            <div style={{ fontSize: '0.8rem', color: '#D6D3D1', marginTop: '4px', lineHeight: 1.45 }}>
               {isRTL ? 'اكتشف منتجات استثنائية وعروض تسوق حصرية.' : 'Discover exceptional products and exclusive shopping offers.'}
             </div>
           </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', backgroundColor: '#fff', color: '#B45309', fontWeight: '900', fontSize: '0.8rem', padding: '0.5rem 0.9rem', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+          <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.35rem',
+            backgroundColor: '#D97706',
+            color: '#1C1B1A',
+            fontWeight: '900',
+            fontSize: '0.8rem',
+            padding: '0.55rem 1.05rem',
+            borderRadius: '9999px',
+            whiteSpace: 'nowrap',
+            boxShadow: '0 3px 10px rgba(217, 119, 6, 0.35)'
+          }}>
             <span>{isRTL ? 'استكشف العروض' : 'Explore Offers'}</span>
             <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
           </span>
