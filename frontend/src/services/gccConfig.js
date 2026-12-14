@@ -52,57 +52,6 @@ export const GCC_COUNTRIES = [
     cityPlaceholderAr: 'دبي، أبوظبي، الشارقة...',
     timezone: 'Asia/Dubai',
     paymentMethods: ['Visa', 'Mastercard', 'Apple Pay', 'COD']
-  },
-  {
-    code: 'QA',
-    nameEn: 'Qatar',
-    nameAr: 'دولة قطر',
-    currency: 'QAR',
-    decimals: 2,
-    rateFromOMR: 9.46,
-    vatRate: 0.00,
-    shippingFeeOMR: 2.500,
-    freeShippingThresholdOMR: 30.000,
-    phoneCode: '+974',
-    phonePlaceholder: '+974 XXXX XXXX',
-    cityPlaceholderEn: 'Doha, Al Wakrah, Al Khor...',
-    cityPlaceholderAr: 'الدوحة، الوكرة، الخور...',
-    timezone: 'Asia/Qatar',
-    paymentMethods: ['NAPS', 'Visa', 'Mastercard', 'COD']
-  },
-  {
-    code: 'BH',
-    nameEn: 'Bahrain',
-    nameAr: 'مملكة البحرين',
-    currency: 'BHD',
-    decimals: 3,
-    rateFromOMR: 0.98,
-    vatRate: 0.10,
-    shippingFeeOMR: 2.200,
-    freeShippingThresholdOMR: 30.000,
-    phoneCode: '+973',
-    phonePlaceholder: '+973 XXXX XXXX',
-    cityPlaceholderEn: 'Manama, Riffa, Muharraq...',
-    cityPlaceholderAr: 'المنامة، الرفاع، المحرق...',
-    timezone: 'Asia/Bahrain',
-    paymentMethods: ['Benefit', 'BenefitPay', 'Visa', 'Mastercard', 'COD']
-  },
-  {
-    code: 'KW',
-    nameEn: 'Kuwait',
-    nameAr: 'دولة الكويت',
-    currency: 'KWD',
-    decimals: 3,
-    rateFromOMR: 0.80,
-    vatRate: 0.00,
-    shippingFeeOMR: 2.500,
-    freeShippingThresholdOMR: 30.000,
-    phoneCode: '+965',
-    phonePlaceholder: '+965 XXXX XXXX',
-    cityPlaceholderEn: 'Kuwait City, Hawalli, Salmiya...',
-    cityPlaceholderAr: 'مدينة الكويت، حولي، السالمية...',
-    timezone: 'Asia/Kuwait',
-    paymentMethods: ['KNET', 'Visa', 'Mastercard', 'COD']
   }
 ];
 
