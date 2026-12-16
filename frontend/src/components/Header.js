@@ -179,7 +179,7 @@ export default function Header() {
                 alignItems: 'flex-start',
                 gap: '2px'
               }}>
-                <span>MΛRQ</span>
+                <span>MARQX</span>
                 <sup style={{ fontSize: isMobile ? '0.45rem' : '0.58rem', fontWeight: '700', marginTop: '2px', letterSpacing: 0 }}>®</sup>
               </span>
               <span style={{
