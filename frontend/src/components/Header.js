@@ -169,19 +169,19 @@ export default function Header() {
               />
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-              <img
-                src="/marq-wordmark.png"
-                alt="MARQ"
-                style={{
-                  height: isMobile ? '22px' : '30px',
-                  width: 'auto',
-                  objectFit: 'contain',
-                  display: 'block',
-                  backgroundColor: '#000000',
-                  borderRadius: '4px',
-                  padding: '1px 4px'
-                }}
-              />
+              <span style={{
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontSize: isMobile ? '1.12rem' : '1.65rem',
+                fontWeight: '800',
+                color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
+                letterSpacing: isMobile ? '0.12em' : '0.18em',
+                display: 'inline-flex',
+                alignItems: 'flex-start',
+                gap: '2px'
+              }}>
+                <span>MΛRQ</span>
+                <sup style={{ fontSize: isMobile ? '0.45rem' : '0.58rem', fontWeight: '700', marginTop: '2px', letterSpacing: 0 }}>®</sup>
+              </span>
               <span style={{
                 fontSize: isMobile ? '0.42rem' : '0.56rem',
                 fontWeight: '800',
