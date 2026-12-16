@@ -150,8 +150,8 @@ export default function Header() {
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.75rem' }}>
             <span style={{
-              width: isMobile ? '34px' : '48px',
-              height: isMobile ? '34px' : '48px',
+              width: isMobile ? '30px' : '48px',
+              height: isMobile ? '30px' : '48px',
               borderRadius: '50%',
               overflow: 'hidden',
               backgroundColor: '#000000',
@@ -171,22 +171,22 @@ export default function Header() {
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: isMobile ? '1.12rem' : '1.65rem',
+                fontSize: isMobile ? '0.96rem' : '1.65rem',
                 fontWeight: '800',
                 color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
-                letterSpacing: isMobile ? '0.12em' : '0.18em',
+                letterSpacing: isMobile ? '0.07em' : '0.18em',
                 display: 'inline-flex',
                 alignItems: 'flex-start',
-                gap: '2px'
+                gap: '1px'
               }}>
                 <span>MARQX</span>
-                <sup style={{ fontSize: isMobile ? '0.45rem' : '0.58rem', fontWeight: '700', marginTop: '2px', letterSpacing: 0 }}>®</sup>
+                <sup style={{ fontSize: isMobile ? '0.42rem' : '0.58rem', fontWeight: '700', marginTop: '2px', letterSpacing: 0 }}>®</sup>
               </span>
               <span style={{
-                fontSize: isMobile ? '0.42rem' : '0.56rem',
+                fontSize: isMobile ? '0.38rem' : '0.56rem',
                 fontWeight: '800',
                 color: 'var(--accent-amber)',
-                letterSpacing: isMobile ? '0.14em' : '0.24em',
+                letterSpacing: isMobile ? '0.1em' : '0.24em',
                 marginTop: '2px',
                 textTransform: 'uppercase'
               }}>
@@ -935,13 +935,18 @@ export default function Header() {
             ) : (
               <Link
                 to="/login"
+                title={isRTL ? 'تسجيل الدخول' : 'Login'}
+                aria-label={isRTL ? 'تسجيل الدخول' : 'Login'}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.4rem',
+                  justifyContent: 'center',
+                  gap: isMobile ? '0' : '0.4rem',
                   backgroundColor: 'var(--accent-amber)',
                   color: '#1C1B1A',
-                  padding: '0.45rem 0.95rem',
+                  padding: isMobile ? '0' : '0.45rem 0.95rem',
+                  width: isMobile ? '30px' : undefined,
+                  height: isMobile ? '30px' : undefined,
                   borderRadius: '9999px',
                   fontWeight: '800',
                   fontSize: '0.82rem',
@@ -952,7 +957,7 @@ export default function Header() {
                 }}
               >
                 <User size={15} />
-                <span>{isRTL ? 'تسجيل الدخول' : 'Login'}</span>
+                {!isMobile && <span>{isRTL ? 'تسجيل الدخول' : 'Login'}</span>}
               </Link>
             )}
 
