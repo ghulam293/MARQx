@@ -373,11 +373,11 @@ export default function Header() {
           </select>
           
           {/* Search Input Pill */}
-          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative', maxWidth: '130px' }}>
+          <form onSubmit={handleSearchSubmit} className="search-box-pill hide-mobile" style={{ position: 'relative', width: '140px', maxWidth: '140px', overflow: 'hidden', flexShrink: 0 }}>
             <button
               type="submit"
               title="Search"
-              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', flexShrink: 0 }}
             >
               <Search size={15} className="search-icon-inside" style={{ color: 'var(--text-muted)' }} />
             </button>
@@ -387,6 +387,7 @@ export default function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input-pill"
+              style={{ width: '100%', minWidth: 0 }}
             />
           </form>
 
