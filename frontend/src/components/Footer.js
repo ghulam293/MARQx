@@ -100,7 +100,7 @@ export default function Footer() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Mail size={16} style={{ color: '#ffd700', flexShrink: 0 }} />
-                <span>support@shop.com</span>
+                <span>support@marqx.co</span>
               </div>
             </div>
           </div>
