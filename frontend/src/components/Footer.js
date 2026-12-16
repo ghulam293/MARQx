@@ -15,7 +15,6 @@ export default function Footer() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
               <span style={{ fontSize: '1.4rem', fontWeight: '900', color: '#ffd700', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <ShoppingCart size={22} color="#ffd700" />
                 {isRTL ? 'ماركس' : 'MARQX'}
               </span>
             </div>
@@ -119,7 +118,7 @@ export default function Footer() {
           fontSize: '0.78rem',
           color: '#6b7280'
         }}>
-          <p>© {new Date().getFullYear()} MARQX. All Rights Reserved.</p>
+          <p>© MARQX. All Rights Reserved.</p>
           <p style={{ color: '#ffd700' }}>{isRTL ? 'دفع بالبطاقة البنكية • نقداً عند الاستلام' : 'Debit Card • Cash on Delivery'}</p>
         </div>
       </div>
