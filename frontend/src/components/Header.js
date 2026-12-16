@@ -150,33 +150,33 @@ export default function Header() {
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.75rem' }}>
             <span style={{
-              width: isMobile ? '30px' : '48px',
-              height: isMobile ? '30px' : '48px',
+              width: isMobile ? '34px' : '48px',
+              height: isMobile ? '34px' : '48px',
               borderRadius: '50%',
               overflow: 'hidden',
-              backgroundColor: isWarmDark ? '#141312' : '#26221E',
+              backgroundColor: '#000000',
               border: '2px solid var(--accent-amber)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 3px 12px rgba(217, 119, 6, 0.25)'
+              boxShadow: '0 3px 12px rgba(217, 119, 6, 0.35)'
             }}>
               <img
                 src="/marq-logo.jpg"
                 alt="MARQ"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 10%', transform: 'scale(1.6)' }}
+                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center 15%', transform: 'scale(1.18)' }}
               />
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
               <span style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: isMobile ? '1.02rem' : '1.6rem',
+                fontSize: isMobile ? '1.05rem' : '1.6rem',
                 fontWeight: '800',
                 color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
-                letterSpacing: isMobile ? '0.09em' : '0.18em'
+                letterSpacing: isMobile ? '0.1em' : '0.18em'
               }}>
-                MARQX
+                MARQ
               </span>
               <span style={{
                 fontSize: isMobile ? '0.44rem' : '0.6rem',
