@@ -297,21 +297,19 @@ export default function HomePage() {
 
       {/* Marketplace hero: classical luxury MARQX banner + category icons */}
       <div style={{ maxWidth: '1360px', margin: '0.75rem auto 0', padding: '0 0.85rem' }}>
-        <Link
-          to="/uniforms"
+        <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '0.85rem',
-            textDecoration: 'none',
             background: 'linear-gradient(135deg, #1C1917 0%, #292524 62%, #451A03 100%)',
             color: '#F5F5F4',
             border: '1.5px solid rgba(217, 119, 6, 0.55)',
             borderRadius: '16px',
-            padding: '1.15rem 1.25rem',
-            marginBottom: '0.95rem',
+            padding: '1.1rem 1.25rem',
+            marginBottom: '0.85rem',
             boxShadow: '0 8px 24px rgba(0, 0, 0, 0.22)'
           }}
         >
@@ -328,7 +326,7 @@ export default function HomePage() {
               whiteSpace: 'nowrap'
             }}>
               <Flame size={13} color="#F59E0B" />
-              <span>{isRTL ? 'عروض MARQX الحصرية' : 'MARQX EXCLUSIVE OFFERS'}</span>
+              <span>{isRTL ? 'MARQX المتجر الذكي' : 'MARQX SMART E-STORE'}</span>
             </div>
             <div style={{
               fontFamily: "Georgia, 'Times New Roman', serif",
@@ -338,29 +336,85 @@ export default function HomePage() {
               marginTop: '4px',
               color: '#FAF8F5'
             }}>
-              {isRTL ? 'جودة فاخرة. أسعار حصرية.' : 'Premium Quality. Exclusive Prices.'}
+              {isRTL ? 'اكتشف المزيد. تسوق بذكاء.' : 'Discover More. Shop Smarter.'}
             </div>
             <div style={{ fontSize: '0.8rem', color: '#D6D3D1', marginTop: '4px', lineHeight: 1.45 }}>
-              {isRTL ? 'اكتشف منتجات استثنائية وعروض تسوق حصرية.' : 'Discover exceptional products and exclusive shopping offers.'}
+              {isRTL ? 'استكشف آلاف المنتجات عبر فئاتك المفضلة.' : 'Explore thousands of products across your favourite categories.'}
             </div>
           </div>
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            backgroundColor: '#D97706',
-            color: '#1C1B1A',
-            fontWeight: '900',
-            fontSize: '0.8rem',
-            padding: '0.55rem 1.05rem',
-            borderRadius: '9999px',
-            whiteSpace: 'nowrap',
-            boxShadow: '0 3px 10px rgba(217, 119, 6, 0.35)'
-          }}>
-            <span>{isRTL ? 'استكشف العروض' : 'Explore Offers'}</span>
-            <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
-          </span>
-        </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+            <Link
+              to="/uniforms"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                backgroundColor: '#D97706',
+                color: '#1C1B1A',
+                fontWeight: '900',
+                fontSize: '0.8rem',
+                padding: '0.55rem 1.05rem',
+                borderRadius: '9999px',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 3px 10px rgba(217, 119, 6, 0.35)'
+              }}
+            >
+              <span>{isRTL ? 'تسوق الآن' : 'Shop Now'}</span>
+              <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+            </Link>
+            <Link
+              to="/deals"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(217, 119, 6, 0.5)',
+                color: '#F59E0B',
+                fontWeight: '800',
+                fontSize: '0.8rem',
+                padding: '0.52rem 0.95rem',
+                borderRadius: '9999px',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <span>{isRTL ? 'استكشف العروض' : 'Explore Deals'}</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Compact Shopping Trust Section */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+          gap: '0.5rem',
+          marginBottom: '0.95rem'
+        }}>
+          {[
+            { labelEn: 'Secure Checkout', labelAr: 'دفع آمن' },
+            { labelEn: 'Easy Shopping', labelAr: 'تسوق سهل' },
+            { labelEn: 'Customer Support', labelAr: 'دعم العملاء' },
+            { labelEn: 'Fast Delivery', labelAr: 'توصيل سريع' }
+          ].map((item) => (
+            <div
+              key={item.labelEn}
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '10px',
+                padding: '0.45rem 0.65rem',
+                fontSize: '0.73rem',
+                fontWeight: '700',
+                color: 'var(--text-secondary)',
+                textAlign: 'center'
+              }}
+            >
+              {isRTL ? item.labelAr : item.labelEn}
+            </div>
+          ))}
+        </div>
 
         <div style={{ display: 'flex', gap: '0.85rem', overflowX: 'auto', paddingBottom: '0.5rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
           {storeCategories.map((c) => {

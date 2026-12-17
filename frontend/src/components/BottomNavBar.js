@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Grid, ShoppingBag, ShoppingCart, User, Truck } from 'lucide-react';
+import { Home, Grid, ShoppingBag, ShoppingCart, User, Tag } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useCart } from '../context/CartContext.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -39,11 +39,11 @@ export default function BottomNavBar() {
       icon: ShoppingBag
     },
     {
-      id: 'track',
-      labelEn: 'Track',
-      labelAr: 'التتبع',
-      path: '/track-order',
-      icon: Truck
+      id: 'deals',
+      labelEn: 'Deals',
+      labelAr: 'العروض',
+      path: '/deals',
+      icon: Tag
     },
     {
       id: 'cart',
