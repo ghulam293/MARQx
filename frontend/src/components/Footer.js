@@ -13,10 +13,20 @@ export default function Footer() {
           
           {/* Col 1: Only Shop Name */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <span style={{ fontSize: '1.4rem', fontWeight: '900', color: '#ffd700', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                {isRTL ? 'ماركس' : 'MARQX'}
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+              <img
+                src="/marq-logo.jpg"
+                alt="MARQX® Official Logo"
+                style={{
+                  width: '92px',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: '10px',
+                  border: '1px solid rgba(217, 119, 6, 0.45)',
+                  backgroundColor: '#000000',
+                  display: 'block'
+                }}
+              />
             </div>
             <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.65', marginBottom: '1.25rem' }}>
               {isRTL
