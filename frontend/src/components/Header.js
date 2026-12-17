@@ -179,7 +179,7 @@ export default function Header() {
                 src="/marq-wordmark.png"
                 alt="MARQX®"
                 style={{
-                  height: isMobile ? '22px' : '30px',
+                  height: 'clamp(25px, 4vw, 34px)',
                   width: 'auto',
                   objectFit: 'contain',
                   display: 'block',
@@ -187,10 +187,10 @@ export default function Header() {
                 }}
               />
               <span style={{
-                fontSize: isMobile ? '0.44rem' : '0.58rem',
+                fontSize: 'clamp(10px, 1.4vw, 12px)',
                 fontWeight: '800',
-                color: '#D9A441',
-                letterSpacing: isMobile ? '0.14em' : '0.22em',
+                color: '#D6A044',
+                letterSpacing: isMobile ? '0.12em' : '0.18em',
                 marginTop: '3px',
                 textTransform: 'uppercase'
               }}>
