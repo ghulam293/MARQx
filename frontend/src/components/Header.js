@@ -20,7 +20,12 @@ import {
   ArrowRight,
   Info,
   Calendar,
-  Tag
+  Tag,
+  Home,
+  ShoppingBag,
+  Grid,
+  Heart,
+  ChevronRight
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -1185,126 +1190,276 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation with Track Order & All Departments */}
-      {mobileMenuOpen && (
-        <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
-          <div
-            className="mobile-drawer"
+      {/* Premium Slide-In MARQX MENU Drawer */}
+      {mobileMenuOpen && createPortal(
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+            zIndex: 999990,
+            display: 'flex',
+            justifyContent: isRTL ? 'flex-end' : 'flex-start'
+          }}
+        >
+          <aside
             onClick={(e) => e.stopPropagation()}
-            style={{ direction: isRTL ? 'rtl' : 'ltr' }}
+            style={{
+              width: '85%',
+              maxWidth: '360px',
+              height: '100dvh',
+              backgroundColor: '#161514',
+              color: '#F5F5F4',
+              borderRight: isRTL ? 'none' : '1px solid rgba(217, 119, 6, 0.25)',
+              borderLeft: isRTL ? '1px solid rgba(217, 119, 6, 0.25)' : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              direction: isRTL ? 'rtl' : 'ltr',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.65)',
+              overflow: 'hidden'
+            }}
           >
-            <div className="mobile-drawer-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ fontSize: '1.35rem', fontWeight: '900', color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <ShoppingCart size={22} color="var(--accent-amber)" />
-                  <span style={{ color: 'var(--text-primary)' }}>{isRTL ? 'المتجر' : 'Shop'}</span>
+            {/* 1. Compact Drawer Header */}
+            <div style={{
+              padding: '0.9rem 1rem',
+              borderBottom: '1px solid rgba(255,255,255,0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexShrink: 0
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <span style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  backgroundColor: '#000',
+                  border: '1.5px solid #D97706',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}>
+                  <img src="/marq-logo.jpg" alt="MARQX" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                </span>
+                <span style={{ fontSize: '0.88rem', fontWeight: '900', letterSpacing: '0.12em', color: '#F59E0B' }}>
+                  {isRTL ? 'قائمة MARQX' : 'MARQX MENU'}
                 </span>
               </div>
-              <button onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--text-primary)', background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={22} />
-              </button>
-            </div>
-
-            {/* Mobile Eye Comfort Theme Toggle Bar */}
-            <div style={{ padding: '0.65rem 1rem', borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
               <button
-                onClick={toggleTheme}
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
                 style={{
-                  width: '100%',
-                  padding: '0.6rem 0.85rem',
-                  borderRadius: '16px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-base)',
-                  color: isWarmDark ? '#D97706' : '#292524',
-                  fontWeight: '700',
-                  fontSize: '0.85rem',
-                  display: 'flex',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  backgroundColor: 'rgba(255,255,255,0.05)',
+                  color: '#F5F5F4',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
+                  justifyContent: 'center',
                   cursor: 'pointer'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span>{isWarmDark ? '🌙' : '📜'}</span>
-                  <span>{isRTL ? 'وضع راحة العين (Zero Glare):' : 'Eye Comfort Mode:'}</span>
-                </div>
-                <span style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>
-                  {isWarmDark ? (isRTL ? 'الداكن الدافئ' : 'Warm Dark') : (isRTL ? 'الورق الناعم' : 'Soft Paper')}
-                </span>
+                <X size={18} />
               </button>
             </div>
 
-            {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} style={{ padding: '0.85rem 1rem', borderBottom: '1px solid var(--border-subtle)' }}>
+            {/* 2. Compact Search Bar */}
+            <form
+              onSubmit={(e) => {
+                handleSearchSubmit(e);
+                setMobileMenuOpen(false);
+              }}
+              style={{ padding: '0.75rem 1rem', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}
+            >
               <div style={{ position: 'relative' }}>
-                <Search size={16} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                <Search size={15} style={{ position: 'absolute', [isRTL ? 'right' : 'left']: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#A8A29E' }} />
                 <input
                   type="text"
-                  placeholder={t('searchPlaceholder')}
+                  placeholder={isRTL ? 'ابحث عن المنتجات والفئات...' : 'Search products and categories...'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: isRTL ? '0.6rem 2.25rem 0.6rem 0.75rem' : '0.6rem 0.75rem 0.6rem 2.25rem',
-                    border: '1.5px solid var(--border-subtle)',
-                    borderRadius: '8px',
-                    fontSize: '0.85rem',
-                    backgroundColor: 'var(--bg-input)',
-                    color: 'var(--text-primary)',
+                    boxSizing: 'border-box',
+                    padding: isRTL ? '0.55rem 2.2rem 0.55rem 0.75rem' : '0.55rem 0.75rem 0.55rem 2.2rem',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    backgroundColor: '#23211F',
+                    color: '#F5F5F4',
+                    fontSize: '0.82rem',
                     outline: 'none'
                   }}
                 />
               </div>
             </form>
 
-            <div className="mobile-drawer-links" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-              <Link to="/" className={`mobile-nav-link ${isActive('/') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-                🏠 {t('home')} (All Categories)
-              </Link>
-              <Link to="/uniforms" className={`mobile-nav-link ${isActive('/uniforms') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-                🛍️ {isRTL ? 'المتجر والمنتجات' : 'Shop All Products'}
-              </Link>
-              <Link to="/deals" className={`mobile-nav-link ${isActive('/deals') ? 'active' : ''}`} style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>
-                🏷️ {isRTL ? 'العروض والخصومات' : 'Deals & Offers'}
-              </Link>
-              {isAuthenticated && (
-                <>
-                  <Link to="/track-order" className={`mobile-nav-link ${isActive('/track-order') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-                    🚚 {isRTL ? 'تتبع الطلب المباشر' : 'Track Order Live'}
-                  </Link>
-                  <Link to="/my-orders" className={`mobile-nav-link ${isActive('/my-orders') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-                    📦 {t('myOrders')}
-                  </Link>
-                </>
-              )}
-              {isAdmin && (
-                <Link to="/admin" className="mobile-nav-link" style={{ color: 'var(--accent-amber)', fontWeight: '700' }}>
-                  🛡️ {isRTL ? 'لوحة التحكم للمسؤول' : 'Admin Dashboard'}
-                </Link>
-              )}
-
-              <div style={{ padding: '0.75rem 1rem 0.4rem', fontSize: '0.76rem', fontWeight: '800', color: 'var(--accent-amber)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                {isRTL ? 'فئات المنتجات:' : 'Product Categories:'}
+            {/* 3. Independently Scrollable Body */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '0.65rem 0.75rem 1.25rem' }}>
+              {/* Quick Navigation */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '1rem' }}>
+                {[
+                  { to: '/', icon: Home, label: isRTL ? 'الرئيسية' : 'Home', active: isActive('/') },
+                  { to: '/uniforms', icon: ShoppingBag, label: isRTL ? 'جميع المنتجات' : 'Shop All Products', active: isActive('/uniforms') },
+                  { to: '/deals', icon: Tag, label: isRTL ? 'العروض والخصومات' : 'Deals & Offers', active: isActive('/deals') },
+                  { to: '/#categories', icon: Grid, label: isRTL ? 'جميع الفئات' : 'All Categories', active: false },
+                  { to: '/track-order', icon: Truck, label: isRTL ? 'تتبع الطلب' : 'Track Order', active: isActive('/track-order') },
+                  { to: '/uniforms?wishlist=1', icon: Heart, label: isRTL ? 'المفضلة' : 'Wishlist', active: false },
+                  { to: isAdmin ? '/admin' : (isAuthenticated ? '/my-orders' : '/login'), icon: User, label: isAdmin ? (isRTL ? 'لوحة التحكم' : 'Admin Dashboard') : (isRTL ? 'حسابي' : 'My Account'), active: isActive('/my-orders') || isActive('/admin') }
+                ].map((nav) => {
+                  const Icon = nav.icon;
+                  return (
+                    <Link
+                      key={nav.to + nav.label}
+                      to={nav.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '0.62rem 0.75rem',
+                        borderRadius: '10px',
+                        textDecoration: 'none',
+                        backgroundColor: nav.active ? 'rgba(217, 119, 6, 0.16)' : 'transparent',
+                        border: nav.active ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid transparent',
+                        color: nav.active ? '#F59E0B' : '#F5F5F4',
+                        fontSize: '0.86rem',
+                        fontWeight: nav.active ? '800' : '600'
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                        <Icon size={17} color={nav.active ? '#F59E0B' : '#D6D3D1'} />
+                        <span>{nav.label}</span>
+                      </span>
+                      <ChevronRight size={15} color="#78716C" style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+                    </Link>
+                  );
+                })}
               </div>
 
-              {allCategoryPoints.map((item) => (
-                <Link key={item.id} to={item.link} className="mobile-nav-link" style={{ paddingInlineStart: '1.35rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-primary)', fontWeight: '600' }}>
-                  <span style={{ color: 'var(--text-primary)' }}>{item.icon} {isRTL ? item.nameAr : item.nameEn}</span>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--accent-amber)', fontWeight: '700' }}>{item.badge}</span>
-                </Link>
-              ))}
+              {/* SHOP BY CATEGORY */}
+              <div style={{
+                padding: '0.5rem 0.65rem 0.4rem',
+                fontSize: '0.7rem',
+                fontWeight: '800',
+                color: '#F59E0B',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                borderTop: '1px solid rgba(255,255,255,0.08)'
+              }}>
+                {isRTL ? 'تسوق حسب الفئة' : 'SHOP BY CATEGORY'}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', marginBottom: '1rem' }}>
+                {allCategoryPoints.map((item) => (
+                  <Link
+                    key={item.id}
+                    to={item.link}
+                    onClick={() => setMobileMenuOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.52rem 0.75rem',
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                      color: '#E7E5E4',
+                      fontSize: '0.82rem',
+                      fontWeight: '500'
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
+                      <span style={{ fontSize: '0.95rem', flexShrink: 0 }}>{item.icon}</span>
+                      <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {isRTL ? item.nameAr : item.nameEn}
+                      </span>
+                    </span>
+                    <ChevronRight size={14} color="#78716C" style={{ flexShrink: 0, transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+                  </Link>
+                ))}
+              </div>
+
+              {/* Compact Settings Section */}
+              <div style={{
+                padding: '0.6rem 0.65rem 0.35rem',
+                fontSize: '0.7rem',
+                fontWeight: '800',
+                color: '#A8A29E',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                borderTop: '1px solid rgba(255,255,255,0.08)'
+              }}>
+                {isRTL ? 'الإعدادات' : 'SETTINGS'}
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', padding: '0.25rem 0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  style={{
+                    flex: 1,
+                    padding: '0.5rem 0.65rem',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    backgroundColor: '#23211F',
+                    color: '#F5F5F4',
+                    fontSize: '0.76rem',
+                    fontWeight: '700',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isWarmDark ? '🌙 Dark' : '☀️ Light'}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleLanguage}
+                  style={{
+                    flex: 1,
+                    padding: '0.5rem 0.65rem',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    backgroundColor: '#23211F',
+                    color: '#F5F5F4',
+                    fontSize: '0.76rem',
+                    fontWeight: '700',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isRTL ? 'English' : 'عربي'}
+                </button>
+              </div>
             </div>
 
-            <div className="mobile-drawer-footer" style={{ padding: '1rem', borderTop: '1px solid var(--border-subtle)' }}>
+            {/* 4. Drawer Footer */}
+            <div style={{ padding: '0.85rem 1rem', borderTop: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
               {isAuthenticated ? (
                 <button
+                  type="button"
                   onClick={() => {
                     logout();
                     setMobileMenuOpen(false);
                     navigate('/');
                   }}
-                  className="btn-primary"
-                  style={{ width: '100%', backgroundColor: '#dc2626', color: '#ffffff' }}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    fontWeight: '800',
+                    fontSize: '0.84rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.45rem',
+                    cursor: 'pointer'
+                  }}
                 >
                   <LogOut size={16} />
                   <span>{t('logout')}</span>
@@ -1312,16 +1467,31 @@ export default function Header() {
               ) : (
                 <Link
                   to="/login"
-                  className="btn-primary"
-                  style={{ width: '100%', textDecoration: 'none', backgroundColor: 'var(--accent-amber)', color: '#1C1B1A', fontWeight: '800' }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem',
+                    borderRadius: '10px',
+                    backgroundColor: '#D97706',
+                    color: '#1C1B1A',
+                    fontWeight: '800',
+                    fontSize: '0.84rem',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.45rem',
+                    boxSizing: 'border-box'
+                  }}
                 >
                   <User size={16} />
                   <span>{isRTL ? 'تسجيل الدخول' : 'Login'}</span>
                 </Link>
               )}
             </div>
-          </div>
-        </div>
+          </aside>
+        </div>,
+        document.body
       )}
 
       {/* Private Cart Notification Toast (Only notified when adding to cart, only for this person) */}
