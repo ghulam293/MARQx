@@ -1,12 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
 import { getStoreCategories, CATEGORY_GROUPS } from '../services/productStore.js';
 
+const filterRemoved = (list) =>
+  (list || []).filter((c) => c.slug !== 'mobiles-tablets' && c.slug !== 'computers-gaming');
+
 // Reactive list of store categories (default + admin-created), kept in sync across the app.
 export default function useStoreCategories() {
-  const [categories, setCategories] = useState(() => getStoreCategories());
+  const [categories, setCategories] = useState(() => filterRemoved(getStoreCategories()));
 
   useEffect(() => {
-    const refresh = () => setCategories(getStoreCategories());
+    const refresh = () => setCategories(filterRemoved(getStoreCategories()));
     window.addEventListener('ips-categories-updated', refresh);
     window.addEventListener('storage', refresh);
     return () => {
