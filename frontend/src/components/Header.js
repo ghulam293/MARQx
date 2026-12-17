@@ -154,19 +154,19 @@ export default function Header() {
             {mobileMenuOpen ? <X size={isMobile ? 20 : 24} /> : <Menu size={isMobile ? 20 : 24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.45rem' : '0.7rem', flexShrink: 0 }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.6rem', flexShrink: 0 }}>
             <span style={{
-              width: isMobile ? '42px' : '50px',
-              height: isMobile ? '42px' : '50px',
+              width: isMobile ? '40px' : '50px',
+              height: isMobile ? '40px' : '50px',
               borderRadius: '50%',
               overflow: 'hidden',
-              backgroundColor: '#1F1E1C',
-              border: '2px solid #D9A441',
+              backgroundColor: '#242321',
+              border: '2px solid #D6A044',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 3px 12px rgba(217, 164, 65, 0.35)'
+              boxShadow: '0 2px 10px rgba(214, 160, 68, 0.3)'
             }}>
               <img
                 src="/marq-logo.jpg"
@@ -174,12 +174,12 @@ export default function Header() {
                 style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center top', transform: 'scale(1.12)' }}
               />
             </span>
-            <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', lineHeight: 1, flexShrink: 0 }}>
+            <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', lineHeight: 1, flexShrink: 0 }}>
               <img
                 src="/marq-wordmark.png"
                 alt="MARQX®"
                 style={{
-                  height: 'clamp(25px, 4vw, 34px)',
+                  height: 'clamp(22px, 3.6vw, 32px)',
                   width: 'auto',
                   objectFit: 'contain',
                   display: 'block',
@@ -187,12 +187,13 @@ export default function Header() {
                 }}
               />
               <span style={{
-                fontSize: 'clamp(10px, 1.4vw, 12px)',
+                fontSize: 'clamp(8.5px, 1.1vw, 11px)',
                 fontWeight: '800',
                 color: '#D6A044',
-                letterSpacing: isMobile ? '0.12em' : '0.18em',
-                marginTop: '3px',
-                textTransform: 'uppercase'
+                letterSpacing: isMobile ? '0.1em' : '0.16em',
+                marginTop: '2px',
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap'
               }}>
                 SMART E-STORE
               </span>
