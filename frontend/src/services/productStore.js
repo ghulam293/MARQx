@@ -1040,3 +1040,60 @@ export function resetCatalogToDefault() {
   saveCatalogProducts(INITIAL_PRODUCTS);
   return INITIAL_PRODUCTS;
 }
+
+// ── REAL DEAL & DISCOUNT HELPERS (Never show fake discounts) ──────────────
+export function isActiveDeal(prod) {
+  if (!prod) return false;
+  if (prod.discountActive === false) return false;
+
+  const now = Date.now();
+  if (prod.discountStart) {
+    const startMs = new Date(prod.discountStart).getTime();
+    if (!Number.isNaN(startMs) && now < startMs) return false;
+  }
+  if (prod.discountEnd) {
+    const endMs = new Date(prod.discountEnd).getTime();
+    if (!Number.isNaN(endMs) && now > endMs) return false;
+  }
+
+  const price = Number(prod.price) || 0;
+  const orig = Number(prod.originalPrice) || 0;
+  const sale = Number(prod.salePrice) || 0;
+  const pct = Number(prod.discountPercent) || 0;
+
+  if (sale > 0 && price > 0 && sale < price) return true;
+  if (orig > 0 && price > 0 && orig > price) return true;
+  if (pct > 0 && pct < 100 && price > 0) return true;
+  return false;
+}
+
+export function getEffectiveOriginalPrice(prod) {
+  const price = Number(prod?.price) || 0;
+  const orig = Number(prod?.originalPrice) || 0;
+  if (orig > price) return orig;
+  return price;
+}
+
+export function getEffectiveSalePrice(prod) {
+  const price = Number(prod?.price) || 0;
+  const sale = Number(prod?.salePrice) || 0;
+  const pct = Number(prod?.discountPercent) || 0;
+  if (sale > 0 && sale < price) return sale;
+  if (Number(prod?.originalPrice) > price) return price;
+  if (pct > 0 && pct < 100) return Number((price * (1 - pct / 100)).toFixed(3));
+  return price;
+}
+
+export function getDealDiscountPercent(prod) {
+  if (!isActiveDeal(prod)) return 0;
+  const orig = getEffectiveOriginalPrice(prod);
+  const sale = getEffectiveSalePrice(prod);
+  if (orig > 0 && sale < orig) {
+    return Math.round(((orig - sale) / orig) * 100);
+  }
+  return Math.round(Number(prod?.discountPercent) || 0);
+}
+
+export function getDealProducts() {
+  return getCatalogProducts().filter(isActiveDeal);
+}

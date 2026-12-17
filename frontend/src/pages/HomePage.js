@@ -265,6 +265,36 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════
           VIEW SWITCHER & STATUS BAR
          ══════════════════════════════════════════════════════════════════ */}
+        <Link
+          to="/deals"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            textDecoration: 'none',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1.5px solid rgba(217, 119, 6, 0.4)',
+            borderRadius: '14px',
+            padding: '0.85rem 1.15rem',
+            marginBottom: '0.95rem'
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '0.95rem', fontWeight: '900', color: 'var(--accent-amber)' }}>
+              {isRTL ? 'عروض ساخنة – عروض لفترة محدودة' : 'Hot Deals – Limited-Time Offers'}
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+              {isRTL ? 'تصفح جميع المنتجات المخفضة النشطة الآن.' : 'Browse all active discounted products across every category.'}
+            </div>
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: 'var(--accent-amber)', fontWeight: '800', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+            <span>{isRTL ? 'عرض كل العروض' : 'View All Deals'}</span>
+            <ArrowRight size={14} style={{ transform: isRTL ? 'rotate(180deg)' : 'none' }} />
+          </span>
+        </Link>
+
       {/* Marketplace hero: classical luxury MARQX banner + category icons */}
       <div style={{ maxWidth: '1360px', margin: '0.75rem auto 0', padding: '0 0.85rem' }}>
         <Link

@@ -19,7 +19,8 @@ import {
   Truck,
   ArrowRight,
   Info,
-  Calendar
+  Calendar,
+  Tag
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -301,6 +302,23 @@ export default function Header() {
             className={`nav-link ${isActive('/uniforms') && !location.search.includes('category') ? 'active-pill' : ''}`}
           >
             {isRTL ? 'المتجر' : 'Shop'}
+          </Link>
+
+          {/* Deals Tab (Between Shop and Track Order) */}
+          <Link
+            to="/deals"
+            className={`nav-link ${isActive('/deals') ? 'active-pill' : ''}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.32rem',
+              color: isActive('/deals') ? '#1C1B1A' : 'var(--accent-amber)',
+              fontWeight: '800',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Tag size={14} />
+            <span>{isRTL ? 'العروض' : 'Deals'}</span>
           </Link>
 
           {/* Point 4: Public Track Order (Always Visible) */}
@@ -1245,6 +1263,9 @@ export default function Header() {
               </Link>
               <Link to="/uniforms" className={`mobile-nav-link ${isActive('/uniforms') ? 'active' : ''}`} style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                 🛍️ {isRTL ? 'المتجر والمنتجات' : 'Shop All Products'}
+              </Link>
+              <Link to="/deals" className={`mobile-nav-link ${isActive('/deals') ? 'active' : ''}`} style={{ color: 'var(--accent-amber)', fontWeight: '800' }}>
+                🏷️ {isRTL ? 'العروض والخصومات' : 'Deals & Offers'}
               </Link>
               {isAuthenticated && (
                 <>

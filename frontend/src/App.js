@@ -19,6 +19,7 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage.js'));
 const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage.js'));
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.js'));
 const ContactPage = lazy(() => import('./pages/ContactPage.js'));
+const DealsPage = lazy(() => import('./pages/DealsPage.js'));
 
 // Route Guard: Protected routes requiring user authentication
 function RequireAuth({ children, message = 'Please log in to continue.' }) {
@@ -165,6 +166,7 @@ export default function App() {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/deals" element={<DealsPage />} />
                   <Route path="/admin" element={<AdminDashboardPage />} />
                   <Route
                     path="/my-orders"
