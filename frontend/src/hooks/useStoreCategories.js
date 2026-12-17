@@ -2,7 +2,19 @@ import { useState, useEffect, useMemo } from 'react';
 import { getStoreCategories, CATEGORY_GROUPS } from '../services/productStore.js';
 
 const filterRemoved = (list) =>
-  (list || []).filter((c) => c.slug !== 'mobiles-tablets' && c.slug !== 'computers-gaming');
+  (list || []).filter((c) => {
+    const slug = (c.slug || '').toLowerCase();
+    const name = (c.nameEn || '').toLowerCase();
+    const short = (c.shortEn || '').toLowerCase();
+    return (
+      slug !== 'mobiles-tablets' &&
+      slug !== 'computers-gaming' &&
+      !name.includes('mobile') &&
+      !name.includes('computer') &&
+      short !== 'mobiles' &&
+      short !== 'computers'
+    );
+  });
 
 // Reactive list of store categories (default + admin-created), kept in sync across the app.
 export default function useStoreCategories() {
