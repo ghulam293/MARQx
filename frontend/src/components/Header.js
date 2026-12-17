@@ -154,10 +154,10 @@ export default function Header() {
             {mobileMenuOpen ? <X size={isMobile ? 20 : 24} /> : <Menu size={isMobile ? 20 : 24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.75rem' }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.4rem' : '0.65rem', flexShrink: 0 }}>
             <span style={{
-              width: isMobile ? '30px' : '48px',
-              height: isMobile ? '30px' : '48px',
+              width: isMobile ? '32px' : '46px',
+              height: isMobile ? '32px' : '46px',
               borderRadius: '50%',
               overflow: 'hidden',
               backgroundColor: '#000000',
@@ -170,29 +170,30 @@ export default function Header() {
             }}>
               <img
                 src="/marq-logo.jpg"
-                alt="MARQ"
-                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center 15%', transform: 'scale(1.18)' }}
+                alt="MARQX®"
+                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center top', transform: 'scale(1.12)' }}
               />
             </span>
-            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
+            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1, flexShrink: 0 }}>
+              <img
+                src="/marq-wordmark.png"
+                alt="MARQX®"
+                style={{
+                  height: isMobile ? '18px' : '26px',
+                  width: 'auto',
+                  objectFit: 'contain',
+                  display: 'block',
+                  backgroundColor: isWarmDark ? 'transparent' : '#161514',
+                  mixBlendMode: isWarmDark ? 'lighten' : 'normal',
+                  borderRadius: '4px',
+                  padding: isWarmDark ? '0' : '2px 5px'
+                }}
+              />
               <span style={{
-                fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: isMobile ? '0.96rem' : '1.65rem',
-                fontWeight: '800',
-                color: isWarmDark ? 'var(--accent-amber)' : 'var(--text-primary)',
-                letterSpacing: isMobile ? '0.07em' : '0.18em',
-                display: 'inline-flex',
-                alignItems: 'flex-start',
-                gap: '1px'
-              }}>
-                <span>MARQX</span>
-                <sup style={{ fontSize: isMobile ? '0.42rem' : '0.58rem', fontWeight: '700', marginTop: '2px', letterSpacing: 0 }}>®</sup>
-              </span>
-              <span style={{
-                fontSize: isMobile ? '0.38rem' : '0.56rem',
+                fontSize: isMobile ? '0.38rem' : '0.54rem',
                 fontWeight: '800',
                 color: 'var(--accent-amber)',
-                letterSpacing: isMobile ? '0.1em' : '0.24em',
+                letterSpacing: isMobile ? '0.12em' : '0.22em',
                 marginTop: '2px',
                 textTransform: 'uppercase'
               }}>
