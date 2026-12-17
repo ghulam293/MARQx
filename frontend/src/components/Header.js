@@ -179,14 +179,11 @@ export default function Header() {
                 src="/marq-wordmark.png"
                 alt="MARQX®"
                 style={{
-                  height: isMobile ? '18px' : '26px',
+                  height: isMobile ? '19px' : '28px',
                   width: 'auto',
                   objectFit: 'contain',
                   display: 'block',
-                  backgroundColor: isWarmDark ? 'transparent' : '#161514',
-                  mixBlendMode: isWarmDark ? 'lighten' : 'normal',
-                  borderRadius: '4px',
-                  padding: isWarmDark ? '0' : '2px 5px'
+                  backgroundColor: 'transparent'
                 }}
               />
               <span style={{
