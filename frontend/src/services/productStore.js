@@ -292,8 +292,6 @@ const mkCat = (number, id, group, icon, nameEn, nameAr, tagEn, tagAr, image, sta
 });
 
 const EXTRA_STORE_CATEGORIES = [
-  mkCat(12, 'mobiles-tablets', 'TECH_SPORTS', '📱', 'Mobiles & Tablets', 'الهواتف والأجهزة اللوحية', 'Mobiles', 'الهواتف', '/products/electronics-mobile-accessories.jpg', 'Smartphones, tablets, cases & accessories — specify storage, color or model.', 'Storage / Color', '64GB, 128GB, 256GB', ['64GB, 128GB, 256GB', 'Black, Silver, Gold']),
-  mkCat(13, 'computers-gaming', 'TECH_SPORTS', '💻', 'Computers & Gaming', 'الحواسيب والألعاب', 'Computers', 'الحواسيب', '/products/electronics-mobile-accessories.jpg', 'Laptops, monitors, keyboards, consoles & gaming gear — specify RAM, storage or model.', 'Spec / Model', '8GB / 256GB, 16GB / 512GB', ['8GB / 256GB, 16GB / 512GB', 'Standard']),
   mkCat(14, 'mens-fashion', 'FASHION', '👔', "Men's Fashion", 'أزياء الرجال', "Men", 'رجالي', '/products/polo-shirt-front.jpg', "Shirts, trousers, thobes & men's wear — specify clothing size.", 'Clothing Size', 'S, M, L, XL, XXL', ['S, M, L, XL, XXL', '30, 32, 34, 36, 38']),
   mkCat(15, 'womens-fashion', 'FASHION', '👗', "Women's Fashion", 'أزياء النساء', 'Women', 'نسائي', '/products/girls-gray-skirt.jpg', "Dresses, abayas, skirts & women's wear — specify clothing size.", 'Clothing Size', 'XS, S, M, L, XL', ['XS, S, M, L, XL', 'Free Size']),
   mkCat(16, 'jewelry-beauty-acc', 'FASHION', '💍', 'Jewelry & Accessories', 'المجوهرات والإكسسوارات', 'Jewelry', 'المجوهرات', '/products/school-accessories-set.jpg', 'Rings, necklaces, bracelets & fashion accessories — specify size or finish.', 'Size / Finish', 'Small, Medium, Large', ['Small, Medium, Large', 'Standard']),
