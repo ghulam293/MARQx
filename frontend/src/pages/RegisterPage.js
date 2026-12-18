@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, User, Mail, Phone, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
+import { useLanguage } from '../context/LanguageContext.js';
 
 export default function RegisterPage() {
   const { isRTL } = useLanguage();
   const { register, loading } = useAuth();
+  const { isRTL } = useLanguage();
   const navigate = useNavigate();
 
   const [phoneCode, setPhoneCode] = useState('+968');
@@ -165,7 +167,7 @@ export default function RegisterPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                Phone Number (Oman / Saudi / UAE) *
+                {isRTL ? 'رقم الهاتف (عُمان / السعودية / الإمارات) *' : 'Phone Number (Oman / Saudi / UAE) *'}
               </label>
               <div style={{ display: 'flex', gap: '0.4rem' }}>
                 <select
