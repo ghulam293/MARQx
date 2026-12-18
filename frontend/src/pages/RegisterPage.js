@@ -9,6 +9,7 @@ export default function RegisterPage() {
   const { register, loading } = useAuth();
   const navigate = useNavigate();
 
+  const [phoneCode, setPhoneCode] = useState('+968');
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -164,27 +165,50 @@ export default function RegisterPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                Phone Number (Oman) *
+                Phone Number (Oman / Saudi / UAE) *
               </label>
-              <div style={{ position: 'relative' }}>
-                <Phone size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                <input
-                  type="tel"
-                  name="phoneNumber"
-                  required
-                  value={formData.phoneNumber}
-                  onChange={handleChange}
-                  placeholder="+968 91234567"
+              <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <select
+                  aria-label="Country Code"
+                  value={phoneCode}
+                  onChange={(e) => setPhoneCode(e.target.value)}
                   style={{
-                    width: '100%',
-                    padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                    padding: '0.65rem 0.45rem',
                     border: '1.5px solid var(--border-subtle)',
                     borderRadius: '8px',
-                    fontSize: '0.85rem',
+                    fontSize: '0.8rem',
+                    fontWeight: '700',
                     backgroundColor: 'var(--bg-input)',
-                    color: 'var(--text-primary)'
+                    color: 'var(--accent-amber)',
+                    cursor: 'pointer',
+                    flexShrink: 0
                   }}
-                />
+                >
+                  <option value="+968">OM +968</option>
+                  <option value="+966">SA +966</option>
+                  <option value="+971">AE +971</option>
+                </select>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <Phone size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                  <input
+                    type="tel"
+                    name="phoneNumber"
+                    required
+                    value={formData.phoneNumber}
+                    onChange={handleChange}
+                    placeholder={phoneCode === '+966' ? '5X XXX XXXX' : phoneCode === '+971' ? '5X XXX XXXX' : '91234567'}
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: '0.65rem 0.85rem 0.65rem 2.25rem',
+                      border: '1.5px solid var(--border-subtle)',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)'
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>
