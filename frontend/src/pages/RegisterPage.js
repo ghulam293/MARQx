@@ -3,12 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, User, Mail, Phone, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
-import { useLanguage } from '../context/LanguageContext.js';
 
 export default function RegisterPage() {
   const { isRTL } = useLanguage();
   const { register, loading } = useAuth();
-  const { isRTL } = useLanguage();
   const navigate = useNavigate();
 
   const [phoneCode, setPhoneCode] = useState('+968');
@@ -290,7 +288,7 @@ export default function RegisterPage() {
               boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
             }}
           >
-            <span>{loading ? 'Registering Account...' : '{isRTL ? 'إنشاء حساب' : 'Create Account'}'}</span>
+            <span>{loading ? (isRTL ? 'جارٍ إنشاء الحساب...' : 'Registering Account...') : (isRTL ? 'إنشاء حساب' : 'Create Account')}</span>
             <ArrowRight size={16} />
           </button>
         </form>
