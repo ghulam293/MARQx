@@ -176,14 +176,7 @@ export default function App() {
                       </RequireAuth>
                     }
                   />
-                  <Route
-                    path="/track-order"
-                    element={
-                      <RequireAuth message="Please log in to track your orders.">
-                        <TrackOrderPage />
-                      </RequireAuth>
-                    }
-                  />
+                  <Route path="/track-order" element={<TrackOrderPage />} />
                   <Route path="*" element={<HomePage />} />
                 </Routes>
                 </Suspense>

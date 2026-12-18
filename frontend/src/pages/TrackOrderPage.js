@@ -30,14 +30,17 @@ export default function TrackOrderPage() {
   const [activeOrder, setActiveOrder] = useState(null);
   const [notFound, setNotFound] = useState(false);
 
-  // Normalizes status into step 1..4 or CANCELLED
+  // Normalizes status into 7-stage timeline (1..7) or -1 (CANCELLED / RETURNED / REFUNDED)
   const computeStatusStep = (status) => {
-    const s = (status || '').toUpperCase();
-    if (s === 'CANCELLED') return -1;
-    if (s === 'DELIVERED' || s === 'COMPLETED') return 4;
-    if (s === 'SHIPPED' || s === 'OUT_FOR_DELIVERY' || s === 'READY_FOR_PICKUP') return 3;
-    if (s === 'PROCESSING') return 2;
-    return 1; // 'PENDING' or 'PLACED'
+    const s = (status || '').toUpperCase().replace(/\s+/g, '_');
+    if (['CANCELLED', 'RETURN_REQUESTED', 'RETURNED', 'REFUNDED', 'DELIVERY_FAILED'].includes(s)) return -1;
+    if (s === 'DELIVERED' || s === 'COMPLETED') return 7;
+    if (s === 'OUT_FOR_DELIVERY') return 6;
+    if (s === 'SHIPPED' || s === 'READY_FOR_PICKUP') return 5;
+    if (s === 'PACKED') return 4;
+    if (s === 'PROCESSING') return 3;
+    if (s === 'CONFIRMED' || s === 'ORDER_CONFIRMED') return 2;
+    return 1; // 'PENDING' or 'PLACED' or 'ORDER_PLACED'
   };
 
   // Look for order in store registry or localStorage
