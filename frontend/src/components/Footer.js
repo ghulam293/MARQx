@@ -113,7 +113,7 @@ export default function Footer() {
               <Link to="/cart" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'سلة التسوق' : 'Shopping Cart'}</Link>
               <Link to="/login" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'تسجيل الدخول' : 'Account Login'}</Link>
               <Link to="/contact" style={{ color: '#9ca3af', textDecoration: 'none' }}>• {isRTL ? 'اتصل بنا والاستفسارات' : 'Contact & Queries'}</Link>
-              <span>• {isRTL ? 'سياسة استبدال المقاسات خلال ٧ أيام' : '7-Day Size Exchange Policy'}</span>
+              <span>• {isRTL ? 'حق الاسترجاع والاستبدال خلال ١٥ يوماً (وفق قانون حماية المستهلك العُماني)' : '15-Day Return & Exchange Policy (Oman Consumer Law)'}</span>
               <span>• {isRTL ? 'دفع آمن بالبطاقة أو نقداً' : 'Secure Card & Cash on Delivery'}</span>
             </div>
           </div>
