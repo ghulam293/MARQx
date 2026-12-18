@@ -38,14 +38,14 @@ export default function Footer() {
                 margin: '0 0 0.25rem',
                 lineHeight: 1.4
               }}>
-                {isRTL ? 'طريقة أفضل للاكتشاف.' : 'A Better Way to Discover.'}
+                {isRTL ? 'الأناقة في كل اختيار.' : 'Elegance in Every Choice.'}
                 <br />
-                {isRTL ? 'طريقة أرقى لتجربة MARQX.' : 'A Finer Way to Experience MARQX.'}
+                {isRTL ? 'الثقة في كل تجربة.' : 'Confidence in Every Experience.'}
               </p>
               <p style={{ color: '#9ca3af', fontSize: '0.83rem', lineHeight: '1.6', margin: '0.45rem 0 0.55rem' }}>
                 {isRTL
-                  ? 'نجمع عالم اختياراتك معاً من خلال انتقاء مدروس، وتجارب سلسة، ومعايير استثنائية.'
-                  : 'Bringing your world of choices together through thoughtful selection, effortless experiences, and exceptional standards.'}
+                  ? 'خيارات استثنائية. تجارب سلسة. وجهة واحدة.'
+                  : 'Exceptional choices. Effortless experiences. One destination.'}
               </p>
               <p style={{
                 color: '#D6A044',
