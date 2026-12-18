@@ -42,8 +42,8 @@ export default function Footer() {
               </p>
               <p style={{ color: '#9ca3af', fontSize: '0.84rem', lineHeight: '1.6', margin: 0 }}>
                 {isRTL
-                  ? 'اكتشف المزيد. تسوق بذكاء. عش تجربة MARQX.'
-                  : 'Discover more. Shop smarter. Experience MARQX.'}
+                  ? 'اكتشف المزيد. ارتقِ بأسلوبك. عش تجربة MARQX.'
+                  : 'Discover more. Live finer. Experience MARQX.'}
               </p>
             </div>
             {/* Accepted Payments */}
