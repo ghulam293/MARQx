@@ -148,14 +148,7 @@ export default function LoginPage() {
     if (res.success) {
       handleSuccessfulAuth(res.user);
     } else {
-      setError(res.message || (isRTL ? 'فشل تسجيل الدخول.' : 'Login failed.'));
-      if (res.isLocked || res.attemptsRemaining !== undefined) {
-        setLockState({
-          isLocked: res.isLocked,
-          attempts: res.attempts,
-          attemptsRemaining: res.attemptsRemaining
-        });
-      }
+      setError(isRTL ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Invalid email or password.');
     }
   };
 
