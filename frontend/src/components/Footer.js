@@ -32,18 +32,30 @@ export default function Footer() {
               <p style={{
                 color: '#D6A044',
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: '0.98rem',
+                fontSize: '0.96rem',
                 fontWeight: '800',
                 letterSpacing: '0.02em',
-                margin: '0 0 0.35rem',
+                margin: '0 0 0.25rem',
                 lineHeight: 1.4
               }}>
-                {isRTL ? 'عالمك. أسلوبك. MARQX لك.' : 'Your World. Your Style. Your MARQX.'}
+                {isRTL ? 'طريقة أفضل للاكتشاف.' : 'A Better Way to Discover.'}
+                <br />
+                {isRTL ? 'طريقة أرقى لتجربة MARQX.' : 'A Finer Way to Experience MARQX.'}
               </p>
-              <p style={{ color: '#9ca3af', fontSize: '0.84rem', lineHeight: '1.6', margin: 0 }}>
+              <p style={{ color: '#9ca3af', fontSize: '0.83rem', lineHeight: '1.6', margin: '0.45rem 0 0.55rem' }}>
                 {isRTL
-                  ? 'اكتشف المزيد. ارتقِ بأسلوبك. عش تجربة MARQX.'
-                  : 'Discover more. Live finer. Experience MARQX.'}
+                  ? 'نجمع عالم اختياراتك معاً من خلال انتقاء مدروس، وتجارب سلسة، ومعايير استثنائية.'
+                  : 'Bringing your world of choices together through thoughtful selection, effortless experiences, and exceptional standards.'}
+              </p>
+              <p style={{
+                color: '#D6A044',
+                fontSize: '0.72rem',
+                fontWeight: '800',
+                letterSpacing: '0.14em',
+                margin: 0,
+                textTransform: 'uppercase'
+              }}>
+                MARQX® — SMART E-STORE
               </p>
             </div>
             {/* Accepted Payments */}
