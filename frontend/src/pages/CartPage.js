@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -25,6 +25,7 @@ import { useNotification } from '../context/NotificationContext.js';
 import { addNewCustomerOrder } from '../services/orderStore.js';
 import { initiatePayment, verifyPayment } from '../services/paymentApi.js';
 import { generateInvoicePdf } from '../utils/pdfGenerator.js';
+import { fetchShippingQuote } from '../services/shippingStore.js';
 
 export default function CartPage() {
   const { items, itemCount, subtotal, shippingFee, total, updateQuantity, removeFromCart, clearCart } = useCart();
@@ -55,6 +56,44 @@ export default function CartPage() {
   // Cash on Delivery Details
   const [deliveryPhone, setDeliveryPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+
+  // Dynamic Delivery Service & Quote
+  const [selectedDeliveryService, setSelectedDeliveryService] = useState('STANDARD');
+  const [shippingQuote, setShippingQuote] = useState(null);
+  const [loadingShipping, setLoadingShipping] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadQuote = async () => {
+      setLoadingShipping(true);
+      const quote = await fetchShippingQuote({
+        items: items.map((it) => ({
+          id: it.id,
+          quantity: it.quantity,
+          weightKg: it.weightKg || 0.5,
+          shippingRequired: it.shippingRequired !== false
+        })),
+        countryCode: selectedCountry,
+        city: deliveryAddress,
+        subtotalOMR: subtotal
+      });
+      if (active) {
+        setShippingQuote(quote);
+        const currentOpt = quote?.options?.find((o) => o.id === selectedDeliveryService);
+        if (!currentOpt || !currentOpt.available) {
+          const firstAvail = quote?.options?.find((o) => o.available);
+          if (firstAvail) setSelectedDeliveryService(firstAvail.id);
+        }
+        setLoadingShipping(false);
+      }
+    };
+    loadQuote();
+    return () => { active = false; };
+  }, [items, selectedCountry, deliveryAddress, subtotal]);
+
+  const activeShippingOption = shippingQuote?.options?.find((o) => o.id === selectedDeliveryService) || shippingQuote?.options?.[0];
+  const dynamicShippingFee = activeShippingOption ? activeShippingOption.totalChargeOMR : shippingFee;
+  const dynamicGrandTotal = Number((subtotal + dynamicShippingFee).toFixed(3));
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
