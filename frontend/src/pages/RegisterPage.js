@@ -114,7 +114,7 @@ export default function RegisterPage() {
           {/* Customer Full Name */}
           <div>
             <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-              Full Name *
+              {isRTL ? 'الاسم الكامل *' : 'Full Name *'}
             </label>
             <div style={{ position: 'relative' }}>
               <User size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -141,7 +141,7 @@ export default function RegisterPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                Email Address *
+                {isRTL ? 'البريد الإلكتروني *' : 'Email Address *'}
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -218,7 +218,7 @@ export default function RegisterPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                Password (min 8 chars) *
+                {isRTL ? 'كلمة المرور (8 أحرف على الأقل) *' : 'Password (min 8 chars) *'}
               </label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -244,7 +244,7 @@ export default function RegisterPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                Confirm Password *
+                {isRTL ? 'تأكيد كلمة المرور *' : 'Confirm Password *'}
               </label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -290,7 +290,7 @@ export default function RegisterPage() {
               boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)'
             }}
           >
-            <span>{loading ? 'Registering Account...' : 'Create Account'}</span>
+            <span>{loading ? 'Registering Account...' : '{isRTL ? 'إنشاء حساب' : 'Create Account'}'}</span>
             <ArrowRight size={16} />
           </button>
         </form>
