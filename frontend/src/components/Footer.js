@@ -28,11 +28,24 @@ export default function Footer() {
                 }}
               />
             </div>
-            <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.65', marginBottom: '1.25rem' }}>
-              {isRTL
-                ? 'متجر إلكتروني متكامل يوفر أرقى الأزياء، الأحذية، الحقائب، الكتب، القرطاسية وكافة المستلزمات اليومية بجودة مضمونة.'
-                : 'Your comprehensive shopping destination for quality apparel, footwear, bags, stationery, and daily essentials.'}
-            </p>
+            <div style={{ marginBottom: '1.25rem' }}>
+              <p style={{
+                color: '#D6A044',
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontSize: '0.98rem',
+                fontWeight: '800',
+                letterSpacing: '0.02em',
+                margin: '0 0 0.35rem',
+                lineHeight: 1.4
+              }}>
+                {isRTL ? 'عالمك. أسلوبك. MARQX لك.' : 'Your World. Your Style. Your MARQX.'}
+              </p>
+              <p style={{ color: '#9ca3af', fontSize: '0.84rem', lineHeight: '1.6', margin: 0 }}>
+                {isRTL
+                  ? 'اكتشف المزيد. تسوق بذكاء. عش تجربة MARQX.'
+                  : 'Discover more. Shop smarter. Experience MARQX.'}
+              </p>
+            </div>
             {/* Accepted Payments */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <span style={{
