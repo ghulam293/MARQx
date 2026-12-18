@@ -154,10 +154,10 @@ export default function Header() {
             {mobileMenuOpen ? <X size={isMobile ? 20 : 24} /> : <Menu size={isMobile ? 20 : 24} />}
           </button>
 
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.35rem' : '0.6rem', flexShrink: 0 }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', gap: isMobile ? '0.28rem' : '0.6rem', flexShrink: 0 }}>
             <span style={{
-              width: isMobile ? '40px' : '50px',
-              height: isMobile ? '40px' : '50px',
+              width: isMobile ? '32px' : '50px',
+              height: isMobile ? '32px' : '50px',
               borderRadius: '50%',
               overflow: 'hidden',
               backgroundColor: '#242321',
@@ -179,7 +179,7 @@ export default function Header() {
                 src="/marq-wordmark.png"
                 alt="MARQX®"
                 style={{
-                  height: 'clamp(22px, 3.6vw, 32px)',
+                  height: isMobile ? '18px' : '32px',
                   width: 'auto',
                   objectFit: 'contain',
                   display: 'block',
@@ -187,10 +187,10 @@ export default function Header() {
                 }}
               />
               <span style={{
-                fontSize: 'clamp(8.5px, 1.1vw, 11px)',
+                fontSize: isMobile ? '7.5px' : '11px',
                 fontWeight: '800',
                 color: '#D6A044',
-                letterSpacing: isMobile ? '0.1em' : '0.16em',
+                letterSpacing: isMobile ? '0.08em' : '0.16em',
                 marginTop: '2px',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap'
@@ -367,7 +367,7 @@ export default function Header() {
         </nav>
 
         {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.2rem' : '0.45rem', flexShrink: 0, marginLeft: isMobile ? 0 : '0.5rem' }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.14rem' : '0.45rem', flexShrink: 0, marginLeft: isMobile ? 0 : '0.5rem' }}>
 
           {/* GCC 6-Country Currency Selector */}
           <select
