@@ -52,10 +52,9 @@ export default function Footer() {
                 fontSize: '0.72rem',
                 fontWeight: '800',
                 letterSpacing: '0.14em',
-                margin: 0,
-                textTransform: 'uppercase'
+                margin: 0
               }}>
-                MARQX® — SMART E-STORE
+                MARQx® — SMART E-STORE
               </p>
             </div>
             {/* Accepted Payments */}
