@@ -169,9 +169,9 @@ export default function Header() {
               boxShadow: '0 2px 10px rgba(214, 160, 68, 0.3)'
             }}>
               <img
-                src="/marq-logo.jpg"
+                src="/marq-markhor.jpg"
                 alt="MARQX®"
-                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center top', transform: 'scale(1.12)' }}
+                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', transform: 'scale(1.06)' }}
               />
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', lineHeight: 1, flexShrink: 0 }}>
