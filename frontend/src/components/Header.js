@@ -368,7 +368,7 @@ export default function Header() {
         </nav>
 
         {/* Right Controls: Search, Currency, Notifications, Cart, User Login, Language */}
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.14rem' : '0.45rem', flexShrink: 0, marginLeft: isMobile ? 0 : '0.5rem' }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.1rem' : '0.45rem', flexShrink: 0, marginLeft: isMobile ? 0 : '0.5rem' }}>
 
           {/* GCC 6-Country Currency Selector */}
           <select
@@ -376,12 +376,12 @@ export default function Header() {
             value={countryCode}
             onChange={(e) => changeCountry(e.target.value)}
             style={{
-              padding: isMobile ? '0.22rem 0.3rem' : '0.32rem 0.5rem',
+              padding: isMobile ? '0.15rem 0.2rem' : '0.32rem 0.5rem',
               borderRadius: '9999px',
               border: '1.5px solid var(--border-subtle)',
               backgroundColor: 'var(--bg-surface-elevated)',
               color: 'var(--accent-amber)',
-              fontSize: isMobile ? '0.68rem' : '0.74rem',
+              fontSize: isMobile ? '0.64rem' : '0.74rem',
               fontWeight: '800',
               cursor: 'pointer',
               outline: 'none',
