@@ -1169,13 +1169,13 @@ export default function Header() {
           {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
-            className="btn-lang-toggle hide-mobile"
+            className="btn-lang-toggle"
             title="Switch Language"
             style={{
-              padding: '0.35rem 0.65rem',
+              padding: isMobile ? '0.25rem 0.45rem' : '0.35rem 0.65rem',
               borderRadius: '16px',
               border: '1px solid var(--border-subtle)',
-              fontSize: '0.78rem',
+              fontSize: isMobile ? '0.7rem' : '0.78rem',
               fontWeight: '700',
               color: 'var(--text-primary)',
               backgroundColor: 'var(--bg-surface)',
@@ -1184,7 +1184,7 @@ export default function Header() {
               flexShrink: 0
             }}
           >
-            {isRTL ? 'English' : 'عربي'}
+            {isMobile ? (isRTL ? 'EN' : 'عربي') : (isRTL ? 'English' : 'عربي')}
           </button>
         </div>
       </div>
