@@ -1189,7 +1189,7 @@ export default function Header() {
               flexShrink: 0
             }}
           >
-            {isMobile ? (isRTL ? 'EN' : 'ع') : (isRTL ? 'English' : 'عربي')}
+            {isMobile ? <Globe size={14} /> : (isRTL ? 'English' : 'عربي')}
           </button>
         </div>
       </div>
