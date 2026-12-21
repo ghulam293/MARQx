@@ -190,6 +190,16 @@ export default function UniformsPage() {
         </div>
       </div>
 
+      <div style={{ maxWidth: '1360px', margin: '1rem auto 0', padding: '0 0.85rem' }}>
+        <div style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+          <img
+            src="/images/garments-collection.jpg"
+            alt="Garments Collection - Wear Your Style"
+            style={{ width: '100%', maxHeight: '280px', objectFit: 'cover', display: 'block' }}
+          />
+        </div>
+      </div>
+
       <div style={{ maxWidth: '1360px', margin: '1rem auto 2rem', padding: '0 0.85rem', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
         
         {/* Left Sidebar Category Filter (Desktop Only) */}
