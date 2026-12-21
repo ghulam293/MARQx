@@ -1146,11 +1146,11 @@ export default function Header() {
             aria-label="Toggle Eye Comfort Theme"
             style={{
               padding: '0',
-              width: isMobile ? '26px' : '34px',
-              height: isMobile ? '26px' : '34px',
+              width: isMobile ? '24px' : '34px',
+              height: isMobile ? '24px' : '34px',
               borderRadius: '50%',
               border: '1.5px solid var(--border-subtle)',
-              fontSize: isMobile ? '0.78rem' : '0.9rem',
+              fontSize: isMobile ? '0.72rem' : '0.9rem',
               fontWeight: '700',
               color: isWarmDark ? '#D97706' : '#292524',
               backgroundColor: 'var(--bg-surface-elevated)',
@@ -1173,12 +1173,12 @@ export default function Header() {
             className="btn-lang-toggle"
             title="Switch Language"
             style={{
-              padding: isMobile ? '0' : '0.35rem 0.65rem',
-              width: isMobile ? '26px' : 'auto',
-              height: isMobile ? '26px' : 'auto',
-              borderRadius: isMobile ? '50%' : '16px',
+              padding: isMobile ? '0.15rem 0.4rem' : '0.35rem 0.65rem',
+              width: 'auto',
+              height: isMobile ? '24px' : 'auto',
+              borderRadius: '14px',
               border: '1px solid var(--border-subtle)',
-              fontSize: isMobile ? '0.68rem' : '0.78rem',
+              fontSize: isMobile ? '0.66rem' : '0.78rem',
               fontWeight: '700',
               color: 'var(--text-primary)',
               backgroundColor: 'var(--bg-surface)',
@@ -1190,7 +1190,7 @@ export default function Header() {
               flexShrink: 0
             }}
           >
-            {isMobile ? <Globe size={14} /> : (isRTL ? 'English' : 'عربي')}
+            {isMobile ? (isRTL ? 'EN' : 'عربي') : (isRTL ? 'English' : 'عربي')}
           </button>
         </div>
       </div>
