@@ -420,7 +420,7 @@ export default function Header() {
               className="icon-btn-round"
               title="Notifications"
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              style={{ width: isMobile ? '30px' : '36px', height: isMobile ? '30px' : '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', position: 'relative', color: 'var(--text-primary)' }}
+              style={{ width: isMobile ? '26px' : '36px', height: isMobile ? '26px' : '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', position: 'relative', color: 'var(--text-primary)' }}
             >
               <Bell size={isMobile ? 16 : 18} />
               {unreadCount > 0 && (
@@ -879,8 +879,8 @@ export default function Header() {
             title={t('cart')}
             style={{
               position: 'relative',
-              width: isMobile ? '30px' : '36px',
-              height: isMobile ? '30px' : '36px',
+              width: isMobile ? '26px' : '36px',
+              height: isMobile ? '26px' : '36px',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -925,8 +925,8 @@ export default function Header() {
                   color: isAdmin ? '#1C1B1A' : (userMenuOpen ? 'var(--accent-amber)' : 'var(--text-primary)'),
                   border: userMenuOpen ? '1.5px solid var(--accent-amber)' : '1.5px solid var(--border-subtle)',
                   padding: isMobile ? '0' : '0.4rem 0.65rem',
-                  width: isMobile ? '32px' : undefined,
-                  height: isMobile ? '32px' : undefined,
+                  width: isMobile ? '26px' : undefined,
+                  height: isMobile ? '26px' : undefined,
                   borderRadius: '9999px',
                   fontWeight: '800',
                   fontSize: '0.82rem',
@@ -969,8 +969,8 @@ export default function Header() {
                   backgroundColor: 'var(--accent-amber)',
                   color: '#1C1B1A',
                   padding: isMobile ? '0' : '0.45rem 0.95rem',
-                  width: isMobile ? '30px' : undefined,
-                  height: isMobile ? '30px' : undefined,
+                  width: isMobile ? '26px' : undefined,
+                  height: isMobile ? '26px' : undefined,
                   borderRadius: '9999px',
                   fontWeight: '800',
                   fontSize: '0.82rem',
