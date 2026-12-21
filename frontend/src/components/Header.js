@@ -1172,19 +1172,24 @@ export default function Header() {
             className="btn-lang-toggle"
             title="Switch Language"
             style={{
-              padding: isMobile ? '0.25rem 0.45rem' : '0.35rem 0.65rem',
+              padding: isMobile ? '0.2rem 0.4rem' : '0.35rem 0.65rem',
+              minWidth: isMobile ? '28px' : 'auto',
+              height: isMobile ? '28px' : 'auto',
               borderRadius: '16px',
               border: '1px solid var(--border-subtle)',
-              fontSize: isMobile ? '0.7rem' : '0.78rem',
+              fontSize: isMobile ? '0.72rem' : '0.78rem',
               fontWeight: '700',
               color: 'var(--text-primary)',
               backgroundColor: 'var(--bg-surface)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               flexShrink: 0
             }}
           >
-            {isMobile ? (isRTL ? 'EN' : 'عربي') : (isRTL ? 'English' : 'عربي')}
+            {isMobile ? (isRTL ? 'EN' : 'ع') : (isRTL ? 'English' : 'عربي')}
           </button>
         </div>
       </div>
