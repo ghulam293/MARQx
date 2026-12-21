@@ -301,9 +301,9 @@ export default function RegisterPage() {
           fontSize: '0.84rem',
           color: 'var(--text-secondary)'
         }}>
-          <span>Already registered? </span>
+          <span>{isRTL ? 'لديك حساب بالفعل؟ ' : 'Already registered? '}</span>
           <Link to="/login" style={{ color: 'var(--accent-amber)', fontWeight: '700', textDecoration: 'none' }}>
-            Sign In Here
+            {isRTL ? 'سجل الدخول هنا' : 'Sign In Here'}
           </Link>
         </div>
 
