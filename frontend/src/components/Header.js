@@ -1145,11 +1145,11 @@ export default function Header() {
             aria-label="Toggle Eye Comfort Theme"
             style={{
               padding: '0',
-              width: isMobile ? '32px' : '34px',
-              height: isMobile ? '32px' : '34px',
+              width: isMobile ? '26px' : '34px',
+              height: isMobile ? '26px' : '34px',
               borderRadius: '50%',
               border: '1.5px solid var(--border-subtle)',
-              fontSize: '0.9rem',
+              fontSize: isMobile ? '0.78rem' : '0.9rem',
               fontWeight: '700',
               color: isWarmDark ? '#D97706' : '#292524',
               backgroundColor: 'var(--bg-surface-elevated)',
@@ -1172,12 +1172,12 @@ export default function Header() {
             className="btn-lang-toggle"
             title="Switch Language"
             style={{
-              padding: isMobile ? '0.2rem 0.4rem' : '0.35rem 0.65rem',
-              minWidth: isMobile ? '28px' : 'auto',
-              height: isMobile ? '28px' : 'auto',
-              borderRadius: '16px',
+              padding: isMobile ? '0' : '0.35rem 0.65rem',
+              width: isMobile ? '26px' : 'auto',
+              height: isMobile ? '26px' : 'auto',
+              borderRadius: isMobile ? '50%' : '16px',
               border: '1px solid var(--border-subtle)',
-              fontSize: isMobile ? '0.72rem' : '0.78rem',
+              fontSize: isMobile ? '0.68rem' : '0.78rem',
               fontWeight: '700',
               color: 'var(--text-primary)',
               backgroundColor: 'var(--bg-surface)',
