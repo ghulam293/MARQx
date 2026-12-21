@@ -25,7 +25,8 @@ import {
   ShoppingBag,
   Grid,
   Heart,
-  ChevronRight
+  ChevronRight,
+  Globe
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
