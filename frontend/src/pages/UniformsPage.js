@@ -155,18 +155,6 @@ export default function UniformsPage() {
             );
           })}
         </div>
-
-        {/* Free Shipping & Trust Strip */}
-        <div className="mobile-trust-strip">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <span style={{ color: '#16a34a' }}>✔</span>
-            <span>{isRTL ? 'توصيل مجاني لكافة الطلبات' : 'Free shipping'}</span>
-            <span style={{ color: '#bbf7d0', margin: '0 0.15rem' }}>|</span>
-            <span style={{ color: '#16a34a' }}>✔</span>
-            <span>{isRTL ? 'ضمان جودة واسترجاع 30 يوماً' : 'Price & quality guarantee within 30 days'}</span>
-          </div>
-          <span style={{ fontSize: '0.82rem', color: '#15803d', fontWeight: '900' }}>&gt;</span>
-        </div>
       </div>
 
       {/* Desktop Breadcrumbs Header */}
