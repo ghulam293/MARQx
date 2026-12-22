@@ -542,7 +542,7 @@ export default function ProductDetailPage() {
         <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.75rem', display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           <Link to="/" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>{t('home')}</Link>
           <span>&gt;</span>
-          <Link to="/uniforms" style={{ color: 'var(--accent-amber)', textDecoration: 'none', fontWeight: '700' }}>{t('uniforms')}</Link>
+          <Link to="/uniforms" style={{ color: 'var(--accent-amber)', textDecoration: 'none', fontWeight: '700' }}>{isRTL ? 'الأزياء والملابس' : 'Apparel'}</Link>
           <span>&gt;</span>
           <span style={{ color: 'var(--text-primary)', fontWeight: '700' }}>
             {isRTL ? product.nameAr : product.nameEn}
